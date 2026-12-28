@@ -202,6 +202,30 @@
     }
     .dob-box .age-pill { direction: rtl; }
 
+    .dob-dmy-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.35fr auto;
+      gap: 6px;
+      align-items: center;
+      direction: ltr;
+    }
+    .dob-dmy-input {
+      width: 100%;
+      min-width: 0;
+      height: var(--field-h);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .dob-dmy-input:focus { border-color: var(--teal); }
+
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .parent-field { min-width: 0; }
@@ -364,6 +388,8 @@
       .social-icons-grid > .social-icon-btn { flex: 1 1 calc(50% - 4px); }
       .authorized-persons-grid { grid-template-columns: 1fr 1fr; }
       .blood-compact { width: 100% !important; max-width: 110px; }
+      .dob-dmy-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dob-dmy-wrap .age-pill { grid-column: 1 / -1; justify-self: start; }
     }
 
     .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
@@ -375,6 +401,8 @@
   </style>
 </head>
 <body>
+  <datalist id="auth-relation-datalist"></datalist>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div id="auth-gate-screen" class="auth-gate-screen">
@@ -595,21 +623,24 @@
                 <label for="gear-last-name">اللقب</label>
                 <input id="gear-last-name" type="text" placeholder="اللقب" />
               </div>
-              <div class="identity-field">
-                <span class="dob-outside-label">تاريخ الميلاد</span>
-                <div class="dob-box">
-                  <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
+              <div class="identity-field" style="grid-column: 1 / -1;">
+                <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
+                <div class="dob-dmy-wrap">
+                  <input id="gear-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" aria-label="يوم الميلاد" />
+                  <input id="gear-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" aria-label="شهر الميلاد" />
+                  <input id="gear-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" aria-label="سنة الميلاد" />
                   <span id="gear-age-preview" class="age-pill">—</span>
                 </div>
+                <input id="gear-dob" type="hidden" />
               </div>
               <div class="identity-field">
                 <label for="gear-gender">الصفة</label>
                 <select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
               </div>
-            </div>
-            <div class="auth-field" style="margin-top:8px; margin-bottom:0;">
-              <label for="gear-birth-place">مكان الولادة</label>
-              <input id="gear-birth-place" type="text" placeholder="مكان الولادة" />
+              <div class="identity-field">
+                <label for="gear-birth-place">مكان الولادة</label>
+                <input id="gear-birth-place" type="text" placeholder="مكان الولادة" />
+              </div>
             </div>
           </div>
 
@@ -657,14 +688,14 @@
             <div class="auth-persons-form-grid">
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 1</span>
-                <select id="gear-auth1-relation" class="auth-relation-select"></select>
+                <input id="gear-auth1-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
                 <input id="gear-auth1-name" type="text" placeholder="الاسم واللقب" />
                 <input id="gear-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="gear-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
               </div>
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 2</span>
-                <select id="gear-auth2-relation" class="auth-relation-select"></select>
+                <input id="gear-auth2-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
                 <input id="gear-auth2-name" type="text" placeholder="الاسم واللقب" />
                 <input id="gear-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="gear-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
@@ -823,21 +854,24 @@
                 <label for="signup-last-name">اللقب</label>
                 <input id="signup-last-name" type="text" placeholder="اللقب" />
               </div>
-              <div class="identity-field">
-                <span class="dob-outside-label">تاريخ الميلاد</span>
-                <div class="dob-box">
-                  <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
+              <div class="identity-field" style="grid-column: 1 / -1;">
+                <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
+                <div class="dob-dmy-wrap">
+                  <input id="signup-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" aria-label="يوم الميلاد" />
+                  <input id="signup-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" aria-label="شهر الميلاد" />
+                  <input id="signup-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" aria-label="سنة الميلاد" />
                   <span id="signup-age-preview" class="age-pill">—</span>
                 </div>
+                <input id="signup-dob" type="hidden" />
               </div>
               <div class="identity-field">
                 <label for="signup-gender">الصفة</label>
                 <select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
               </div>
-            </div>
-            <div class="auth-field" style="margin-top:8px; margin-bottom:0;">
-              <label for="signup-birth-place">مكان الولادة</label>
-              <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
+              <div class="identity-field">
+                <label for="signup-birth-place">مكان الولادة</label>
+                <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
+              </div>
             </div>
           </div>
 
@@ -885,14 +919,14 @@
             <div class="auth-persons-form-grid">
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 1</span>
-                <select id="signup-auth1-relation" class="auth-relation-select"></select>
+                <input id="signup-auth1-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
                 <input id="signup-auth1-name" type="text" placeholder="الاسم واللقب" />
                 <input id="signup-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="signup-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
               </div>
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 2</span>
-                <select id="signup-auth2-relation" class="auth-relation-select"></select>
+                <input id="signup-auth2-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
                 <input id="signup-auth2-name" type="text" placeholder="الاسم واللقب" />
                 <input id="signup-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="signup-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
@@ -982,7 +1016,7 @@
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
       const DAILY_RATE_DZD = 6;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
-      const RELATION_OPTIONS = ["", "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة", "الأخ الأكبر", "الأخت الكبرى", "زوج الخالة", "زوج العمة", "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال", "قريب عائلة", "مرافق معتمد"];
+      const RELATION_OPTIONS = ["الجد", "الجدة", "الخال", "الخالة", "العم", "العمة", "الأخ الأكبر", "الأخت الكبرى", "زوج الخالة", "زوج العمة", "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال", "قريب عائلة", "مرافق معتمد"];
 
       const el = (id) => document.getElementById(id);
       const appCardEl = document.querySelector("#app-main-screen .app-card");
@@ -1003,6 +1037,90 @@
       let currentUser = null;
       let currentProfile = null;
       let unsubscribeProfile = null;
+
+      function populateRelationDatalist() {
+        const dl = el("auth-relation-datalist");
+        if (!dl) return;
+        dl.innerHTML = RELATION_OPTIONS.map((opt) => `<option value="${opt}"></option>`).join("");
+      }
+      populateRelationDatalist();
+
+      function sanitizeRangeDigits(raw, maxLen, minVal, maxVal, clampOnBlur = false) {
+        let digits = String(raw || "").replace(/\D/g, "").slice(0, maxLen);
+        if (!digits) return "";
+        let num = Number(digits);
+        if (clampOnBlur) {
+          if (num < minVal) num = minVal;
+          if (num > maxVal) num = maxVal;
+          return String(num);
+        }
+        if (num > maxVal) {
+          digits = String(maxVal);
+        }
+        return digits;
+      }
+
+      function bindDobDmyGroup(prefix) {
+        const dayEl = el(`${prefix}-dob-day`);
+        const monthEl = el(`${prefix}-dob-month`);
+        const yearEl = el(`${prefix}-dob-year`);
+        const hiddenEl = el(`${prefix}-dob`);
+        if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
+
+        function syncHiddenFromDmy(clampOnBlur = false) {
+          const d = sanitizeRangeDigits(dayEl.value, 2, 1, 31, clampOnBlur);
+          const m = sanitizeRangeDigits(monthEl.value, 2, 1, 12, clampOnBlur);
+          const y = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
+
+          if (d.length === 2 && m.length === 2 && y.length === 4) {
+            const dn = Number(d), mn = Number(m), yn = Number(y);
+            const maxDayInMonth = new Date(yn, mn, 0).getDate();
+            const safeD = Math.min(Math.max(dn, 1), maxDayInMonth);
+            hiddenEl.value = `${y}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
+          } else {
+            hiddenEl.value = "";
+          }
+          syncAgeBadges();
+        }
+
+        dayEl.addEventListener("input", () => {
+          dayEl.value = sanitizeRangeDigits(dayEl.value, 2, 1, 31, false);
+          syncHiddenFromDmy(false);
+        });
+        dayEl.addEventListener("blur", () => syncHiddenFromDmy(true));
+
+        monthEl.addEventListener("input", () => {
+          monthEl.value = sanitizeRangeDigits(monthEl.value, 2, 1, 12, false);
+          syncHiddenFromDmy(false);
+        });
+        monthEl.addEventListener("blur", () => syncHiddenFromDmy(true));
+
+        yearEl.addEventListener("input", () => {
+          yearEl.value = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
+          syncHiddenFromDmy(false);
+        });
+      }
+
+      function setDobDmyFromIso(prefix, isoDate) {
+        const dayEl = el(`${prefix}-dob-day`);
+        const monthEl = el(`${prefix}-dob-month`);
+        const yearEl = el(`${prefix}-dob-year`);
+        const hiddenEl = el(`${prefix}-dob`);
+        if (hiddenEl) hiddenEl.value = isoDate || "";
+        const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (match) {
+          if (yearEl) yearEl.value = match[1];
+          if (monthEl) monthEl.value = match[2];
+          if (dayEl) dayEl.value = match[3];
+        } else {
+          if (yearEl) yearEl.value = "";
+          if (monthEl) monthEl.value = "";
+          if (dayEl) dayEl.value = "";
+        }
+      }
+
+      bindDobDmyGroup("gear");
+      bindDobDmyGroup("signup");
 
       function mapAuthErrorMessage(err, isLogin = false) {
         const code = err?.code || "";
@@ -1147,13 +1265,6 @@
       function buildRosterDocId(schoolNum, teacherPin) {
         return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
-
-      function populateRelationSelects() {
-        document.querySelectorAll(".auth-relation-select").forEach((sel) => {
-          sel.innerHTML = RELATION_OPTIONS.map((opt) => opt ? `<option value="${opt}">${opt}</option>` : `<option value="">اختر صلة القرابة</option>`).join("");
-        });
-      }
-      populateRelationSelects();
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
@@ -1416,10 +1527,6 @@
         if (el("signup-age-preview")) el("signup-age-preview").textContent = calculateAgeText(el("signup-dob")?.value || "");
       }
 
-      el("gear-dob")?.addEventListener("change", syncAgeBadges);
-      el("gear-dob")?.addEventListener("input", syncAgeBadges);
-      el("signup-dob")?.addEventListener("change", syncAgeBadges);
-      el("signup-dob")?.addEventListener("input", syncAgeBadges);
       el("gear-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
       el("signup-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
 
@@ -1462,6 +1569,9 @@
         if (el("full-name-input")) el("full-name-input").value = fullName;
         if (el("last-name-input")) el("last-name-input").value = lastName;
         if (el("dob-input")) el("dob-input").value = dob;
+        setDobDmyFromIso("gear", dob);
+        setDobDmyFromIso("signup", dob);
+
         if (el("birth-place-input")) el("birth-place-input").value = data.birthPlace || "";
         el("father-name-input").value = data.fatherName || ""; el("mother-first-name-input").value = data.motherFirstName || ""; el("mother-last-name-input").value = data.motherLastName || "";
         if (el("father-job-input")) el("father-job-input").value = data.fatherJob || "";
@@ -1488,7 +1598,7 @@
         el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : "";
         el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         el("gear-first-name").value = fullName; el("gear-last-name").value = lastName; el("gear-gender").value = gender === "female" ? "female" : "male";
-        el("gear-dob").value = dob; el("gear-birth-place").value = data.birthPlace || "";
+        el("gear-birth-place").value = data.birthPlace || "";
         el("gear-father-name").value = data.fatherName || ""; el("gear-mother-first").value = data.motherFirstName || ""; el("gear-mother-last").value = data.motherLastName || "";
         el("gear-father-job").value = data.fatherJob || ""; el("gear-mother-job").value = data.motherJob || "";
         el("gear-blood-type").value = data.bloodType || ""; el("gear-allergy").value = data.allergy || DEFAULT_MEDICAL_TEXT; el("gear-diseases").value = data.diseases || DEFAULT_MEDICAL_TEXT;
