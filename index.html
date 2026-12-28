@@ -24,6 +24,7 @@
       --radius-lg: 22px;
       --radius-md: 14px;
       --radius-sm: 10px;
+      --field-h: 40px;
     }
 
     * { box-sizing: border-box; }
@@ -158,35 +159,36 @@
       background: #f8fafc; border: 1px solid var(--border);
     }
     .identity-grid-2 {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
     }
     .identity-field {
       min-width: 0;
-      display: flex; flex-direction: column; align-items: stretch;
+      display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
     }
     .identity-field > label,
     .identity-field > .dob-outside-label {
       display: block; width: 100%; text-align: start; direction: rtl;
       margin: 0 0 4px 0; padding: 0;
-      font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.2;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.25;
     }
-    .identity-field input[type="text"] {
-      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
+    .identity-field input[type="text"],
+    .identity-field select {
+      width: 100%; min-width: 0; height: var(--field-h); padding: 8px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
 
     .dob-box {
-      width: 100%; min-width: 0;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; height: var(--field-h);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 8px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff;
       direction: ltr;
     }
     .dob-box input[type="date"] {
-      flex: 1 1 auto; min-width: 0; border: 0; padding: 0;
+      flex: 1 1 auto; min-width: 0; height: 100%; border: 0; padding: 0;
       background: transparent; color: var(--text); font-family: inherit;
-      font-size: 12.5px; font-weight: 700; outline: none; text-align: left;
+      font-size: 12px; font-weight: 700; outline: none; text-align: left;
     }
     .dob-box .age-pill {
       direction: rtl;
@@ -205,8 +207,8 @@
       border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; padding: 7px 6px !important; text-align: center; }
-    .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: 36px; line-height: 1.45; }
+    .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; height: var(--field-h); padding: 7px 6px !important; text-align: center; }
+    .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: var(--field-h); line-height: 1.45; }
 
     .parents-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f4f8fc; border: 1px solid var(--border); }
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -214,7 +216,7 @@
     .parent-field { min-width: 0; }
     .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; padding: 0; text-align: start; }
     .parent-field input {
-      width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
+      width: 100%; min-width: 0; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
@@ -289,7 +291,7 @@
       border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
     }
     .password-input-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
-    .password-input-wrap input { width: 100%; min-width: 0; padding-left: 68px; }
+    .password-input-wrap input { width: 100%; min-width: 0; height: var(--field-h); padding-left: 68px; }
     .toggle-pass-btn {
       position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa;
       color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -300,8 +302,8 @@
     .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn:disabled, .auth-delete-btn:disabled, .auth-logout-btn:disabled, .auth-close-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .profile-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; min-width: 0; }
-    .profile-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; min-width: 0; }
+    .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
+    .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid > div, .profile-grid > input, .profile-grid-2 > div, .profile-grid-2 > input { min-width: 0; width: 100%; }
 
     .photo-upload-box { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px dashed #94a3b8; }
@@ -316,7 +318,9 @@
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 0; background: transparent; }
+    .settings-repo-group input, .settings-repo-group select { height: var(--field-h); }
+    .settings-repo-group .dob-box { height: var(--field-h); }
+    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 0; height: 100%; background: transparent; }
     .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
@@ -336,13 +340,13 @@
     .contact-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; }
     .contact-slot-icon svg { width: 16px; height: 16px; }
     .contact-slot-label { font-family: inherit; font-size: 11.5px; font-weight: 800; color: var(--navy); }
-    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800; }
+    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800; height: auto !important; }
     .add-contact-btn { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 7px; border: 1px solid #99f6e4; background: #f0fdf9; color: #0f766e; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
     .extra-slots-wrap { display: flex; flex-direction: column; gap: 6px; }
     .extra-slot-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px; align-items: center; }
     .extra-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
     .extra-slot-icon svg { width: 16px; height: 16px; }
-    .extra-slot-row input { width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 11.5px; font-weight: 700; }
+    .extra-slot-row input { width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 11.5px; font-weight: 700; height: 34px !important; }
     .remove-slot-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
     .contact-slot-card input { width: 100%; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 12px; font-weight: 700; }
 
@@ -548,7 +552,7 @@
               <div><label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم PIN</label><input id="parent-teacher-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" /></div>
               <div><label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
             </div>
-            <div class="profile-grid" style="grid-template-columns:1fr;">
+            <div class="profile-grid" style="grid-template-columns:1fr; margin-bottom:0;">
               <div>
                 <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="gear-class-num">
@@ -607,7 +611,7 @@
               <div><label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
               <div><label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
             </div>
-            <div class="profile-grid-2" style="margin-top:6px;">
+            <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
               <div><label for="gear-father-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="gear-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
               <div><label for="gear-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="gear-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
             </div>
@@ -768,7 +772,7 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم PIN</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التسجيل" readonly /></div>
             </div>
-            <div class="profile-grid" style="grid-template-columns:1fr;">
+            <div class="profile-grid" style="grid-template-columns:1fr; margin-bottom:0;">
               <div>
                 <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -785,7 +789,7 @@
             <div class="profile-grid" style="grid-template-columns:1fr;">
               <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
-            <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
             </div>
@@ -835,7 +839,7 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
             </div>
-            <div class="profile-grid-2" style="margin-top:6px;">
+            <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
             </div>
@@ -1410,7 +1414,7 @@
       el("gear-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
       el("signup-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
 
-      function autoGrowTextareas() { document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(36, ta.scrollHeight) + "px"; }); }
+      function autoGrowTextareas() { document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; }); }
 
       function setContactLink(id, href, enabled) {
         const link = el(id);
@@ -1436,6 +1440,7 @@
 
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view"); el("card-content-wrap")?.classList.remove("hidden-view");
+        if (Number(data.dailyRate) > 0) currentDailyRate = Number(data.dailyRate);
         currentDueAmountDzd = Number(data.dueAmountDzd ?? data.schoolDueAmountDzd) || DAILY_RATE_DZD;
         updateSettingsDailyCounter(data);
         const gender = data.gender || "male";
