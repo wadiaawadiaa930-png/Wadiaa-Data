@@ -161,21 +161,26 @@
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
     .age-pill {
-      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800;
+      padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
       background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7;
       white-space: normal; text-align: center; line-height: 1.35; max-width: 100%;
+      display: inline-block;
     }
 
-    .birthplace-strip {
+    .identity-strip {
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f8fafc; border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .birthplace-strip label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .birthplace-strip input {
+    .identity-field { min-width: 0; }
+    .identity-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .identity-field input {
       width: 100%; min-width: 0; padding: 8px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
+    .identity-dob-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .identity-dob-row input { flex: 1 1 160px; }
 
     .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
 
@@ -399,9 +404,27 @@
           </div>
         </header>
 
-        <section class="birthplace-strip">
-          <label for="birth-place-input">مكان الولادة</label>
-          <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الولادة" />
+        <section class="identity-strip">
+          <span class="card-section-title">هوية التلميذ</span>
+          <div class="identity-field">
+            <label for="full-name-input">الاسم الكامل</label>
+            <input id="full-name-input" type="text" readonly tabindex="-1" placeholder="الاسم الكامل" />
+          </div>
+          <div class="identity-field">
+            <label for="last-name-input">اللقب</label>
+            <input id="last-name-input" type="text" readonly tabindex="-1" placeholder="اللقب" />
+          </div>
+          <div class="identity-field">
+            <label for="dob-input">تاريخ الميلاد</label>
+            <div class="identity-dob-row">
+              <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
+              <span id="card-age-preview" class="age-pill">—</span>
+            </div>
+          </div>
+          <div class="identity-field">
+            <label for="birth-place-input">مكان الولادة</label>
+            <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الولادة" />
+          </div>
         </section>
 
         <hr class="section-divider" />
@@ -542,14 +565,28 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
-            <div class="profile-grid">
-              <div><label for="gear-first-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label><input id="gear-first-name" type="text" /></div>
-              <div><label for="gear-last-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label><input id="gear-last-name" type="text" /></div>
-              <div><select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select></div>
+            <div class="auth-field">
+              <label for="gear-first-name">الاسم الكامل</label>
+              <input id="gear-first-name" type="text" placeholder="الاسم الكامل" />
             </div>
-            <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
-              <div><label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label><input id="gear-dob" type="date" dir="ltr" /><div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div></div>
-              <div><label for="gear-birth-place" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الولادة</label><input id="gear-birth-place" type="text" /></div>
+            <div class="auth-field">
+              <label for="gear-last-name">اللقب</label>
+              <input id="gear-last-name" type="text" placeholder="اللقب" />
+            </div>
+            <div class="profile-grid-2">
+              <div>
+                <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
+                <div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div>
+              </div>
+              <div>
+                <label for="gear-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
+                <select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
+              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="gear-birth-place">مكان الولادة</label>
+              <input id="gear-birth-place" type="text" placeholder="مكان الولادة" />
             </div>
           </div>
 
@@ -703,7 +740,7 @@
               <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل رقم المدرسة.</li><li>أدخل رقم PIN الخاص بالمعلم.</li>
-                <li>أدخل المعلومات (الاسم، اللقب، المستوى، كلمة المرور...).</li>
+                <li>أدخل المعلومات (الاسم الكامل، اللقب، المستوى، كلمة المرور...).</li>
                 <li>سجل بريدك الإلكتروني واضغط على زر التسجيل.</li>
                 <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
@@ -753,15 +790,29 @@
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">البيانات الشخصية</div>
-            <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الاسم</label><input id="signup-first-name" type="text" placeholder="الاسم" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">اللقب</label><input id="signup-last-name" type="text" placeholder="اللقب" /></div>
-              <div><select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select></div>
+            <div class="settings-repo-head">هوية التلميذ</div>
+            <div class="auth-field">
+              <label for="signup-first-name">الاسم الكامل</label>
+              <input id="signup-first-name" type="text" placeholder="الاسم الكامل" />
             </div>
-            <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-top:6px;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label><input id="signup-dob" type="date" dir="ltr" /><div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">مكان الولادة</label><input id="signup-birth-place" type="text" placeholder="مكان الولادة" /></div>
+            <div class="auth-field">
+              <label for="signup-last-name">اللقب</label>
+              <input id="signup-last-name" type="text" placeholder="اللقب" />
+            </div>
+            <div class="profile-grid-2">
+              <div>
+                <label for="signup-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
+                <div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div>
+              </div>
+              <div>
+                <label for="signup-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
+                <select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
+              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="signup-birth-place">مكان الولادة</label>
+              <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
             </div>
           </div>
 
@@ -1336,11 +1387,15 @@
       }
 
       function syncAgeBadges() {
+        if (el("card-age-preview")) el("card-age-preview").textContent = calculateAgeText(el("dob-input")?.value || "");
         if (el("gear-age-preview")) el("gear-age-preview").textContent = calculateAgeText(el("gear-dob")?.value || "");
         if (el("signup-age-preview")) el("signup-age-preview").textContent = calculateAgeText(el("signup-dob")?.value || "");
       }
 
-      el("gear-dob")?.addEventListener("change", syncAgeBadges); el("signup-dob")?.addEventListener("change", syncAgeBadges);
+      el("gear-dob")?.addEventListener("change", syncAgeBadges);
+      el("gear-dob")?.addEventListener("input", syncAgeBadges);
+      el("signup-dob")?.addEventListener("change", syncAgeBadges);
+      el("signup-dob")?.addEventListener("input", syncAgeBadges);
       el("gear-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
       el("signup-gender")?.addEventListener("change", (e) => updateCardRoleSubtitle(e.target.value));
 
@@ -1375,6 +1430,13 @@
         const gender = data.gender || "male";
         updateCardRoleSubtitle(gender);
 
+        const fullName = data.fullName || data.firstName || "";
+        const lastName = data.lastName || "";
+        const dob = data.dob || "";
+
+        if (el("full-name-input")) el("full-name-input").value = fullName;
+        if (el("last-name-input")) el("last-name-input").value = lastName;
+        if (el("dob-input")) el("dob-input").value = dob;
         if (el("birth-place-input")) el("birth-place-input").value = data.birthPlace || "";
         el("father-name-input").value = data.fatherName || ""; el("mother-first-name-input").value = data.motherFirstName || ""; el("mother-last-name-input").value = data.motherLastName || "";
         if (el("father-job-input")) el("father-job-input").value = data.fatherJob || "";
@@ -1400,8 +1462,8 @@
         el("parent-school-num").value = data.schoolNum || ""; el("parent-teacher-pin").value = data.teacherPin || "";
         el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : "";
         el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
-        el("gear-first-name").value = data.firstName || ""; el("gear-last-name").value = data.lastName || ""; el("gear-gender").value = gender === "female" ? "female" : "male";
-        el("gear-dob").value = data.dob || ""; el("gear-birth-place").value = data.birthPlace || "";
+        el("gear-first-name").value = fullName; el("gear-last-name").value = lastName; el("gear-gender").value = gender === "female" ? "female" : "male";
+        el("gear-dob").value = dob; el("gear-birth-place").value = data.birthPlace || "";
         el("gear-father-name").value = data.fatherName || ""; el("gear-mother-first").value = data.motherFirstName || ""; el("gear-mother-last").value = data.motherLastName || "";
         el("gear-father-job").value = data.fatherJob || ""; el("gear-mother-job").value = data.motherJob || "";
         el("gear-blood-type").value = data.bloodType || ""; el("gear-allergy").value = data.allergy || DEFAULT_MEDICAL_TEXT; el("gear-diseases").value = data.diseases || DEFAULT_MEDICAL_TEXT;
@@ -1539,12 +1601,14 @@
           el("parent-signup-student").value = String(studentNumber);
 
           const nowIso = new Date().toISOString();
+          const fullName = el("signup-first-name").value.trim();
+          const lastName = el("signup-last-name").value.trim();
           const profile = {
             uid,
             schoolNum, teacherPin, studentNumber, classNum,
             email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
-            firstName: el("signup-first-name").value.trim(), lastName: el("signup-last-name").value.trim(),
+            fullName, firstName: fullName, lastName,
             gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
             fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
             fatherJob: el("signup-father-job").value.trim(), motherJob: el("signup-mother-job").value.trim(),
@@ -1597,6 +1661,8 @@
           }
           el("gear-student-num").value = String(studentNumber);
 
+          const fullName = el("gear-first-name").value.trim();
+          const lastName = el("gear-last-name").value.trim();
           const profile = {
             ...prev,
             uid: currentUser.uid,
@@ -1604,7 +1670,7 @@
             schoolNum, teacherPin, classNum, studentNumber,
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
-            firstName: el("gear-first-name").value.trim(), lastName: el("gear-last-name").value.trim(),
+            fullName, firstName: fullName, lastName,
             gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
             fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
