@@ -177,21 +177,12 @@
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
 
-    .card-section-title {
-      display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px;
-    }
+    .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
 
-    .medical-strip {
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #fff8f8; border: 1px solid #fecaca;
-    }
+    .medical-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #fff8f8; border: 1px solid #fecaca; }
     .medical-strip .card-section-title { color: var(--danger); }
-    .medical-grid-top {
-      display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start;
-    }
-    .medical-grid-bottom {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; margin-top: 8px;
-    }
+    .medical-grid-top { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; }
+    .medical-grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; margin-top: 8px; }
     .med-field { min-width: 0; }
     .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-bottom: 4px; }
     .med-field input, .med-field select, .med-field textarea {
@@ -202,10 +193,7 @@
     .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; padding: 7px 6px !important; text-align: center; }
     .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: 36px; line-height: 1.45; }
 
-    .parents-strip {
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #f4f8fc; border: 1px solid var(--border);
-    }
+    .parents-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f4f8fc; border: 1px solid var(--border); }
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .parent-field { min-width: 0; }
@@ -216,15 +204,9 @@
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
 
-    .field-example-hint {
-      display: block; margin-top: 4px; font-size: 10.8px; font-weight: 700;
-      color: #64748b; line-height: 1.4;
-    }
+    .field-example-hint { display: block; margin-top: 4px; font-size: 10.8px; font-weight: 700; color: #64748b; line-height: 1.4; }
 
-    .authorized-persons-strip {
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #f3faf8; border: 1px solid #99f6e4;
-    }
+    .authorized-persons-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f3faf8; border: 1px solid #99f6e4; }
     .authorized-persons-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .auth-person-tile {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
@@ -358,10 +340,6 @@
     }
 
     .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .recovery-fields { display: none; margin-top: 4px; }
-    .recovery-fields.open { display: block; }
-    .recovery-step-note { font-size: 11.5px; font-weight: 700; color: #7f1d1d; background: #fff5f5; border: 1px dashed #fca5a5; border-radius: 8px; padding: 7px 9px; margin-bottom: 8px; line-height: 1.5; }
-    .recovery-actions-stack { display: flex; flex-direction: column; gap: 7px; }
 
     #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
     #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
@@ -382,7 +360,7 @@
       <div id="auth-gate-slot"></div>
 
       <div id="gate-verify-box" class="hidden-view" style="margin-top:12px; padding:12px; border-radius:12px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:12.5px; font-weight:700; line-height:1.6;">
-        وضع محلي بدون خادم أو قواعد خارجية: يمكنك تفعيل الحساب محلياً الآن أو العودة لتسجيل الدخول.
+        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. فعّل الحساب ثم اضغط «تحقق من التفعيل الآن».
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="gate-check-now-btn" type="button" class="auth-submit-btn green" style="width:auto; padding:7px 14px; font-size:12px;">تحقق من التفعيل الآن</button>
           <button id="gate-resend-btn" type="button" class="auth-close-btn" style="padding:7px 12px;">إعادة إرسال الرابط</button>
@@ -608,12 +586,10 @@
               <div>
                 <label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;">ملاحظات نفسية</label>
                 <textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
-                <span class="field-example-hint">أمثلة: يحتاج لدعم في التركيز، يفضل البيئة الهادئة، قلق بسيط عند الامتحان.</span>
               </div>
               <div>
                 <label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;">القدرات الحسية</label>
                 <textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
-                <span class="field-example-hint">أمثلة: حساس للضوضاء العالية، يتأثر بالإضاءة القوية، يرتدي نظارات طبية.</span>
               </div>
             </div>
           </div>
@@ -686,7 +662,7 @@
             </div>
           </div>
 
-          <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green">تأكيد الإعدادات وحفظها</button>
+          <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green">تأكيد الإعدادات وحفظها في Firebase</button>
 
           <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
             <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته</div>
@@ -720,46 +696,6 @@
 
           <div class="recovery-box">
             <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">نسيت كلمة المرور (إرسال رابط التعديل)</button>
-            <button id="toggle-recovery-btn" type="button" class="auth-close-btn" style="width:100%; padding:9px; font-size:12.5px;">نسيان البريد واستبداله بإيميل جديد (حفظ البيانات)</button>
-            <div id="recovery-fields" class="recovery-fields">
-              <div class="settings-repo-group danger" style="margin-bottom:0;">
-                <div class="settings-repo-head">استبدال الإيميل القديم بإيميل جديد وتفعيله</div>
-                <div class="recovery-step-note">1) أدخل بيانات الحساب القديم وسؤال الأمان. 2) أدخل الإيميل الجديد واضغط «إرسال رابط التفعيل للإيميل الجديد». 3) بعد التفعيل، اضغط «تأكيد التفعيل وإتمام الاستبدال» لحذف القديم وحفظ كل المعلومات.</div>
-                <div class="profile-grid">
-                  <div><label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label><input id="forgot-school-num" type="text" dir="ltr" /></div>
-                  <div><label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label><input id="forgot-teacher-pin" type="text" inputmode="numeric" dir="ltr" placeholder="1" /></div>
-                  <div><label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label><input id="forgot-student-num" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 1" /></div>
-                </div>
-                <div class="profile-grid">
-                  <div>
-                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">المستوى الدراسي</label>
-                    <select id="forgot-study-level">
-                      <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
-                      <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
-                      <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
-                    </select>
-                  </div>
-                  <div style="grid-column: span 2;">
-                    <label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">سؤال الأمان</label>
-                    <select id="forgot-security-question">
-                      <option value="">اختر سؤال الأمان</option><option value="ما اسم جدك؟">ما اسم جدك؟</option>
-                      <option value="ما اسم أول معلم؟">ما اسم أول معلم؟</option><option value="ما اسم الحي أو القرية؟">ما اسم الحي أو القرية؟</option>
-                      <option value="ما لونك المفضل؟">ما لونك المفضل؟</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="auth-field" style="margin-bottom:8px;"><label style="font-size:11px;font-weight:800;">إجابة سؤال الأمان</label><input id="forgot-security-answer" type="text" placeholder="أدخل الإجابة بدقة" /></div>
-                <div class="auth-field" style="margin-bottom:8px;"><label style="font-size:11px;font-weight:800;">الإيميل الجديد</label><input id="recovery-new-email" type="email" dir="ltr" placeholder="new-email@example.com" autocomplete="email" /></div>
-                <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:8px;">
-                  <div><label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">كلمة مرور للإيميل الجديد</label><div class="password-input-wrap"><input id="recovery-new-password" type="password" minlength="6" autocomplete="new-password" /><button type="button" class="toggle-pass-btn" data-target="recovery-new-password">إظهار</button></div></div>
-                  <div><label style="font-size:11px;font-weight:800;display:block;margin-bottom:3px;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="recovery-new-password-confirm" type="password" minlength="6" autocomplete="new-password" /><button type="button" class="toggle-pass-btn" data-target="recovery-new-password-confirm">إظهار</button></div></div>
-                </div>
-                <div class="recovery-actions-stack">
-                  <button id="recovery-send-verify-btn" type="button" class="auth-submit-btn">إرسال رابط التفعيل للإيميل الجديد</button>
-                  <button id="forgot-email-delete-btn" type="button" class="auth-submit-btn green">تأكيد التفعيل وإتمام الاستبدال (حذف القديم وحفظ البيانات)</button>
-                </div>
-              </div>
-            </div>
           </div>
         </form>
 
@@ -771,7 +707,7 @@
                 <li>أدخل رقم المدرسة.</li><li>أدخل رقم PIN الخاص بالمعلم.</li>
                 <li>أدخل المعلومات (الاسم، اللقب، المستوى، كلمة المرور...).</li>
                 <li>سجل بريدك الإلكتروني واضغط على زر التسجيل.</li>
-                <li>فعّل حسابك محلياً أو عبر المزود الذي ستبرمجه لاحقاً.</li>
+                <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
             </div>
             <div class="signup-help-actions">
@@ -785,7 +721,7 @@
             <div class="profile-grid">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم PIN</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التفعيل" readonly /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التسجيل" readonly /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
               <div>
@@ -800,24 +736,13 @@
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات الحساب والأمان</div>
+            <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
               <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
-            </div>
-            <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-top:6px;">
-              <div>
-                <label for="signup-security-question" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">سؤال الأمان</label>
-                <select id="signup-security-question">
-                  <option value="ما اسم جدك؟">ما اسم جدك؟</option>
-                  <option value="ما اسم أول معلم؟">ما اسم أول معلم؟</option><option value="ما اسم الحي أو القرية؟">ما اسم الحي أو القرية؟</option>
-                  <option value="ما لونك المفضل؟">ما لونك المفضل؟</option>
-                </select>
-              </div>
-              <div><label for="signup-security-answer" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">إجابة سؤال الأمان</label><input id="signup-security-answer" type="text" placeholder="أدخل الإجابة" /></div>
             </div>
           </div>
 
@@ -873,12 +798,10 @@
               <div>
                 <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;">ملاحظات نفسية</label>
                 <textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
-                <span class="field-example-hint">أمثلة: يحتاج لدعم في التركيز، يفضل البيئة الهادئة، قلق بسيط عند الامتحان.</span>
               </div>
               <div>
                 <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;">القدرات الحسية</label>
                 <textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
-                <span class="field-example-hint">أمثلة: حساس للضوضاء العالية، يتأثر بالإضاءة القوية، يرتدي نظارات طبية.</span>
               </div>
             </div>
           </div>
@@ -951,7 +874,7 @@
             </div>
           </div>
 
-          <button id="parent-signup-submit" class="auth-submit-btn" type="submit">إنشاء الحساب</button>
+          <button id="parent-signup-submit" class="auth-submit-btn" type="submit">إنشاء الحساب وحفظه في Firebase</button>
         </form>
       </div>
 
@@ -959,12 +882,29 @@
     </div>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
   <script>
     (function () {
-      const STORAGE_KEY = "wadiaa_clean_store_v1";
+      const firebaseConfig = {
+        apiKey: "AIzaSyC7no9G8E9uhrmeRTc7_iI5MlV6dq16gBI",
+        authDomain: "wadiaa-e1cfb.firebaseapp.com",
+        projectId: "wadiaa-e1cfb",
+        storageBucket: "wadiaa-e1cfb.firebasestorage.app",
+        messagingSenderId: "720622985678",
+        appId: "1:720622985678:web:d0e43c77a951068d9a4b9f",
+        measurementId: "G-8KH30YTMGS"
+      };
+
+      firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
+
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "هذا الحساب معطل بسبب الاشتراك السنوي يرجى التوجه إلى إدارة المدرسة و الدفع المبلغ";
-      const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات محلياً";
+      const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات في Firebase";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
       const DAILY_RATE_DZD = 6;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
@@ -986,36 +926,9 @@
       let currentActivationDate = null;
       let currentDailyRate = DAILY_RATE_DZD;
       let currentDueAmountDzd = DAILY_RATE_DZD;
-      let currentIsSuspended = false;
-
-      function readStore() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : {};
-          return {
-            accounts: parsed.accounts || {},
-            sessionEmail: parsed.sessionEmail || "",
-            counters: parsed.counters || {}
-          };
-        } catch {
-          return { accounts: {}, sessionEmail: "", counters: {} };
-        }
-      }
-
-      function writeStore(s) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-        } catch (err) {
-          console.warn("localStorage write failed:", err);
-        }
-      }
-
-      let store = readStore();
-
-      function getCurrentAccount() {
-        const email = (store.sessionEmail || "").toLowerCase();
-        return email && store.accounts[email] ? store.accounts[email] : null;
-      }
+      let currentUser = null;
+      let currentProfile = null;
+      let unsubscribeProfile = null;
 
       const CONTACT_ICONS = {
         phone: '<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>',
@@ -1031,6 +944,7 @@
 
       function toDateSafe(val) {
         if (!val) return null;
+        if (typeof val.toDate === "function") return val.toDate();
         const d = new Date(val);
         return Number.isNaN(d.getTime()) ? null : d;
       }
@@ -1143,6 +1057,10 @@
         return cleaned || fallback;
       }
 
+      function buildRosterDocId(schoolNum, teacherPin, classNum) {
+        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}__${slugPart(classNum, "level")}`;
+      }
+
       function populateRelationSelects() {
         document.querySelectorAll(".auth-relation-select").forEach((sel) => {
           sel.innerHTML = RELATION_OPTIONS.map((opt) => opt ? `<option value="${opt}">${opt}</option>` : `<option value="">اختر صلة القرابة</option>`).join("");
@@ -1194,11 +1112,47 @@
         }
       }
 
-      function allocateLocalStudentNumber(schoolNum, teacherPin, classNum) {
-        const key = `${schoolNum}_${teacherPin}_${slugPart(classNum, "level")}`;
-        const next = (Number(store.counters[key]) || 0) + 1;
-        store.counters[key] = next;
-        return next;
+      async function allocateStudentNumber(schoolNum, teacherPin, classNum) {
+        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin, classNum));
+        return db.runTransaction(async (tx) => {
+          const snap = await tx.get(rosterRef);
+          const data = snap.exists ? snap.data() : {};
+          const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
+          let assignedNumber;
+          if (recycled.length > 0) {
+            assignedNumber = recycled.shift();
+          } else {
+            assignedNumber = (Number(data.lastNumber) || 0) + 1;
+          }
+          tx.set(rosterRef, {
+            schoolNum,
+            teacherPin,
+            classNum,
+            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedNumber),
+            recycledNumbers: recycled,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          return assignedNumber;
+        });
+      }
+
+      async function releaseStudentNumber(schoolNum, teacherPin, classNum, studentNumber) {
+        const num = Number(studentNumber);
+        if (!schoolNum || !teacherPin || !classNum || !Number.isInteger(num) || num <= 0) return;
+        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin, classNum));
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(rosterRef);
+          const data = snap.exists ? snap.data() : {};
+          const recycled = new Set((Array.isArray(data.recycledNumbers) ? data.recycledNumbers : []).map(Number).filter((n) => Number.isInteger(n) && n > 0));
+          recycled.add(num);
+          tx.set(rosterRef, {
+            schoolNum,
+            teacherPin,
+            classNum,
+            recycledNumbers: Array.from(recycled).sort((a, b) => a - b),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        });
       }
 
       function showToast(msg) {
@@ -1257,7 +1211,6 @@
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
-        currentIsSuspended = true;
         const amountText = formatDzdAmount(docData.dueAmountDzd || currentDueAmountDzd);
         setLedState("unverified");
         el("auth-gate-screen").classList.add("hidden-view");
@@ -1405,7 +1358,6 @@
       }
 
       function applyCardDataToUI(data = {}) {
-        currentIsSuspended = false;
         el("public-suspension-box")?.classList.add("hidden-view"); el("card-content-wrap")?.classList.remove("hidden-view");
         currentDueAmountDzd = Number(data.dueAmountDzd) || DAILY_RATE_DZD;
         updateSettingsDailyCounter(data);
@@ -1453,9 +1405,9 @@
 
       function renderSessionState() {
         applyPublicReadMode(false);
-        const acc = getCurrentAccount();
-        if (!acc) {
+        if (!currentUser) {
           gearUnlockedForSession = false;
+          currentProfile = null;
           setLedState("unverified");
           updateSettingsDailyCounter({});
           el("auth-gate-screen").classList.remove("hidden-view");
@@ -1464,13 +1416,13 @@
           mountAuthFormsInGate();
           return;
         }
-        const profile = acc.profile || {};
+        const profile = currentProfile || {};
         if (isAccountSuspendedDoc(profile)) {
           showAnnualSuspensionScreen(profile);
           return;
         }
         applyCardDataToUI(profile);
-        if (!acc.emailVerified) {
+        if (!currentUser.emailVerified) {
           setLedState("pending");
           el("auth-gate-brand")?.classList.remove("hidden-view");
           el("auth-gate-screen").classList.remove("hidden-view");
@@ -1485,13 +1437,33 @@
         el("app-main-screen").classList.remove("hidden-view");
       }
 
+      auth.onAuthStateChanged((user) => {
+        if (typeof unsubscribeProfile === "function") {
+          unsubscribeProfile();
+          unsubscribeProfile = null;
+        }
+        currentUser = user || null;
+        if (!currentUser) {
+          renderSessionState();
+          return;
+        }
+        unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
+          (snap) => {
+            currentProfile = snap.exists ? snap.data() : {};
+            renderSessionState();
+          },
+          () => {
+            renderSessionState();
+          }
+        );
+      });
+
       el("top-gear-settings-btn")?.addEventListener("click", () => {
         if (isPublicCardMode) return;
         restoreAuthFormsToModal();
-        const acc = getCurrentAccount();
-        el("parent-session-box").classList.toggle("hidden-view", !acc);
-        authFormsWrapper.classList.toggle("hidden-view", Boolean(acc));
-        if (acc) {
+        el("parent-session-box").classList.toggle("hidden-view", !currentUser);
+        authFormsWrapper.classList.toggle("hidden-view", Boolean(currentUser));
+        if (currentUser) {
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
           if (!gearUnlockedForSession && el("gear-unlock-password")) el("gear-unlock-password").value = "";
@@ -1505,33 +1477,38 @@
         modal.classList.remove("open"); setMsg("");
       });
 
-      el("gear-unlock-btn")?.addEventListener("click", () => {
-        const acc = getCurrentAccount();
+      el("gear-unlock-btn")?.addEventListener("click", async () => {
         const pass = el("gear-unlock-password")?.value || "";
-        if (!acc) return;
-        if (acc.password && pass !== acc.password) { setMsg("كلمة السر غير صحيحة", true); return; }
-        gearUnlockedForSession = true;
-        unlockBox.classList.add("hidden-view");
-        settingsPanel.classList.remove("hidden-view");
-        autoGrowTextareas();
-        el("gear-unlock-password").value = "";
-        setMsg("تم فتح الإعدادات.");
+        if (!currentUser || !currentUser.email) return;
+        if (!pass) { setMsg("يرجى إدخال كلمة السر", true); return; }
+        try {
+          const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
+          await currentUser.reauthenticateWithCredential(cred);
+          gearUnlockedForSession = true;
+          unlockBox.classList.add("hidden-view");
+          settingsPanel.classList.remove("hidden-view");
+          autoGrowTextareas();
+          el("gear-unlock-password").value = "";
+          setMsg("تم فتح الإعدادات.");
+        } catch {
+          setMsg("كلمة السر غير صحيحة", true);
+        }
       });
 
-      el("parent-login-form")?.addEventListener("submit", (e) => {
+      el("parent-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = el("parent-login-email").value.trim().toLowerCase();
         const pass = el("parent-login-password").value;
-        const acc = store.accounts[email];
-        if (!acc) { setMsg("هذا الحساب غير مسجل محلياً", true); return; }
-        if (acc.password !== pass) { setMsg("كلمة السر غير صحيحة", true); return; }
-        store.sessionEmail = email;
-        writeStore(store);
-        modal.classList.remove("open");
-        renderSessionState();
+        try {
+          await auth.signInWithEmailAndPassword(email, pass);
+          modal.classList.remove("open");
+          setMsg("");
+        } catch (err) {
+          setMsg(err?.message || "تعذر تسجيل الدخول.", true);
+        }
       });
 
-      el("parent-signup-form")?.addEventListener("submit", (e) => {
+      el("parent-signup-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const schoolNum = el("parent-signup-school").value.trim();
         const teacherPin = el("parent-signup-pin").value.trim();
@@ -1541,117 +1518,167 @@
         const passConfirm = el("parent-signup-password-confirm").value;
         if (!schoolNum || !teacherPin || !email) { setMsg("يرجى إدخال رقم المدرسة ورقم PIN والبريد الإلكتروني.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
-        const studentNumber = allocateLocalStudentNumber(schoolNum, teacherPin, classNum);
-        el("parent-signup-student").value = String(studentNumber);
-        const nowIso = new Date().toISOString();
-        const profile = {
-          schoolNum, teacherPin, studentNumber, classNum,
-          email, guardianEmail: el("signup-email-input").value.trim() || email,
-          studentPhoto: currentStudentPhotoDataUrl,
-          firstName: el("signup-first-name").value.trim(), lastName: el("signup-last-name").value.trim(),
-          gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
-          fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
-          fatherJob: el("signup-father-job").value.trim(), motherJob: el("signup-mother-job").value.trim(),
-          bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-          diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
-          psychNotes: el("signup-psych-notes").value.trim(), sensoryAbilities: el("signup-sensory-abilities").value.trim(),
-          authorizedPersons: collectAuthorizedPersons("signup"),
-          phoneOwner: el("signup-phone-owner").value, phone: el("signup-phone-input").value.trim(),
-          whatsappOwner: el("signup-whatsapp-owner").value, whatsapp: el("signup-whatsapp-input").value.trim(),
-          emailOwner: el("signup-email-owner").value,
-          homeMaps: (el("signup-home-maps")?.value || "").trim(),
-          manualAddress: (el("signup-manual-address")?.value || "").trim(),
-          extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"]),
-          activationDate: nowIso, renewalDate: nowIso, dueAmountDzd: DAILY_RATE_DZD
-        };
-        store.accounts[email] = { email, password: pass, emailVerified: true, profile };
-        store.sessionEmail = email;
-        writeStore(store);
-        setMsg(SAVE_SUCCESS_MESSAGE, false);
-        showToast(SAVE_SUCCESS_MESSAGE);
-        modal.classList.remove("open");
-        renderSessionState();
+
+        const submitBtn = el("parent-signup-submit");
+        submitBtn.disabled = true;
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          const uid = cred.user.uid;
+          const studentNumber = await allocateStudentNumber(schoolNum, teacherPin, classNum);
+          el("parent-signup-student").value = String(studentNumber);
+
+          const nowIso = new Date().toISOString();
+          const profile = {
+            uid,
+            schoolNum, teacherPin, studentNumber, classNum,
+            email, guardianEmail: el("signup-email-input").value.trim() || email,
+            studentPhoto: currentStudentPhotoDataUrl,
+            firstName: el("signup-first-name").value.trim(), lastName: el("signup-last-name").value.trim(),
+            gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
+            fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
+            fatherJob: el("signup-father-job").value.trim(), motherJob: el("signup-mother-job").value.trim(),
+            bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
+            diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+            psychNotes: el("signup-psych-notes").value.trim(), sensoryAbilities: el("signup-sensory-abilities").value.trim(),
+            authorizedPersons: collectAuthorizedPersons("signup"),
+            phoneOwner: el("signup-phone-owner").value, phone: el("signup-phone-input").value.trim(),
+            whatsappOwner: el("signup-whatsapp-owner").value, whatsapp: el("signup-whatsapp-input").value.trim(),
+            emailOwner: el("signup-email-owner").value,
+            homeMaps: (el("signup-home-maps")?.value || "").trim(),
+            manualAddress: (el("signup-manual-address")?.value || "").trim(),
+            extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"]),
+            activationDate: nowIso, renewalDate: nowIso, dueAmountDzd: DAILY_RATE_DZD,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+
+          await db.collection("students").doc(uid).set(profile, { merge: true });
+          await cred.user.sendEmailVerification();
+
+          setMsg("تم إنشاء الحساب وحفظه في Firebase. يرجى تفعيل البريد الإلكتروني.", false);
+          showToast(SAVE_SUCCESS_MESSAGE);
+          modal.classList.remove("open");
+        } catch (err) {
+          setMsg(err?.message || "تعذر إنشاء الحساب.", true);
+        } finally {
+          submitBtn.disabled = false;
+        }
       });
 
-      el("parent-save-cloud-btn")?.addEventListener("click", () => {
-        const acc = getCurrentAccount();
-        if (!acc) return;
+      el("parent-save-cloud-btn")?.addEventListener("click", async () => {
+        if (!currentUser) return;
         const schoolNum = el("parent-school-num").value.trim();
         const teacherPin = el("parent-teacher-pin").value.trim();
         const classNum = el("gear-class-num").value;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة ورقم PIN.", true); return; }
-        const prev = acc.profile || {};
-        const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin && prev.classNum === classNum;
-        const studentNumber = sameGroup && prev.studentNumber ? prev.studentNumber : allocateLocalStudentNumber(schoolNum, teacherPin, classNum);
-        el("gear-student-num").value = String(studentNumber);
-        const profile = {
-          ...prev,
-          schoolNum, teacherPin, classNum, studentNumber,
-          studentPhoto: currentStudentPhotoDataUrl,
-          guardianEmail: (el("gear-email-input")?.value || acc.email).trim(),
-          firstName: el("gear-first-name").value.trim(), lastName: el("gear-last-name").value.trim(),
-          gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
-          fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
-          fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
-          bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-          diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
-          psychNotes: el("gear-psych-notes").value.trim(), sensoryAbilities: el("gear-sensory-abilities").value.trim(),
-          authorizedPersons: collectAuthorizedPersons("gear"),
-          phoneOwner: el("gear-phone-owner").value, phone: el("gear-phone-input").value.trim(),
-          whatsappOwner: el("gear-whatsapp-owner").value, whatsapp: el("gear-whatsapp-input").value.trim(),
-          emailOwner: el("gear-email-owner").value,
-          homeMaps: (el("gear-home-maps")?.value || "").trim(),
-          manualAddress: (el("gear-manual-address")?.value || "").trim(),
-          extraContacts: collectExtraContacts(["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"])
-        };
-        acc.profile = profile;
-        writeStore(store);
-        applyCardDataToUI(profile);
-        setMsg(SAVE_SUCCESS_MESSAGE, false);
-        showToast(SAVE_SUCCESS_MESSAGE);
+
+        const saveBtn = el("parent-save-cloud-btn");
+        saveBtn.disabled = true;
+        try {
+          const prev = currentProfile || {};
+          const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin && prev.classNum === classNum;
+          let studentNumber = prev.studentNumber;
+          if (!sameGroup || !studentNumber) {
+            if (prev.studentNumber) {
+              await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.classNum, prev.studentNumber);
+            }
+            studentNumber = await allocateStudentNumber(schoolNum, teacherPin, classNum);
+          }
+          el("gear-student-num").value = String(studentNumber);
+
+          const profile = {
+            ...prev,
+            uid: currentUser.uid,
+            email: currentUser.email,
+            schoolNum, teacherPin, classNum, studentNumber,
+            studentPhoto: currentStudentPhotoDataUrl,
+            guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
+            firstName: el("gear-first-name").value.trim(), lastName: el("gear-last-name").value.trim(),
+            gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
+            fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
+            fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
+            bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
+            diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+            psychNotes: el("gear-psych-notes").value.trim(), sensoryAbilities: el("gear-sensory-abilities").value.trim(),
+            authorizedPersons: collectAuthorizedPersons("gear"),
+            phoneOwner: el("gear-phone-owner").value, phone: el("gear-phone-input").value.trim(),
+            whatsappOwner: el("gear-whatsapp-owner").value, whatsapp: el("gear-whatsapp-input").value.trim(),
+            emailOwner: el("gear-email-owner").value,
+            homeMaps: (el("gear-home-maps")?.value || "").trim(),
+            manualAddress: (el("gear-manual-address")?.value || "").trim(),
+            extraContacts: collectExtraContacts(["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"]),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+
+          await db.collection("students").doc(currentUser.uid).set(profile, { merge: true });
+          currentProfile = profile;
+          applyCardDataToUI(profile);
+          setMsg(SAVE_SUCCESS_MESSAGE, false);
+          showToast(SAVE_SUCCESS_MESSAGE);
+        } catch (err) {
+          setMsg(err?.message || "تعذر حفظ التعديلات.", true);
+        } finally {
+          saveBtn.disabled = false;
+        }
       });
 
-      el("parent-logout-btn")?.addEventListener("click", () => {
-        store.sessionEmail = "";
+      el("parent-logout-btn")?.addEventListener("click", async () => {
         gearUnlockedForSession = false;
-        writeStore(store);
+        await auth.signOut();
         modal.classList.remove("open");
+      });
+
+      el("gate-check-now-btn")?.addEventListener("click", async () => {
+        if (!currentUser) return;
+        await currentUser.reload();
+        currentUser = auth.currentUser;
         renderSessionState();
       });
 
-      el("gate-check-now-btn")?.addEventListener("click", () => {
-        const acc = getCurrentAccount();
-        if (acc) { acc.emailVerified = true; writeStore(store); }
-        renderSessionState();
-      });
-      el("gate-resend-btn")?.addEventListener("click", () => setMsg("لا يوجد خادم بريد متصل في الوضع المحلي.", false));
-      el("gate-signout-btn")?.addEventListener("click", () => {
-        store.sessionEmail = "";
-        writeStore(store);
-        renderSessionState();
+      el("gate-resend-btn")?.addEventListener("click", async () => {
+        if (!currentUser) return;
+        try {
+          await currentUser.sendEmailVerification();
+          setMsg("تمت إعادة إرسال رابط التفعيل.", false);
+        } catch (err) {
+          setMsg(err?.message || "تعذر إرسال الرابط.", true);
+        }
       });
 
-      el("send-reset-btn")?.addEventListener("click", () => setMsg("وضع محلي: يمكنك ربط مزود المصادقة لاحقاً.", false));
-      el("toggle-recovery-btn")?.addEventListener("click", () => { el("recovery-fields")?.classList.toggle("open"); setMsg(""); });
-      el("recovery-send-verify-btn")?.addEventListener("click", () => setMsg("وضع محلي: يمكنك برمجة إرسال التفعيل لاحقاً.", false));
-      el("forgot-email-delete-btn")?.addEventListener("click", () => setMsg("وضع محلي: لم يتم تنفيذ استبدال الخادم لعدم وجود اتصال شبكي.", true));
+      el("gate-signout-btn")?.addEventListener("click", async () => {
+        await auth.signOut();
+      });
 
-      el("parent-delete-account-btn")?.addEventListener("click", () => {
-        const acc = getCurrentAccount();
+      el("send-reset-btn")?.addEventListener("click", async () => {
+        const email = el("parent-login-email")?.value.trim().toLowerCase();
+        if (!email) { setMsg("أدخل البريد الإلكتروني أولاً في خانة تسجيل الدخول.", true); return; }
+        try {
+          await auth.sendPasswordResetEmail(email);
+          setMsg("تم إرسال رابط تعديل كلمة المرور إلى بريدك الإلكتروني.", false);
+        } catch (err) {
+          setMsg(err?.message || "تعذر إرسال رابط التعديل.", true);
+        }
+      });
+
+      el("parent-delete-account-btn")?.addEventListener("click", async () => {
         const pass = el("delete-account-password")?.value || "";
-        if (!acc) return;
-        if (acc.password && pass !== acc.password) { setMsg("كلمة سر الحساب غير صحيحة", true); return; }
-        delete store.accounts[acc.email];
-        store.sessionEmail = "";
-        gearUnlockedForSession = false;
-        writeStore(store);
-        el("delete-account-password").value = "";
-        modal.classList.remove("open");
-        showToast("تم حذف الحساب محلياً");
-        renderSessionState();
+        if (!currentUser || !currentUser.email) return;
+        if (!pass) { setMsg("يرجى إدخال كلمة سر الحساب لتأكيد الحذف", true); return; }
+        try {
+          const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
+          await currentUser.reauthenticateWithCredential(cred);
+          const prev = currentProfile || {};
+          await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.classNum, prev.studentNumber);
+          await db.collection("students").doc(currentUser.uid).delete();
+          await currentUser.delete();
+          gearUnlockedForSession = false;
+          el("delete-account-password").value = "";
+          modal.classList.remove("open");
+          showToast("تم حذف الحساب وحفظ رقمه لإعادة الاستخدام");
+        } catch (err) {
+          setMsg(err?.message || "تعذر حذف الحساب", true);
+        }
       });
-
-      renderSessionState();
 
       setInterval(() => {
         const now = new Date(), dayKey = getDayKey(now);
