@@ -102,19 +102,6 @@
     }
     .suspension-box h2 { margin: 0; color: #991b1b; font-size: 16.5px; line-height: 1.65; }
 
-    .daily-counter-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; margin-bottom: 10px; border-radius: 12px;
-      background: #f0fdf4; border: 1px solid #86efac;
-    }
-    .daily-counter-label { font-size: 12px; font-weight: 800; color: #065f46; }
-    .daily-counter-value {
-      width: 145px; text-align: center; padding: 7px 10px; border-radius: 9px;
-      border: 1.5px solid #16a34a; background: #ffffff; color: #065f46;
-      font-family: system-ui, sans-serif; font-size: 14px; font-weight: 800;
-      cursor: not-allowed; pointer-events: none;
-    }
-
     .app-card label, .app-card .banner-text, .app-card .social-contact-title, .app-card .age-pill, .app-card .owner-tag, .app-card .card-section-title {
       user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none;
     }
@@ -554,11 +541,6 @@
         </div>
 
         <div id="parent-gear-settings-panel" class="hidden-view">
-          <div class="daily-counter-box" aria-label="اشتراك سنوي">
-            <span class="daily-counter-label">اشتراك سنوي</span>
-            <input id="settings-daily-counter-dzd" class="daily-counter-value" type="text" value="6 دج" readonly disabled aria-readonly="true" tabindex="-1" />
-          </div>
-
           <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
@@ -1301,7 +1283,8 @@
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
-        const amountText = formatDzdAmount(docData.dueAmountDzd || currentDueAmountDzd);
+        const amountValue = docData.dueAmountDzd ?? docData.schoolDueAmountDzd ?? currentDueAmountDzd;
+        const amountText = formatDzdAmount(amountValue);
         setLedState("unverified");
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
@@ -1453,7 +1436,7 @@
 
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view"); el("card-content-wrap")?.classList.remove("hidden-view");
-        currentDueAmountDzd = Number(data.dueAmountDzd) || DAILY_RATE_DZD;
+        currentDueAmountDzd = Number(data.dueAmountDzd ?? data.schoolDueAmountDzd) || DAILY_RATE_DZD;
         updateSettingsDailyCounter(data);
         const gender = data.gender || "male";
         updateCardRoleSubtitle(gender);
