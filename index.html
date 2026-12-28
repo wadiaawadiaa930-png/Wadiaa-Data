@@ -171,33 +171,40 @@
       background: #f8fafc; border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .identity-line {
+    .identity-row {
       display: flex; align-items: center; gap: 10px; min-width: 0;
     }
-    .identity-line label {
+    .identity-row label {
       width: 105px; flex-shrink: 0; font-size: 11.5px; font-weight: 800;
       color: var(--navy); margin: 0; white-space: nowrap;
     }
-    .identity-line input[type="text"],
-    .identity-line input[type="date"] {
-      flex: 1 1 auto; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm);
+    .identity-row input[type="text"] {
+      flex: 1 1 auto; min-width: 0; padding: 8px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .identity-dob-line {
-      display: flex; align-items: center; gap: 8px; min-width: 0;
+
+    .dob-box {
+      flex: 1 1 auto; min-width: 0;
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff;
     }
-    .identity-dob-line label {
-      width: 105px; flex-shrink: 0; font-size: 11.5px; font-weight: 800;
-      color: var(--navy); margin: 0; white-space: nowrap;
+    .dob-box-head {
+      font-size: 11.5px; font-weight: 800; color: var(--navy);
+      line-height: 1.2;
     }
-    .identity-dob-line .age-pill {
-      order: 1;
+    .dob-box-split {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      direction: ltr;
     }
-    .identity-dob-line input[type="date"] {
-      order: 2; flex: 1 1 auto; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
+    .dob-box-split input[type="date"] {
+      flex: 1 1 auto; min-width: 0; border: 0; padding: 2px 0;
+      background: transparent; color: var(--text); font-family: inherit;
+      font-size: 12.5px; font-weight: 700; outline: none; text-align: left;
+    }
+    .dob-box-split .age-pill {
+      direction: rtl;
     }
 
     .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; }
@@ -324,6 +331,7 @@
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
+    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 2px 0; background: transparent; }
     .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
@@ -358,8 +366,8 @@
       .social-icons-grid > .social-icon-btn { flex: 1 1 calc(50% - 4px); }
       .authorized-persons-grid { grid-template-columns: 1fr 1fr; }
       .blood-compact { width: 100% !important; max-width: 110px; }
-      .identity-line, .identity-dob-line { flex-wrap: wrap; }
-      .identity-line label, .identity-dob-line label { width: 92px; }
+      .identity-row { flex-wrap: wrap; }
+      .identity-row label { width: 92px; }
     }
 
     .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
@@ -426,20 +434,24 @@
 
         <section class="identity-strip">
           <span class="card-section-title">هوية التلميذ</span>
-          <div class="identity-line">
+          <div class="identity-row">
             <label for="full-name-input">الاسم</label>
             <input id="full-name-input" type="text" readonly tabindex="-1" placeholder="الاسم" />
           </div>
-          <div class="identity-line">
+          <div class="identity-row">
             <label for="last-name-input">اللقب</label>
             <input id="last-name-input" type="text" readonly tabindex="-1" placeholder="اللقب" />
           </div>
-          <div class="identity-dob-line">
-            <label for="dob-input">تاريخ الميلاد</label>
-            <span id="card-age-preview" class="age-pill">—</span>
-            <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
+          <div class="identity-row">
+            <div class="dob-box">
+              <div class="dob-box-head">تاريخ الميلاد</div>
+              <div class="dob-box-split">
+                <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
+                <span id="card-age-preview" class="age-pill">—</span>
+              </div>
+            </div>
           </div>
-          <div class="identity-line">
+          <div class="identity-row">
             <label for="birth-place-input">مكان الولادة</label>
             <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الولادة" />
           </div>
@@ -584,8 +596,8 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
             <div class="auth-field">
-              <label for="gear-first-name">الاسم الكامل</label>
-              <input id="gear-first-name" type="text" placeholder="الاسم الكامل" />
+              <label for="gear-first-name">الاسم</label>
+              <input id="gear-first-name" type="text" placeholder="الاسم" />
             </div>
             <div class="auth-field">
               <label for="gear-last-name">اللقب</label>
@@ -593,9 +605,13 @@
             </div>
             <div class="profile-grid-2">
               <div>
-                <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
-                <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
-                <div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div>
+                <div class="dob-box">
+                  <div class="dob-box-head">تاريخ الميلاد</div>
+                  <div class="dob-box-split">
+                    <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
+                    <span id="gear-age-preview" class="age-pill">—</span>
+                  </div>
+                </div>
               </div>
               <div>
                 <label for="gear-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
@@ -758,7 +774,7 @@
               <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل رقم المدرسة.</li><li>أدخل رقم PIN الخاص بالمعلم.</li>
-                <li>أدخل المعلومات (الاسم الكامل، اللقب، المستوى، كلمة المرور...).</li>
+                <li>أدخل المعلومات (الاسم، اللقب، المستوى، كلمة المرور...).</li>
                 <li>سجل بريدك الإلكتروني واضغط على زر التسجيل.</li>
                 <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
@@ -810,8 +826,8 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
             <div class="auth-field">
-              <label for="signup-first-name">الاسم الكامل</label>
-              <input id="signup-first-name" type="text" placeholder="الاسم الكامل" />
+              <label for="signup-first-name">الاسم</label>
+              <input id="signup-first-name" type="text" placeholder="الاسم" />
             </div>
             <div class="auth-field">
               <label for="signup-last-name">اللقب</label>
@@ -819,9 +835,13 @@
             </div>
             <div class="profile-grid-2">
               <div>
-                <label for="signup-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
-                <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
-                <div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div>
+                <div class="dob-box">
+                  <div class="dob-box-head">تاريخ الميلاد</div>
+                  <div class="dob-box-split">
+                    <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
+                    <span id="signup-age-preview" class="age-pill">—</span>
+                  </div>
+                </div>
               </div>
               <div>
                 <label for="signup-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
