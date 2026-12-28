@@ -25,6 +25,7 @@
       --radius-md: 14px;
       --radius-sm: 10px;
       --field-h: 40px;
+      --label-lead: 8px;
     }
 
     * { box-sizing: border-box; }
@@ -167,8 +168,8 @@
     }
     .identity-field > label,
     .identity-field > .dob-outside-label {
-      display: block; width: 100%; text-align: start; direction: rtl;
-      margin: 0 0 4px 0; padding: 0;
+      display: block; width: fit-content; max-width: 100%; text-align: start; direction: rtl;
+      margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0;
       font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.25;
     }
     .identity-field input[type="text"],
@@ -201,7 +202,7 @@
     .medical-grid-top { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; }
     .medical-grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; margin-top: 8px; }
     .med-field { min-width: 0; }
-    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin: 0 0 4px 0; padding: 0; text-align: start; }
+    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start; }
     .med-field input, .med-field select, .med-field textarea {
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
@@ -214,7 +215,7 @@
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .parent-field { min-width: 0; }
-    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; padding: 0; text-align: start; }
+    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start; }
     .parent-field input {
       width: 100%; min-width: 0; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
@@ -285,7 +286,7 @@
     .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #ffffff; }
     .auth-field { margin-bottom: 10px; min-width: 0; }
-    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; padding: 0; text-align: start; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start; }
     .auth-field input, .auth-field select, .auth-field textarea {
       width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
@@ -315,6 +316,7 @@
 
     .settings-repo-group { background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; margin-bottom: 11px; min-width: 0; max-width: 100%; }
     .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding: 0 0 7px 0; margin: 0 0 9px 0; border-bottom: 1px solid #dce6f0; text-align: start; }
+    .settings-repo-group label { margin-inline-start: var(--label-lead); }
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
