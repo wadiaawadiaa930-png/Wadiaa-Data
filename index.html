@@ -171,15 +171,16 @@
       background: #f8fafc; border: 1px solid var(--border);
     }
     .identity-grid-2 {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start;
     }
     .identity-field {
       min-width: 0;
-      display: flex; flex-direction: column; align-items: flex-start;
+      display: flex; flex-direction: column; align-items: stretch;
     }
-    .identity-field label {
+    .identity-field > label,
+    .identity-field > .dob-outside-label {
       display: block; width: 100%; text-align: start;
-      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; line-height: 1.2;
     }
     .identity-field input[type="text"] {
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
@@ -189,24 +190,17 @@
 
     .dob-box {
       width: 100%; min-width: 0;
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff;
-    }
-    .dob-box-head {
-      font-size: 11.5px; font-weight: 800; color: var(--navy);
-      line-height: 1.2; text-align: start;
-    }
-    .dob-box-split {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff;
       direction: ltr;
     }
-    .dob-box-split input[type="date"] {
-      flex: 1 1 auto; min-width: 0; border: 0; padding: 2px 0;
+    .dob-box input[type="date"] {
+      flex: 1 1 auto; min-width: 0; border: 0; padding: 0;
       background: transparent; color: var(--text); font-family: inherit;
       font-size: 12.5px; font-weight: 700; outline: none; text-align: left;
     }
-    .dob-box-split .age-pill {
+    .dob-box .age-pill {
       direction: rtl;
     }
 
@@ -334,7 +328,7 @@
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 2px 0; background: transparent; }
+    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 0; background: transparent; }
     .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
@@ -445,12 +439,10 @@
               <input id="last-name-input" type="text" readonly tabindex="-1" placeholder="اللقب" />
             </div>
             <div class="identity-field">
+              <span class="dob-outside-label">تاريخ الميلاد</span>
               <div class="dob-box">
-                <div class="dob-box-head">تاريخ الميلاد</div>
-                <div class="dob-box-split">
-                  <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
-                  <span id="card-age-preview" class="age-pill">—</span>
-                </div>
+                <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
+                <span id="card-age-preview" class="age-pill">—</span>
               </div>
             </div>
             <div class="identity-field">
@@ -608,12 +600,10 @@
                 <input id="gear-last-name" type="text" placeholder="اللقب" />
               </div>
               <div class="identity-field">
+                <span class="dob-outside-label">تاريخ الميلاد</span>
                 <div class="dob-box">
-                  <div class="dob-box-head">تاريخ الميلاد</div>
-                  <div class="dob-box-split">
-                    <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
-                    <span id="gear-age-preview" class="age-pill">—</span>
-                  </div>
+                  <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
+                  <span id="gear-age-preview" class="age-pill">—</span>
                 </div>
               </div>
               <div class="identity-field">
@@ -838,12 +828,10 @@
                 <input id="signup-last-name" type="text" placeholder="اللقب" />
               </div>
               <div class="identity-field">
+                <span class="dob-outside-label">تاريخ الميلاد</span>
                 <div class="dob-box">
-                  <div class="dob-box-head">تاريخ الميلاد</div>
-                  <div class="dob-box-split">
-                    <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
-                    <span id="signup-age-preview" class="age-pill">—</span>
-                  </div>
+                  <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
+                  <span id="signup-age-preview" class="age-pill">—</span>
                 </div>
               </div>
               <div class="identity-field">
