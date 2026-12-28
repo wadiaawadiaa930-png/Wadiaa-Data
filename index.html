@@ -155,10 +155,19 @@
       white-space: nowrap; text-align: center; line-height: 1.3; flex-shrink: 0;
     }
 
-    .identity-strip {
+    .identity-strip,
+    .parents-strip {
       padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      background: #f8fafc; border: 1px solid var(--border);
+      border: 1px solid var(--border);
     }
+    .identity-strip { background: #f8fafc; }
+    .parents-strip { background: #f4f8fc; }
+
+    .card-section-title {
+      display: block; font-size: 12px; font-weight: 800; color: var(--navy);
+      margin: 0 0 8px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start;
+    }
+
     .identity-grid-2 {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
     }
@@ -191,11 +200,20 @@
       background: transparent; color: var(--text); font-family: inherit;
       font-size: 12px; font-weight: 700; outline: none; text-align: left;
     }
-    .dob-box .age-pill {
-      direction: rtl;
-    }
+    .dob-box .age-pill { direction: rtl; }
 
-    .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; padding: 0; text-align: start; }
+    .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .parent-field { min-width: 0; }
+    .parent-field label {
+      display: block; font-size: 11.5px; font-weight: 800; color: var(--navy);
+      margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start;
+    }
+    .parent-field input {
+      width: 100%; min-width: 0; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
+    }
 
     .medical-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #fff8f8; border: 1px solid #fecaca; }
     .medical-strip .card-section-title { color: var(--danger); }
@@ -210,17 +228,6 @@
     }
     .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; height: var(--field-h); padding: 7px 6px !important; text-align: center; }
     .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: var(--field-h); line-height: 1.45; }
-
-    .parents-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f4f8fc; border: 1px solid var(--border); }
-    .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .parent-field { min-width: 0; }
-    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start; }
-    .parent-field input {
-      width: 100%; min-width: 0; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
-    }
 
     .authorized-persons-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f3faf8; border: 1px solid #99f6e4; }
     .authorized-persons-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
@@ -238,7 +245,7 @@
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 1px; }
 
     .social-contact-strip { padding: 10px 12px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); }
-    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; padding: 0; display: block; text-align: start; }
+    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; margin-inline-start: var(--label-lead); padding: 0; display: block; text-align: start; }
     .social-icons-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
     .social-icons-grid > .social-icon-btn { flex: 1 1 calc(25% - 6px); min-width: 118px; }
     .social-icon-btn {
@@ -315,7 +322,7 @@
     .photo-clear-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
 
     .settings-repo-group { background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; margin-bottom: 11px; min-width: 0; max-width: 100%; }
-    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding: 0 0 7px 0; margin: 0 0 9px 0; border-bottom: 1px solid #dce6f0; text-align: start; }
+    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding: 0 0 7px 0; margin: 0 0 9px 0; margin-inline-start: var(--label-lead); border-bottom: 1px solid #dce6f0; text-align: start; }
     .settings-repo-group label { margin-inline-start: var(--label-lead); }
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
