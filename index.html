@@ -179,8 +179,9 @@
     }
     .identity-field > label,
     .identity-field > .dob-outside-label {
-      display: block; width: 100%; text-align: start;
-      font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; line-height: 1.2;
+      display: block; width: 100%; text-align: start; direction: rtl;
+      margin: 0 0 4px 0; padding: 0;
+      font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.2;
     }
     .identity-field input[type="text"] {
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
@@ -191,7 +192,7 @@
     .dob-box {
       width: 100%; min-width: 0;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 9px; border-radius: var(--radius-sm);
+      padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff;
       direction: ltr;
     }
@@ -204,14 +205,14 @@
       direction: rtl;
     }
 
-    .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; text-align: start; }
+    .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; padding: 0; text-align: start; }
 
     .medical-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #fff8f8; border: 1px solid #fecaca; }
     .medical-strip .card-section-title { color: var(--danger); }
     .medical-grid-top { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; }
     .medical-grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; margin-top: 8px; }
     .med-field { min-width: 0; }
-    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin-bottom: 4px; text-align: start; }
+    .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin: 0 0 4px 0; padding: 0; text-align: start; }
     .med-field input, .med-field select, .med-field textarea {
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid #fca5a5; background: #ffffff; color: var(--text);
@@ -224,7 +225,7 @@
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .parent-field { min-width: 0; }
-    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; text-align: start; }
+    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; padding: 0; text-align: start; }
     .parent-field input {
       width: 100%; min-width: 0; padding: 8px 9px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
@@ -247,7 +248,7 @@
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 1px; }
 
     .social-contact-strip { padding: 10px 12px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); }
-    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 8px; display: block; text-align: start; }
+    .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; padding: 0; display: block; text-align: start; }
     .social-icons-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
     .social-icons-grid > .social-icon-btn { flex: 1 1 calc(25% - 6px); min-width: 118px; }
     .social-icon-btn {
@@ -295,7 +296,7 @@
     .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #ffffff; }
     .auth-field { margin-bottom: 10px; min-width: 0; }
-    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; text-align: start; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; padding: 0; text-align: start; }
     .auth-field input, .auth-field select, .auth-field textarea {
       width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
@@ -324,7 +325,7 @@
     .photo-clear-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
 
     .settings-repo-group { background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; margin-bottom: 11px; min-width: 0; max-width: 100%; }
-    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid #dce6f0; text-align: start; }
+    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding: 0 0 7px 0; margin: 0 0 9px 0; border-bottom: 1px solid #dce6f0; text-align: start; }
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
@@ -561,13 +562,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
-              <div><label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم المدرسة</label><input id="parent-school-num" type="text" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم PIN</label><input id="parent-teacher-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" /></div>
-              <div><label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
+              <div><label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-school-num" type="text" dir="ltr" /></div>
+              <div><label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم PIN</label><input id="parent-teacher-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" /></div>
+              <div><label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
               <div>
-                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">المستوى الدراسي</label>
+                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="gear-class-num">
                   <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
                   <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
@@ -580,7 +581,7 @@
           <div class="photo-upload-box">
             <div id="gear-photo-preview" class="photo-preview-frame">صورة</div>
             <div class="photo-upload-actions">
-              <label for="gear-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);text-align:start;">صورة التلميذ</label>
+              <label for="gear-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
               <div class="photo-upload-row">
                 <input id="gear-photo-file" type="file" accept="image/*" style="font-size:11.5px;" />
                 <button id="gear-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button>
@@ -620,13 +621,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
             <div class="profile-grid">
-              <div><label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">اسم الأب</label><input id="gear-father-name" type="text" /></div>
-              <div><label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
-              <div><label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
+              <div><label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="gear-father-name" type="text" /></div>
+              <div><label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
+              <div><label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px;">
-              <div><label for="gear-father-job" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">وظيفة الأب</label><input id="gear-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
-              <div><label for="gear-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">وظيفة الأم</label><input id="gear-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
+              <div><label for="gear-father-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="gear-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
+              <div><label for="gear-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="gear-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
             </div>
           </div>
 
@@ -634,23 +635,23 @@
             <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
             <div class="settings-row-inline">
               <div>
-                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">فصيلة الدم</label>
+                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
                 <select id="gear-blood-type" class="blood-compact" dir="ltr">
                   <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
                   <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div>
-                <label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;text-align:start;">ملاحظات نفسية</label>
+                <label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label>
                 <textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
               </div>
               <div>
-                <label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;text-align:start;">القدرات الحسية</label>
+                <label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label>
                 <textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
               </div>
             </div>
@@ -718,7 +719,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">Google Maps (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات Google Maps" />
-                <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin-top:2px;text-align:start;">عنوان المنزل (يدوي)</label>
+                <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
               </div>
             </div>
@@ -781,13 +782,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات التمدرس</div>
             <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم PIN</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التسجيل" readonly /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم PIN</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التسجيل" readonly /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
               <div>
-                <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">المستوى الدراسي</label>
+                <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="signup-class-num">
                   <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
                   <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
@@ -800,18 +801,18 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
-              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
+              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
             </div>
           </div>
 
           <div class="photo-upload-box">
             <div id="signup-photo-preview" class="photo-preview-frame">صورة</div>
             <div class="photo-upload-actions">
-              <label for="signup-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);text-align:start;">صورة التلميذ</label>
+              <label for="signup-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
               <div class="photo-upload-row"><input id="signup-photo-file" type="file" accept="image/*" style="font-size:11.5px;" /><button id="signup-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button></div>
             </div>
           </div>
@@ -848,13 +849,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
             <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
             </div>
           </div>
 
@@ -862,23 +863,23 @@
             <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
             <div class="settings-row-inline">
               <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">فصيلة الدم</label>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
                 <select id="signup-blood-type" class="blood-compact" dir="ltr">
                   <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
                   <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div>
-                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;text-align:start;">ملاحظات نفسية</label>
+                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label>
                 <textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
               </div>
               <div>
-                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin-bottom:3px;text-align:start;">القدرات الحسية</label>
+                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label>
                 <textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
               </div>
             </div>
@@ -946,7 +947,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">Google Maps (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات Google Maps" />
-                <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin-top:2px;text-align:start;">عنوان المنزل (يدوي)</label>
+                <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
               </div>
             </div>
