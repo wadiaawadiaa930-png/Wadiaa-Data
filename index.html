@@ -161,21 +161,9 @@
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
     .age-pill {
-      padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
       background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7;
-      white-space: normal; text-align: center; line-height: 1.3; max-width: 100%;
-      display: inline-block;
-    }
-
-    .dob-box {
-      display: flex; flex-direction: column; gap: 5px;
-      padding: 7px 9px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff;
-    }
-    .dob-box-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .dob-box input[type="date"] {
-      width: 100%; min-width: 0; border: 0; padding: 2px 0;
-      background: transparent; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
+      white-space: nowrap; text-align: center; line-height: 1.3; flex-shrink: 0;
     }
 
     .identity-strip {
@@ -183,10 +171,31 @@
       background: #f8fafc; border: 1px solid var(--border);
       display: flex; flex-direction: column; gap: 8px;
     }
-    .identity-field { min-width: 0; }
-    .identity-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .identity-field input[type="text"] {
-      width: 100%; min-width: 0; padding: 8px 10px; border-radius: var(--radius-sm);
+    .identity-line {
+      display: flex; align-items: center; gap: 10px; min-width: 0;
+    }
+    .identity-line label {
+      width: 105px; flex-shrink: 0; font-size: 11.5px; font-weight: 800;
+      color: var(--navy); margin: 0; white-space: nowrap;
+    }
+    .identity-line input[type="text"],
+    .identity-line input[type="date"] {
+      flex: 1 1 auto; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
+    }
+    .identity-dob-line {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .identity-dob-line label {
+      width: 105px; flex-shrink: 0; font-size: 11.5px; font-weight: 800;
+      color: var(--navy); margin: 0; white-space: nowrap;
+    }
+    .identity-dob-line .age-pill {
+      order: 1;
+    }
+    .identity-dob-line input[type="date"] {
+      order: 2; flex: 1 1 auto; min-width: 0; padding: 7px 10px; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
@@ -315,7 +324,6 @@
     .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
-    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 2px 0; background: transparent; }
     .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
@@ -350,6 +358,8 @@
       .social-icons-grid > .social-icon-btn { flex: 1 1 calc(50% - 4px); }
       .authorized-persons-grid { grid-template-columns: 1fr 1fr; }
       .blood-compact { width: 100% !important; max-width: 110px; }
+      .identity-line, .identity-dob-line { flex-wrap: wrap; }
+      .identity-line label, .identity-dob-line label { width: 92px; }
     }
 
     .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
@@ -416,24 +426,20 @@
 
         <section class="identity-strip">
           <span class="card-section-title">هوية التلميذ</span>
-          <div class="identity-field">
-            <label for="full-name-input">الاسم الكامل</label>
-            <input id="full-name-input" type="text" readonly tabindex="-1" placeholder="الاسم الكامل" />
+          <div class="identity-line">
+            <label for="full-name-input">الاسم</label>
+            <input id="full-name-input" type="text" readonly tabindex="-1" placeholder="الاسم" />
           </div>
-          <div class="identity-field">
+          <div class="identity-line">
             <label for="last-name-input">اللقب</label>
             <input id="last-name-input" type="text" readonly tabindex="-1" placeholder="اللقب" />
           </div>
-          <div class="identity-field">
-            <div class="dob-box">
-              <div class="dob-box-top">
-                <label for="dob-input" style="margin:0;">تاريخ الميلاد</label>
-                <span id="card-age-preview" class="age-pill">—</span>
-              </div>
-              <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
-            </div>
+          <div class="identity-dob-line">
+            <label for="dob-input">تاريخ الميلاد</label>
+            <span id="card-age-preview" class="age-pill">—</span>
+            <input id="dob-input" type="date" dir="ltr" inputmode="numeric" readonly tabindex="-1" />
           </div>
-          <div class="identity-field">
+          <div class="identity-line">
             <label for="birth-place-input">مكان الولادة</label>
             <input id="birth-place-input" type="text" readonly tabindex="-1" placeholder="مكان الولادة" />
           </div>
@@ -587,13 +593,9 @@
             </div>
             <div class="profile-grid-2">
               <div>
-                <div class="dob-box">
-                  <div class="dob-box-top">
-                    <label for="gear-dob" style="margin:0;">تاريخ الميلاد</label>
-                    <span id="gear-age-preview" class="age-pill">—</span>
-                  </div>
-                  <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
-                </div>
+                <label for="gear-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="gear-dob" type="date" dir="ltr" inputmode="numeric" />
+                <div id="gear-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
               <div>
                 <label for="gear-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
@@ -817,13 +819,9 @@
             </div>
             <div class="profile-grid-2">
               <div>
-                <div class="dob-box">
-                  <div class="dob-box-top">
-                    <label for="signup-dob" style="margin:0;">تاريخ الميلاد</label>
-                    <span id="signup-age-preview" class="age-pill">—</span>
-                  </div>
-                  <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
-                </div>
+                <label for="signup-dob" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">تاريخ الميلاد</label>
+                <input id="signup-dob" type="date" dir="ltr" inputmode="numeric" />
+                <div id="signup-age-preview" class="age-pill" style="margin-top:5px;">—</div>
               </div>
               <div>
                 <label for="signup-gender" style="font-size:11.5px;font-weight:800;display:block;margin-bottom:3px;">الصفة</label>
@@ -1139,8 +1137,8 @@
         return cleaned || fallback;
       }
 
-      function buildRosterDocId(schoolNum, teacherPin, classNum) {
-        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}__${slugPart(classNum, "level")}`;
+      function buildRosterDocId(schoolNum, teacherPin) {
+        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
       function populateRelationSelects() {
@@ -1194,8 +1192,8 @@
         }
       }
 
-      async function allocateStudentNumber(schoolNum, teacherPin, classNum) {
-        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin, classNum));
+      async function allocateStudentNumber(schoolNum, teacherPin) {
+        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
@@ -1209,7 +1207,6 @@
           tx.set(rosterRef, {
             schoolNum,
             teacherPin,
-            classNum,
             lastNumber: Math.max(Number(data.lastNumber) || 0, assignedNumber),
             recycledNumbers: recycled,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -1218,10 +1215,10 @@
         });
       }
 
-      async function releaseStudentNumber(schoolNum, teacherPin, classNum, studentNumber) {
+      async function releaseStudentNumber(schoolNum, teacherPin, studentNumber) {
         const num = Number(studentNumber);
-        if (!schoolNum || !teacherPin || !classNum || !Number.isInteger(num) || num <= 0) return;
-        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin, classNum));
+        if (!schoolNum || !teacherPin || !Number.isInteger(num) || num <= 0) return;
+        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
         await db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
@@ -1230,7 +1227,6 @@
           tx.set(rosterRef, {
             schoolNum,
             teacherPin,
-            classNum,
             recycledNumbers: Array.from(recycled).sort((a, b) => a - b),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
@@ -1617,7 +1613,7 @@
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const uid = cred.user.uid;
-          const studentNumber = await allocateStudentNumber(schoolNum, teacherPin, classNum);
+          const studentNumber = await allocateStudentNumber(schoolNum, teacherPin);
           el("parent-signup-student").value = String(studentNumber);
 
           const nowIso = new Date().toISOString();
@@ -1671,13 +1667,13 @@
         saveBtn.disabled = true;
         try {
           const prev = currentProfile || {};
-          const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin && prev.classNum === classNum;
+          const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin;
           let studentNumber = prev.studentNumber;
           if (!sameGroup || !studentNumber) {
             if (prev.studentNumber) {
-              await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.classNum, prev.studentNumber);
+              await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
             }
-            studentNumber = await allocateStudentNumber(schoolNum, teacherPin, classNum);
+            studentNumber = await allocateStudentNumber(schoolNum, teacherPin);
           }
           el("gear-student-num").value = String(studentNumber);
 
@@ -1765,7 +1761,7 @@
           const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
           await currentUser.reauthenticateWithCredential(cred);
           const prev = currentProfile || {};
-          await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.classNum, prev.studentNumber);
+          await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
           await db.collection("students").doc(currentUser.uid).delete();
           await currentUser.delete();
           gearUnlockedForSession = false;
