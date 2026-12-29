@@ -1139,6 +1139,33 @@
 
   <script>
     (function () {
+      const el = (id) => document.getElementById(id);
+      const authGateSlot = el("auth-gate-slot");
+      const authFormsWrapper = el("parent-auth-forms-wrapper");
+
+      function showFatalGateMessage(msg) {
+        if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
+          authGateSlot.appendChild(authFormsWrapper);
+        }
+        if (authFormsWrapper) authFormsWrapper.classList.remove("hidden-view");
+        [el("gate-modal-msg"), el("parent-modal-msg")].forEach((box) => {
+          if (!box) return;
+          box.textContent = msg;
+          box.className = "error";
+        });
+      }
+
+      window.addEventListener("error", (ev) => {
+        if (ev && ev.message) {
+          showFatalGateMessage("خطأ في تشغيل الصفحة: " + ev.message);
+        }
+      });
+
+      window.addEventListener("unhandledrejection", (ev) => {
+        const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "خطأ غير متوقع";
+        showFatalGateMessage(reason);
+      });
+
       const firebaseConfig = {
         apiKey: "AIzaSyC7no9G8E9uhrmeRTc7_iI5MlV6dq16gBI",
         authDomain: "wadiaa-e1cfb.firebaseapp.com",
@@ -1149,12 +1176,26 @@
         measurementId: "G-8KH30YTMGS"
       };
 
-      firebase.initializeApp(firebaseConfig);
-      const auth = firebase.auth();
-      const db = firebase.firestore();
-      const functionsClient = typeof firebase.functions === "function"
-        ? firebase.functions("europe-west1")
-        : null;
+      let auth = null;
+      let db = null;
+      let functionsClient = null;
+      let firebaseReady = false;
+
+      try {
+        if (typeof firebase !== "undefined") {
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          functionsClient = typeof firebase.functions === "function"
+            ? firebase.functions("europe-west1")
+            : null;
+          firebaseReady = true;
+        } else {
+          showFatalGateMessage("تعذر تحميل مكتبات Firebase. تحقق من الاتصال بالإنترنت.");
+        }
+      } catch (err) {
+        showFatalGateMessage("تعذر تهيئة Firebase: " + (err && err.message ? err.message : ""));
+      }
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.";
@@ -1170,13 +1211,10 @@
         "قريب عائلة", "مرافق معتمد"
       ];
 
-      const el = (id) => document.getElementById(id);
       const appCardEl = document.querySelector("#app-main-screen .app-card");
       const modal = el("parent-auth-modal");
       const settingsPanel = el("parent-gear-settings-panel");
       const unlockBox = el("gear-unlock-box");
-      const authFormsWrapper = el("parent-auth-forms-wrapper");
-      const authGateSlot = el("auth-gate-slot");
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
       let gearUnlockedForSession = false;
@@ -1328,6 +1366,28 @@
           ctx.stroke();
         }
 
+        function endStroke(e) {
+          if (!isDrawing) return;
+          if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) {
+            return;
+          }
+          if (points.length >= 2) {
+            const last = points[points.length - 1];
+            const prev = points[points.length - 2];
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(last.x, last.y);
+            ctx.stroke();
+          }
+          isDrawing = false;
+          points = [];
+          if (activePointerId !== null) {
+            try { canvas.releasePointerCapture(activePointerId); } catch {}
+            activePointerId = null;
+          }
+        }
+
         canvas.addEventListener("pointerdown", (e) => {
           e.preventDefault();
           resizeCanvas(true);
@@ -1350,28 +1410,10 @@
           }
         }, { passive: false });
 
-        const endStroke = (e) => {
-          if (!isDrawing) return;
-          if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
-          if (points.length >= 2) {
-            const last = points[points.length - 1];
-            const prev = points[points.length - 2];
-            ctx.lineWidth = 3.8;
-            ctx.beginPath();
-            ctx.moveTo(prev.x, prev.y);
-            ctx.lineTo(last.x, last.y);
-            ctx.stroke();
-          }
-          isDrawing = false;
-          points = [];
-          if (activePointerId !== null) {
-            try { canvas.releasePointerCapture(activePointerId); } catch {}
-            activePointerId = null;
-          }
-        };
-
         canvas.addEventListener("pointerup", endStroke);
         canvas.addEventListener("pointercancel", endStroke);
+        canvas.addEventListener("lostpointercapture", endStroke);
+        window.addEventListener("blur", endStroke);
 
         return {
           clear() {
@@ -1822,6 +1864,7 @@
       }
 
       async function allocateStudentNumber(schoolNum, teacherPin) {
+        if (!db) return { seq: 1, formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, 1) };
         const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
@@ -1844,6 +1887,7 @@
       }
 
       async function releaseStudentNumber(schoolNum, teacherPin, studentSeq) {
+        if (!db) return;
         const num = Number(studentSeq);
         if (!schoolNum || !teacherPin || !Number.isInteger(num) || num <= 0) return;
         const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
@@ -2136,7 +2180,7 @@
       }
 
       async function syncCounterTransitionInFirestore(uid, docData = {}) {
-        if (!uid || !currentUser?.emailVerified) return;
+        if (!db || !uid || !currentUser?.emailVerified) return;
         const rate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
         const running = globalCounterConfig.counterRunning !== false;
         const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
@@ -2234,7 +2278,6 @@
         el("app-main-screen").classList.remove("hidden-view");
       }
 
-      // ضمان عدم بقاء الشاشة عالقة في حال بطء الشبكة أو تأخر Firebase
       mountAuthFormsInGate();
       setTimeout(() => {
         if (!authResolvedOnce) {
@@ -2242,51 +2285,53 @@
         }
       }, 2500);
 
-      unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
-        if (!snap.exists) return;
-        const d = snap.data() || {};
-        const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0
-          ? Number(d.dailyRate ?? d.counterValue ?? d.counter)
-          : currentDailyRate;
-        const nextRunning = d.counterRunning !== false && d.counterActive !== false;
-        globalCounterConfig = {
-          dailyRate: nextRate,
-          counterRunning: nextRunning,
-          version: Number(d.version) || 0
-        };
-        currentDailyRate = nextRate;
-        currentCounterRunning = nextRunning;
-        if (currentUser && currentProfile) {
-          syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-        }
-        if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
-          showAnnualSuspensionScreen(currentProfile);
-        }
-      }, () => {});
-
-      auth.onAuthStateChanged((user) => {
-        authResolvedOnce = true;
-        if (typeof unsubscribeProfile === "function") {
-          unsubscribeProfile();
-          unsubscribeProfile = null;
-        }
-        currentUser = user || null;
-        if (!currentUser) {
-          renderSessionState();
-          return;
-        }
-        renderSessionState();
-        unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
-          (snap) => {
-            currentProfile = snap.exists ? snap.data() : {};
+      if (firebaseReady && auth && db) {
+        unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
+          if (!snap.exists) return;
+          const d = snap.data() || {};
+          const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0
+            ? Number(d.dailyRate ?? d.counterValue ?? d.counter)
+            : currentDailyRate;
+          const nextRunning = d.counterRunning !== false && d.counterActive !== false;
+          globalCounterConfig = {
+            dailyRate: nextRate,
+            counterRunning: nextRunning,
+            version: Number(d.version) || 0
+          };
+          currentDailyRate = nextRate;
+          currentCounterRunning = nextRunning;
+          if (currentUser && currentProfile) {
             syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-            renderSessionState();
-          },
-          () => {
-            renderSessionState();
           }
-        );
-      });
+          if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
+            showAnnualSuspensionScreen(currentProfile);
+          }
+        }, () => {});
+
+        auth.onAuthStateChanged((user) => {
+          authResolvedOnce = true;
+          if (typeof unsubscribeProfile === "function") {
+            unsubscribeProfile();
+            unsubscribeProfile = null;
+          }
+          currentUser = user || null;
+          if (!currentUser) {
+            renderSessionState();
+            return;
+          }
+          renderSessionState();
+          unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
+            (snap) => {
+              currentProfile = snap.exists ? snap.data() : {};
+              syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+              renderSessionState();
+            },
+            () => {
+              renderSessionState();
+            }
+          );
+        });
+      }
 
       el("top-gear-settings-btn")?.addEventListener("click", () => {
         if (isPublicCardMode) return;
@@ -2332,6 +2377,7 @@
 
       el("parent-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!auth) return;
         const email = el("parent-login-email").value.trim().toLowerCase();
         const pass = el("parent-login-password").value;
         try {
@@ -2345,6 +2391,7 @@
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!auth || !db) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = el("parent-signup-school").value.trim();
         const teacherPin = el("parent-signup-pin").value.trim();
@@ -2426,7 +2473,7 @@
       });
 
       el("parent-save-cloud-btn")?.addEventListener("click", async () => {
-        if (!currentUser) return;
+        if (!currentUser || !db) return;
         dobSyncHandlers.gear?.(true);
         const schoolNum = el("parent-school-num").value.trim();
         const teacherPin = el("parent-teacher-pin").value.trim();
@@ -2495,13 +2542,14 @@
       });
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
+        if (!auth) return;
         gearUnlockedForSession = false;
         await auth.signOut();
         modal.classList.remove("open");
       });
 
       el("gate-check-now-btn")?.addEventListener("click", async () => {
-        if (!currentUser) return;
+        if (!currentUser || !auth) return;
         await currentUser.reload();
         currentUser = auth.currentUser;
         renderSessionState();
@@ -2518,10 +2566,12 @@
       });
 
       el("gate-signout-btn")?.addEventListener("click", async () => {
+        if (!auth) return;
         await auth.signOut();
       });
 
       el("send-reset-btn")?.addEventListener("click", async () => {
+        if (!auth) return;
         const email = el("parent-login-email")?.value.trim().toLowerCase();
         if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
         try {
@@ -2534,7 +2584,7 @@
 
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
         const pass = el("delete-account-password")?.value || "";
-        if (!currentUser || !currentUser.email) return;
+        if (!currentUser || !currentUser.email || !auth || !db) return;
         if (!pass) { setMsg("كلمة المرور خاطئة", true); return; }
 
         const delBtn = el("parent-delete-account-btn");
