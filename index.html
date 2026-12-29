@@ -268,7 +268,6 @@
     .auth-person-name { font-size: 12.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 1px; }
 
-    /* حقل صفة المخول اليدوي + زر قائمة الاختيارات */
     .relation-picker-wrap { position: relative; display: flex; align-items: center; gap: 4px; width: 100%; }
     .relation-picker-wrap input { flex: 1 1 auto; min-width: 0; }
     .relation-picker-btn {
@@ -1141,6 +1140,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 
   <script>
     (function () {
@@ -1157,6 +1157,7 @@
       firebase.initializeApp(firebaseConfig);
       const auth = firebase.auth();
       const db = firebase.firestore();
+      const functionsClient = typeof firebase.functions === "function" ? firebase.functions() : null;
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.";
@@ -1195,7 +1196,6 @@
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
 
-      /* قائمة منبثقة لاختيارات الشخص المخول (مع إبقاء الكتابة اليدوية) */
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
 
@@ -1249,7 +1249,6 @@
         }
       });
 
-      /* لوحة التوقيع السلسة والمتصلة (مع قفل حركة الشاشة وسماكة أوضح) */
       function createSignaturePad(canvasId) {
         const canvas = el(canvasId);
         if (!canvas) return null;
@@ -1440,7 +1439,6 @@
           },
           toDataUrl() {
             if (!hasInk) return pendingDataUrl || "";
-            /* تصدير التوقيع على خلفية شفافة مع تعزيز السماكة ليظهر غليظاً وواضحاً */
             const exportCanvas = document.createElement("canvas");
             exportCanvas.width = canvas.width;
             exportCanvas.height = canvas.height;
@@ -1625,7 +1623,7 @@
         }
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
-        return "تعذر إتمام العملية";
+        return err?.message ? `تعذر إتمام العملية (${code || "error"}): ${err.message}` : "تعذر إتمام العملية";
       }
 
       const CONTACT_ICONS = {
@@ -1662,7 +1660,6 @@
         return d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true;
       }
 
-      /* منطق العداد: إيقاف، حفظ الرصيد السابق عند تغيير العداد والتصاعد بالرقم الجديد، وإعادة التشغيل من الجديد */
       function computeDailyCounterAmountDzd(docData = {}) {
         const effectiveRate = Number(docData.dailyRate) > 0
           ? Number(docData.dailyRate)
@@ -2366,8 +2363,6 @@
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const uid = cred.user.uid;
-          const allocated = await allocateStudentNumber(schoolNum, teacherPin);
-          el("parent-signup-student").value = allocated.formatted;
 
           const nowIso = new Date().toISOString();
           const fullName = el("signup-first-name").value.trim();
@@ -2375,11 +2370,22 @@
           const guardianSignatures = collectSignatures("signup", sigPads.signup1, sigPads.signup2);
           const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
 
+          let studentSeq = 1;
+          let studentNumberFormatted = `${schoolNum}-${teacherPin}-1`;
+          try {
+            const allocated = await allocateStudentNumber(schoolNum, teacherPin);
+            studentSeq = allocated.seq;
+            studentNumberFormatted = allocated.formatted;
+            el("parent-signup-student").value = allocated.formatted;
+          } catch (_) {
+            el("parent-signup-student").value = studentNumberFormatted;
+          }
+
           const profile = {
             uid,
             schoolNum, teacherPin, teacherPin2,
-            studentNumber: allocated.seq,
-            studentNumberFormatted: allocated.formatted,
+            studentNumber: studentSeq,
+            studentNumberFormatted,
             classNum,
             email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
@@ -2480,8 +2486,8 @@
           applyCardDataToUI(profile);
           setMsg(SAVE_SUCCESS_MESSAGE, false);
           showToast(SAVE_SUCCESS_MESSAGE);
-        } catch {
-          setMsg("تعذر حفظ التعديلات.", true);
+        } catch (err) {
+          setMsg(mapAuthErrorMessage(err, false), true);
         } finally {
           saveBtn.disabled = false;
         }
@@ -2529,19 +2535,42 @@
         const pass = el("delete-account-password")?.value || "";
         if (!currentUser || !currentUser.email) return;
         if (!pass) { setMsg("كلمة المرور خاطئة", true); return; }
+
+        const delBtn = el("parent-delete-account-btn");
+        delBtn.disabled = true;
         try {
           const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
           await currentUser.reauthenticateWithCredential(cred);
+
+          const uidToDelete = currentUser.uid;
           const prev = currentProfile || {};
-          await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
-          await db.collection("students").doc(currentUser.uid).delete();
-          await currentUser.delete();
+
+          if (typeof unsubscribeProfile === "function") {
+            unsubscribeProfile();
+            unsubscribeProfile = null;
+          }
+
+          if (functionsClient) {
+            const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
+            await callable({ uid: uidToDelete });
+            await auth.signOut();
+          } else {
+            await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
+            await currentUser.delete();
+            await db.collection("students").doc(uidToDelete).delete().catch(() => {});
+          }
+
           gearUnlockedForSession = false;
+          currentUser = null;
+          currentProfile = null;
           el("delete-account-password").value = "";
           modal.classList.remove("open");
-          showToast("تم حذف الحساب وحفظ رقمه لإعادة الاستخدام");
+          renderSessionState();
+          showToast("تم حذف الحساب نهائياً مع إيميله وبياناته");
         } catch (err) {
           setMsg(mapAuthErrorMessage(err, false), true);
+        } finally {
+          delBtn.disabled = false;
         }
       });
 
