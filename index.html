@@ -151,8 +151,20 @@
     .app-card.public-read-mode #main-status-led,
     .app-card.public-read-mode #top-gear-settings-btn { display: none !important; }
 
-    .app-card input[readonly], .app-card textarea[readonly] {
-      cursor: default; background-color: #f8fafc; color: var(--text);
+    /* تجميد خانات البطاقة الرئيسية ومنع ظهور مؤشر الكتابة */
+    #card-content-wrap input:not(.auth-person-tile):not(.social-icon-btn),
+    #card-content-wrap textarea {
+      cursor: default;
+      background-color: #f8fafc;
+      color: var(--text);
+      caret-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #card-content-wrap input:focus,
+    #card-content-wrap textarea:focus {
+      outline: none;
+      caret-color: transparent;
     }
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
@@ -349,11 +361,33 @@
       border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626;
       border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
-    .signature-canvas {
-      width: 100%; height: 142px; display: block;
+    .signature-canvas-wrap {
+      position: relative; width: 100%; height: 142px;
       border: 1.5px dashed #94a3b8; border-radius: 10px;
-      background: #f8fafc; touch-action: none; -ms-touch-action: none;
+      background: #f8fafc; overflow: hidden;
+    }
+    .signature-canvas {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%; display: block;
+      background: transparent; touch-action: none; -ms-touch-action: none;
       overscroll-behavior: contain; cursor: crosshair;
+    }
+    .signature-guide-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; pointer-events: none; user-select: none;
+      color: rgba(11, 45, 77, 0.24);
+      transition: opacity 0.2s ease;
+    }
+    .signature-guide-overlay.signed { opacity: 0; }
+    .signature-guide-hint { font-size: 11px; font-weight: 700; }
+    .signature-guide-center {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12.5px; font-weight: 800; letter-spacing: 0.8px;
+    }
+    .signature-guide-dot {
+      width: 6px; height: 6px; border-radius: 999px;
+      background: rgba(11, 138, 116, 0.45);
     }
 
     .auth-modal-backdrop {
@@ -820,7 +854,13 @@
                       <button type="button" id="gear-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
-                  <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
+                  <div class="signature-canvas-wrap">
+                    <div id="gear-sig1-guide" class="signature-guide-overlay">
+                      <span class="signature-guide-hint">إمضي هنا</span>
+                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
+                    </div>
+                    <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
+                  </div>
                 </div>
                 <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -831,7 +871,13 @@
                       <button type="button" id="gear-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
                   </div>
-                  <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
+                  <div class="signature-canvas-wrap">
+                    <div id="gear-sig2-guide" class="signature-guide-overlay">
+                      <span class="signature-guide-hint">إمضي هنا</span>
+                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
+                    </div>
+                    <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1067,7 +1113,13 @@
                       <button type="button" id="signup-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
-                  <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
+                  <div class="signature-canvas-wrap">
+                    <div id="signup-sig1-guide" class="signature-guide-overlay">
+                      <span class="signature-guide-hint">إمضي هنا</span>
+                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
+                    </div>
+                    <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
+                  </div>
                 </div>
                 <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -1078,7 +1130,13 @@
                       <button type="button" id="signup-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
                   </div>
-                  <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
+                  <div class="signature-canvas-wrap">
+                    <div id="signup-sig2-guide" class="signature-guide-overlay">
+                      <span class="signature-guide-hint">إمضي هنا</span>
+                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
+                    </div>
+                    <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1282,11 +1340,17 @@
         if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
       });
 
-      function createSignaturePad(canvasId) {
+      function createSignaturePad(canvasId, guideId) {
         const canvas = el(canvasId);
+        const guideEl = guideId ? el(guideId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
         let isDrawing = false, hasInk = false, points = [], pendingDataUrl = "", activePointerId = null;
+
+        function syncGuideState() {
+          if (!guideEl) return;
+          guideEl.classList.toggle("signed", Boolean(hasInk || pendingDataUrl));
+        }
 
         function resizeCanvas(preserveExisting = true) {
           const rect = canvas.getBoundingClientRect();
@@ -1341,7 +1405,8 @@
         canvas.addEventListener("pointerdown", (e) => {
           e.preventDefault(); resizeCanvas(true); activePointerId = e.pointerId;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
-          isDrawing = true; hasInk = true; pendingDataUrl = ""; points = [getPoint(e)]; drawSmoothCurve();
+          isDrawing = true; hasInk = true; pendingDataUrl = ""; syncGuideState();
+          points = [getPoint(e)]; drawSmoothCurve();
         }, { passive: false });
 
         canvas.addEventListener("pointermove", (e) => {
@@ -1364,19 +1429,20 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
             hasInk = false; points = []; pendingDataUrl = "";
+            syncGuideState();
           },
           setFromDataUrl(dataUrl) {
             this.clear();
             const clean = String(dataUrl || "").trim();
             if (!clean) return;
-            pendingDataUrl = clean; resizeCanvas(false);
+            pendingDataUrl = clean; syncGuideState(); resizeCanvas(false);
             const img = new Image();
             img.onload = () => {
               const rect = canvas.getBoundingClientRect();
               const w = rect.width || 320, h = rect.height || 142;
               const scale = Math.min(w / (img.width || 1), h / (img.height || 1), 1);
               ctx.drawImage(img, (w - (img.width || w) * scale) / 2, (h - (img.height || h) * scale) / 2, (img.width || w) * scale, (img.height || h) * scale);
-              hasInk = true;
+              hasInk = true; syncGuideState();
             };
             img.src = clean;
           },
@@ -1393,10 +1459,10 @@
       }
 
       const sigPads = {
-        signup1: createSignaturePad("signup-sig1-canvas"),
-        signup2: createSignaturePad("signup-sig2-canvas"),
-        gear1: createSignaturePad("gear-sig1-canvas"),
-        gear2: createSignaturePad("gear-sig2-canvas")
+        signup1: createSignaturePad("signup-sig1-canvas", "signup-sig1-guide"),
+        signup2: createSignaturePad("signup-sig2-canvas", "signup-sig2-guide"),
+        gear1: createSignaturePad("gear-sig1-canvas", "gear-sig1-guide"),
+        gear2: createSignaturePad("gear-sig2-canvas", "gear-sig2-guide")
       };
 
       function bindSignatureControls(prefix, pad1, pad2) {
@@ -1566,9 +1632,9 @@
       function computeDailyCounterAmountDzd(docData = {}) {
         const effectiveRate = Number(docData.dailyRate) > 0 ? Number(docData.dailyRate) : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
         const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
-        const baseBalance = Number(docData.accumulatedDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
+        const baseBalance = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
         if (!running || isAccountSuspendedDoc(docData)) {
-          return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
+          return Math.max(0, Math.round(baseBalance));
         }
         const anchor = toDateSafe(docData.counterSegmentStart) || toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate) || currentActivationDate || new Date();
         currentActivationDate = anchor;
@@ -2022,7 +2088,7 @@
         let shouldWrite = false;
 
         if (docData.resetCounterOnReactivate === true) {
-          const frozenBase = Number(docData.lastCounterDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
+          const frozenBase = Math.max(0, Math.round(Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0));
           const nowIso = new Date().toISOString();
           updates.resetCounterOnReactivate = false;
           updates.counterRunning = true;
@@ -2192,7 +2258,8 @@
         unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
           if (!snap.exists) return;
           const d = snap.data() || {};
-          const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0 ? Number(d.dailyRate ?? d.counterValue ?? d.counter) : currentDailyRate;
+          const rawRate = d.counterStartAmount ?? d.dailyRate ?? d.counterValue ?? d.counter;
+          const nextRate = Number(rawRate) > 0 ? Number(rawRate) : currentDailyRate;
           const nextRunning = d.counterRunning !== false && d.counterActive !== false;
           globalCounterConfig = { dailyRate: nextRate, counterRunning: nextRunning, version: Number(d.version) || 0 };
           currentDailyRate = nextRate; currentCounterRunning = nextRunning;
