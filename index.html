@@ -1548,6 +1548,8 @@
         return digits;
       }
 
+      const dobSyncHandlers = {};
+
       function bindDobDmyGroup(prefix) {
         const dayEl = el(`${prefix}-dob-day`);
         const monthEl = el(`${prefix}-dob-month`);
@@ -1555,21 +1557,41 @@
         const hiddenEl = el(`${prefix}-dob`);
         if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
 
-        function syncHiddenFromDmy(clampOnBlur = false) {
-          const d = sanitizeRangeDigits(dayEl.value, 2, 1, 31, clampOnBlur);
-          const m = sanitizeRangeDigits(monthEl.value, 2, 1, 12, clampOnBlur);
-          const y = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
+        function syncHiddenFromDmy(normalizeInputs = false) {
+          const rawD = String(dayEl.value || "").replace(/\D/g, "").slice(0, 2);
+          const rawM = String(monthEl.value || "").replace(/\D/g, "").slice(0, 2);
+          const rawY = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
 
-          if (d.length === 2 && m.length === 2 && y.length === 4) {
-            const dn = Number(d), mn = Number(m), yn = Number(y);
+          if (!rawD && !rawM && !rawY) {
+            hiddenEl.value = "";
+            syncAgeBadges();
+            return;
+          }
+
+          const dn = Number(rawD);
+          const mn = Number(rawM);
+          const yn = Number(rawY);
+
+          const validDay = dn >= 1 && dn <= 31;
+          const validMonth = mn >= 1 && mn <= 12;
+          const validYear = rawY.length === 4 && yn >= 1900 && yn <= 2100;
+
+          if (normalizeInputs) {
+            if (rawD && validDay) dayEl.value = String(dn).padStart(2, "0");
+            if (rawM && validMonth) monthEl.value = String(mn).padStart(2, "0");
+          }
+
+          if (validDay && validMonth && validYear) {
             const maxDayInMonth = new Date(yn, mn, 0).getDate();
-            const safeD = Math.min(Math.max(dn, 1), maxDayInMonth);
-            hiddenEl.value = `${y}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
+            const safeD = Math.min(dn, maxDayInMonth);
+            hiddenEl.value = `${rawY}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
           } else {
             hiddenEl.value = "";
           }
           syncAgeBadges();
         }
+
+        dobSyncHandlers[prefix] = syncHiddenFromDmy;
 
         dayEl.addEventListener("input", () => {
           dayEl.value = sanitizeRangeDigits(dayEl.value, 2, 1, 31, false);
@@ -1587,6 +1609,7 @@
           yearEl.value = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
           syncHiddenFromDmy(false);
         });
+        yearEl.addEventListener("blur", () => syncHiddenFromDmy(true));
       }
 
       function setDobDmyFromIso(prefix, isoDate) {
@@ -2344,6 +2367,7 @@
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        dobSyncHandlers.signup?.(true);
         const schoolNum = el("parent-signup-school").value.trim();
         const teacherPin = el("parent-signup-pin").value.trim();
         const teacherPin2 = (el("parent-signup-pin-2")?.value || "").trim();
@@ -2424,6 +2448,7 @@
 
       el("parent-save-cloud-btn")?.addEventListener("click", async () => {
         if (!currentUser) return;
+        dobSyncHandlers.gear?.(true);
         const schoolNum = el("parent-school-num").value.trim();
         const teacherPin = el("parent-teacher-pin").value.trim();
         const teacherPin2 = (el("parent-teacher-pin-2")?.value || "").trim();
