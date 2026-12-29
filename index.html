@@ -648,19 +648,19 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
-            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال النتائج تلقائياً إلى بريد ولي الأمر">
-              <svg viewBox="0 0 24 24" fill="#0b2d4d">
-                <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
-              </svg>
-              <span class="social-btn-label">إرسال النتائج</span>
-              <span id="results-status-badge" class="owner-tag results">بريد الولي</span>
-            </button>
             <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال إشعار استدراك تلقائياً إلى بريد ولي الأمر">
               <svg viewBox="0 0 24 24" fill="#5b21b6">
                 <path d="M12 5.5c-2.5-1.6-5.7-2-9-1.5v14.5c3.3-.5 6.5-.1 9 1.5 2.5-1.6 5.7-2 9-1.5V4c-3.3-.5-6.5-.1-9 1.5zm0 12.6c-2.1-1.2-4.7-1.6-7.2-1.3V5.7c2.5-.3 5.1.1 7.2 1.3v11.1zm7.2-1.3c-2.5-.3-5.1.1-7.2 1.3V7c2.1-1.2 4.7-1.6 7.2-1.3v11.1z"/>
               </svg>
               <span class="social-btn-label">استدراك</span>
               <span id="remedial-status-badge" class="owner-tag remedial">بريد الأب</span>
+            </button>
+            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال النتائج تلقائياً إلى بريد ولي الأمر">
+              <svg viewBox="0 0 24 24" fill="#0b2d4d">
+                <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
+              </svg>
+              <span class="social-btn-label">إرسال النتائج</span>
+              <span id="results-status-badge" class="owner-tag results">بريد الولي</span>
             </button>
             <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
@@ -675,6 +675,7 @@
     </main>
   </div>
 
+  <!-- باقي النوافذ والنماذج كما هي دون تغيير -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -1171,6 +1172,9 @@
 
   <script>
     (function () {
+      const GOOGLE_APPS_SCRIPT_WEB_APP_URL =
+        "https://script.google.com/macros/s/AKfycbzJXNoiVO0SAzSSjwrpE0u2SrTleqtxsI_PAYdDzcl1oYMGtOVn_9DT06zG1mIj49lxZw/exec";
+
       const el = (id) => document.getElementById(id);
       const authGateSlot = el("auth-gate-slot");
       const authFormsWrapper = el("parent-auth-forms-wrapper");
@@ -1889,6 +1893,25 @@
         });
       }
 
+      async function sendEmailViaAppsScript(payload) {
+        const response = await fetch(GOOGLE_APPS_SCRIPT_WEB_APP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && parsed.ok === false) {
+            throw new Error(parsed.error || "APPS_SCRIPT_REJECTED");
+          }
+          return true;
+        } catch (parseErr) {
+          if (parseErr && parseErr.message === "APPS_SCRIPT_REJECTED") throw parseErr;
+          return response.ok;
+        }
+      }
+
       async function triggerAutomaticParentEmail(kind, data = {}) {
         if (isSendingNotification) return;
         const parentEmail = String(data.guardianEmail || data.email || "").trim();
@@ -1917,26 +1940,23 @@
 
         try {
           let deliveredViaBackend = false;
-          if (functionsClient) {
-            try {
-              const callable = functionsClient.httpsCallable("sendStudentNotificationEmail");
-              await callable({
-                type: kind,
-                studentUid: currentUser?.uid || "",
-                toEmail: parentEmail,
-                recipientRole: isRemedial ? "father" : "guardian",
-                studentFirstName: firstName,
-                studentLastName: lastName,
-                studentFullName,
-                subject,
-                body,
-                teacherEmail: teacher.email || "",
-                teacherName: teacher.name || ""
-              });
-              deliveredViaBackend = true;
-            } catch (_) {
-              deliveredViaBackend = false;
-            }
+          try {
+            deliveredViaBackend = await sendEmailViaAppsScript({
+              type: kind,
+              to: parentEmail,
+              toEmail: parentEmail,
+              recipientRole: isRemedial ? "father" : "guardian",
+              studentUid: currentUser?.uid || "",
+              studentFirstName: firstName,
+              studentLastName: lastName,
+              studentFullName,
+              subject,
+              body,
+              teacherEmail: teacher.email || "",
+              teacherName: teacher.name || ""
+            });
+          } catch (_) {
+            deliveredViaBackend = false;
           }
 
           if (db && currentUser?.uid) {
@@ -2160,10 +2180,16 @@
       }
 
       function renderContactsWithMapsLast(extras = []) {
-        const grid = el("social-icons-grid"), resultsBtn = el("send-results-btn"), remedialBtn = el("send-remedial-btn"), mapsBtn = el("home-maps-link");
+        const grid = el("social-icons-grid");
+        const mailBtn = el("guardian-mail-link");
+        const remedialBtn = el("send-remedial-btn");
+        const resultsBtn = el("send-results-btn");
+        const mapsBtn = el("home-maps-link");
         if (!grid || !mapsBtn) return;
-        const anchorBefore = resultsBtn || remedialBtn || mapsBtn;
+
         grid.querySelectorAll(".extra-contact-btn").forEach((n) => n.remove());
+        const anchorBefore = mailBtn || remedialBtn || resultsBtn || mapsBtn;
+
         (extras || []).forEach((item) => {
           if (!item?.value) return;
           const type = item.type || "phone", a = document.createElement("a");
@@ -2172,8 +2198,10 @@
           a.innerHTML = `${CONTACT_ICONS[type] || CONTACT_ICONS.phone}<span class="social-btn-label">${CONTACT_FR_LABELS[type] || type}</span><span class="owner-tag ${item.owner === "mother" ? "mother" : "father"}">${ownerLabelAr(item.owner)}</span>`;
           grid.insertBefore(a, anchorBefore);
         });
-        if (resultsBtn) grid.appendChild(resultsBtn);
+
+        if (mailBtn) grid.appendChild(mailBtn);
         if (remedialBtn) grid.appendChild(remedialBtn);
+        if (resultsBtn) grid.appendChild(resultsBtn);
         grid.appendChild(mapsBtn);
       }
 
