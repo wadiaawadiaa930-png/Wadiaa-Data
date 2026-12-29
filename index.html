@@ -268,6 +268,27 @@
     .auth-person-name { font-size: 12.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; letter-spacing: 1px; }
 
+    /* حقل صفة المخول اليدوي + زر قائمة الاختيارات */
+    .relation-picker-wrap { position: relative; display: flex; align-items: center; gap: 4px; width: 100%; }
+    .relation-picker-wrap input { flex: 1 1 auto; min-width: 0; }
+    .relation-picker-btn {
+      flex-shrink: 0; height: var(--field-h); padding: 0 9px; border-radius: 8px;
+      border: 1px solid #5eead4; background: #f0fdf9; color: #0f766e;
+      font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .relation-picker-menu {
+      position: fixed; z-index: 25000; width: 220px; max-height: 220px; overflow-y: auto;
+      background: #ffffff; border: 1px solid #5eead4; border-radius: 10px;
+      box-shadow: 0 14px 30px rgba(11, 45, 77, 0.22); padding: 4px; display: none;
+    }
+    .relation-picker-menu.open { display: block; }
+    .relation-picker-item {
+      width: 100%; text-align: start; background: transparent; border: 0; border-radius: 7px;
+      padding: 7px 10px; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--navy);
+      cursor: pointer;
+    }
+    .relation-picker-item:hover { background: #e6fffa; color: #0f766e; }
+
     .social-contact-strip { padding: 10px 12px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); }
     .social-contact-title { font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; margin-inline-start: var(--label-lead); padding: 0; display: block; text-align: start; }
     .social-icons-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
@@ -296,7 +317,6 @@
     }
     .manual-address-note:empty { display: none; }
 
-    /* عرض التوقيعات داخل خانة الكونتاكت */
     .signatures-display-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
       gap: 8px; margin-top: 10px;
@@ -307,7 +327,7 @@
       padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
     .signature-card img {
-      width: 100%; max-height: 92px; object-fit: contain;
+      width: 100%; max-height: 98px; object-fit: contain;
       background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; padding: 4px;
     }
     .signature-card-caption {
@@ -315,7 +335,6 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
 
-    /* لوحة التوقيع الاحترافية (Canvas) */
     .signature-pad-card {
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm);
       padding: 10px; display: flex; flex-direction: column; gap: 8px;
@@ -334,15 +353,12 @@
       border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .signature-canvas {
-      width: 100%; height: 132px; display: block;
+      width: 100%; height: 142px; display: block;
       border: 1.5px dashed #94a3b8; border-radius: 10px;
-      background: #f8fafc; touch-action: none; cursor: crosshair;
+      background: #f8fafc; touch-action: none; -ms-touch-action: none;
+      overscroll-behavior: contain; user-select: none; -webkit-user-select: none; cursor: crosshair;
     }
     .signature-hint { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
-    .signature-add-btn {
-      align-self: flex-start; border: 1px solid #5eead4; background: #f0fdf9;
-      color: #0f766e; border-radius: 8px; padding: 6px 12px; font-size: 11.5px; font-weight: 800; cursor: pointer;
-    }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
@@ -400,8 +416,6 @@
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
     .settings-repo-group input, .settings-repo-group select { height: var(--field-h); }
-    .settings-repo-group .dob-box { height: var(--field-h); }
-    .settings-repo-group .dob-box input[type="date"] { border: 0; padding: 0; height: 100%; background: transparent; }
     .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
@@ -449,8 +463,7 @@
   </style>
 </head>
 <body>
-  <datalist id="auth-relation-datalist"></datalist>
-
+  <div id="relation-picker-menu" class="relation-picker-menu" role="listbox" aria-label="اختيارات صفة المخول"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div id="auth-gate-screen" class="auth-gate-screen">
@@ -665,6 +678,10 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
             <div class="identity-grid-2">
+              <div class="identity-field" style="grid-column: 1 / -1;">
+                <label for="gear-gender">الصفة (تلميذ أو تلميذة)</label>
+                <select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
+              </div>
               <div class="identity-field">
                 <label for="gear-first-name">الاسم</label>
                 <input id="gear-first-name" type="text" placeholder="الاسم" />
@@ -683,11 +700,7 @@
                 </div>
                 <input id="gear-dob" type="hidden" />
               </div>
-              <div class="identity-field">
-                <label for="gear-gender">الصفة</label>
-                <select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
-              </div>
-              <div class="identity-field">
+              <div class="identity-field" style="grid-column: 1 / -1;">
                 <label for="gear-birth-place">مكان الولادة</label>
                 <input id="gear-birth-place" type="text" placeholder="مكان الولادة" />
               </div>
@@ -738,14 +751,20 @@
             <div class="auth-persons-form-grid">
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 1</span>
-                <input id="gear-auth1-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
+                <div class="relation-picker-wrap">
+                  <input id="gear-auth1-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
+                  <button type="button" class="relation-picker-btn" data-picker-target="gear-auth1-relation">قائمة</button>
+                </div>
                 <input id="gear-auth1-name" type="text" placeholder="الاسم واللقب" />
                 <input id="gear-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="gear-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
               </div>
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 2</span>
-                <input id="gear-auth2-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
+                <div class="relation-picker-wrap">
+                  <input id="gear-auth2-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
+                  <button type="button" class="relation-picker-btn" data-picker-target="gear-auth2-relation">قائمة</button>
+                </div>
                 <input id="gear-auth2-name" type="text" placeholder="الاسم واللقب" />
                 <input id="gear-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="gear-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
@@ -799,7 +818,6 @@
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
               </div>
 
-              <!-- إمضاء ولي الأمر (الإعدادات) -->
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">إمضاء ولي الأمر</span>
@@ -817,7 +835,7 @@
                     </div>
                   </div>
                   <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
                 </div>
                 <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -832,7 +850,7 @@
                     </div>
                   </div>
                   <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
                 </div>
               </div>
             </div>
@@ -892,7 +910,6 @@
             </div>
           </div>
 
-          <!-- 1. بيانات الحساب أولاً -->
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
@@ -904,7 +921,6 @@
             </div>
           </div>
 
-          <!-- 2. بيانات التمدرس ثانياً -->
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات التمدرس</div>
             <div class="profile-grid">
@@ -913,7 +929,7 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي بعد التسجيل" readonly /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: مدرسة-PIN-رقم" readonly /></div>
               <div>
                 <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -936,6 +952,10 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
             <div class="identity-grid-2">
+              <div class="identity-field" style="grid-column: 1 / -1;">
+                <label for="signup-gender">الصفة (تلميذ أو تلميذة)</label>
+                <select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
+              </div>
               <div class="identity-field">
                 <label for="signup-first-name">الاسم</label>
                 <input id="signup-first-name" type="text" placeholder="الاسم" />
@@ -954,11 +974,7 @@
                 </div>
                 <input id="signup-dob" type="hidden" />
               </div>
-              <div class="identity-field">
-                <label for="signup-gender">الصفة</label>
-                <select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
-              </div>
-              <div class="identity-field">
+              <div class="identity-field" style="grid-column: 1 / -1;">
                 <label for="signup-birth-place">مكان الولادة</label>
                 <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
               </div>
@@ -1009,14 +1025,20 @@
             <div class="auth-persons-form-grid">
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 1</span>
-                <input id="signup-auth1-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
+                <div class="relation-picker-wrap">
+                  <input id="signup-auth1-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
+                  <button type="button" class="relation-picker-btn" data-picker-target="signup-auth1-relation">قائمة</button>
+                </div>
                 <input id="signup-auth1-name" type="text" placeholder="الاسم واللقب" />
                 <input id="signup-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="signup-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
               </div>
               <div class="auth-person-card">
                 <span class="auth-person-card-title">الشخص المخول 2</span>
-                <input id="signup-auth2-relation" class="auth-relation-input" list="auth-relation-datalist" type="text" placeholder="اختر صفة أو اكتبها يدوياً" />
+                <div class="relation-picker-wrap">
+                  <input id="signup-auth2-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
+                  <button type="button" class="relation-picker-btn" data-picker-target="signup-auth2-relation">قائمة</button>
+                </div>
                 <input id="signup-auth2-name" type="text" placeholder="الاسم واللقب" />
                 <input id="signup-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
                 <input id="signup-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
@@ -1070,7 +1092,6 @@
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
               </div>
 
-              <!-- إمضاء ولي الأمر (إنشاء الحساب) -->
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head">
                   <span class="contact-slot-label">إمضاء ولي الأمر</span>
@@ -1088,7 +1109,7 @@
                     </div>
                   </div>
                   <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
                 </div>
                 <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -1103,7 +1124,7 @@
                     </div>
                   </div>
                   <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
                 </div>
               </div>
             </div>
@@ -1141,10 +1162,15 @@
       const SUSPENSION_REASON = "مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
-      const MAX_SIGNATURE_DATA_URL_CHARS = 280000;
+      const MAX_SIGNATURE_DATA_URL_CHARS = 350000;
       const DAILY_RATE_DZD = 6;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
-      const RELATION_OPTIONS = ["الجد", "الجدة", "الخال", "الخالة", "العم", "العمة", "الأخ الأكبر", "الأخت الكبرى", "زوج الخالة", "زوج العمة", "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال", "قريب عائلة", "مرافق معتمد"];
+      const RELATION_OPTIONS = [
+        "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
+        "الأخ الأكبر", "الأخت الكبرى", "زوج الخالة", "زوج العمة",
+        "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال",
+        "قريب عائلة", "مرافق معتمد"
+      ];
 
       const el = (id) => document.getElementById(id);
       const appCardEl = document.querySelector("#app-main-screen .app-card");
@@ -1163,32 +1189,104 @@
       let currentDailyRate = DAILY_RATE_DZD;
       let currentDueAmountDzd = 0;
       let currentCounterRunning = true;
+      let globalCounterConfig = { dailyRate: DAILY_RATE_DZD, counterRunning: true, version: 0 };
       let currentUser = null;
       let currentProfile = null;
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
 
-      function populateRelationDatalist() {
-        const dl = el("auth-relation-datalist");
-        if (!dl) return;
-        dl.innerHTML = RELATION_OPTIONS.map((opt) => `<option value="${opt}"></option>`).join("");
-      }
-      populateRelationDatalist();
+      /* قائمة منبثقة لاختيارات الشخص المخول (مع إبقاء الكتابة اليدوية) */
+      const pickerMenu = el("relation-picker-menu");
+      let activePickerInputId = null;
 
-      /* لوحة التوقيع الاحترافية (PointerEvent + DPR) */
+      function closeRelationPicker() {
+        pickerMenu?.classList.remove("open");
+        activePickerInputId = null;
+      }
+
+      function renderRelationPickerItems() {
+        if (!pickerMenu) return;
+        pickerMenu.innerHTML = RELATION_OPTIONS.map(
+          (opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`
+        ).join("");
+      }
+      renderRelationPickerItems();
+
+      document.querySelectorAll(".relation-picker-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const targetId = btn.dataset.pickerTarget;
+          if (!targetId || !pickerMenu) return;
+          if (activePickerInputId === targetId && pickerMenu.classList.contains("open")) {
+            closeRelationPicker();
+            return;
+          }
+          activePickerInputId = targetId;
+          const rect = btn.getBoundingClientRect();
+          const menuW = 220;
+          const left = Math.max(10, Math.min(window.innerWidth - menuW - 10, rect.right - menuW));
+          const top = Math.min(window.innerHeight - 236, rect.bottom + 4);
+          pickerMenu.style.left = `${left}px`;
+          pickerMenu.style.top = `${Math.max(10, top)}px`;
+          pickerMenu.classList.add("open");
+        });
+      });
+
+      pickerMenu?.addEventListener("click", (e) => {
+        const item = e.target.closest(".relation-picker-item");
+        if (!item || !activePickerInputId) return;
+        const inp = el(activePickerInputId);
+        if (inp) {
+          inp.value = item.dataset.relVal || "";
+          inp.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        closeRelationPicker();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) {
+          closeRelationPicker();
+        }
+      });
+
+      /* لوحة التوقيع السلسة والمتصلة (مع قفل حركة الشاشة وسماكة أوضح) */
       function createSignaturePad(canvasId) {
         const canvas = el(canvasId);
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
         let isDrawing = false;
         let hasInk = false;
-        let lastPoint = null;
+        let points = [];
         let pendingDataUrl = "";
+        let scrollLockY = 0;
+        let scrollLocked = false;
+
+        function lockPageScroll() {
+          if (scrollLocked) return;
+          scrollLocked = true;
+          scrollLockY = window.scrollY || window.pageYOffset || 0;
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          document.body.style.touchAction = "none";
+          if (modal) modal.style.overflow = "hidden";
+        }
+
+        function unlockPageScroll() {
+          if (!scrollLocked) return;
+          scrollLocked = false;
+          document.documentElement.style.overflow = "";
+          document.body.style.overflow = "";
+          document.body.style.touchAction = "";
+          if (modal) modal.style.overflow = "";
+          if (window.scrollY !== scrollLockY) {
+            window.scrollTo(0, scrollLockY);
+          }
+        }
 
         function resizeCanvas(preserveExisting = true) {
           const rect = canvas.getBoundingClientRect();
           const width = Math.max(240, Math.round(rect.width || 320));
-          const height = Math.max(110, Math.round(rect.height || 132));
+          const height = Math.max(120, Math.round(rect.height || 142));
           const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
           let snapshot = null;
@@ -1204,7 +1302,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
-          ctx.strokeStyle = "#0b2d4d";
+          ctx.strokeStyle = "#08223b";
 
           if (snapshot && snapshot.width > 0 && snapshot.height > 0) {
             ctx.drawImage(snapshot, 0, 0, width, height);
@@ -1216,61 +1314,104 @@
           return {
             x: e.clientX - rect.left,
             y: e.clientY - rect.top,
-            pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.65
+            pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.75
           };
         }
 
-        function drawSegment(p1, p2) {
-          const midX = (p1.x + p2.x) / 2;
-          const midY = (p1.y + p2.y) / 2;
-          ctx.lineWidth = Math.max(1.8, Math.min(3.8, 1.6 + p2.pressure * 2.2));
+        function drawSmoothCurve() {
+          const len = points.length;
+          if (len === 0) return;
+          ctx.fillStyle = "#08223b";
+          ctx.strokeStyle = "#08223b";
+          if (len === 1) {
+            const p = points[0];
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+            return;
+          }
+          if (len === 2) {
+            const p0 = points[0], p1 = points[1];
+            ctx.lineWidth = Math.max(3.2, Math.min(5.2, 2.8 + p1.pressure * 2.2));
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+            return;
+          }
+          const p0 = points[len - 3];
+          const p1 = points[len - 2];
+          const p2 = points[len - 1];
+          const mid1x = (p0.x + p1.x) / 2;
+          const mid1y = (p0.y + p1.y) / 2;
+          const mid2x = (p1.x + p2.x) / 2;
+          const mid2y = (p1.y + p2.y) / 2;
+
+          ctx.lineWidth = Math.max(3.4, Math.min(5.6, 3.0 + p2.pressure * 2.4));
           ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.moveTo(mid1x, mid1y);
+          ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
           ctx.stroke();
         }
 
         canvas.addEventListener("pointerdown", (e) => {
           e.preventDefault();
+          lockPageScroll();
           resizeCanvas(true);
-          canvas.setPointerCapture(e.pointerId);
+          try { canvas.setPointerCapture(e.pointerId); } catch {}
           isDrawing = true;
           hasInk = true;
           pendingDataUrl = "";
-          lastPoint = getPoint(e);
-          ctx.fillStyle = "#0b2d4d";
-          ctx.beginPath();
-          ctx.arc(lastPoint.x, lastPoint.y, 1.4, 0, Math.PI * 2);
-          ctx.fill();
-        });
+          points = [getPoint(e)];
+          drawSmoothCurve();
+        }, { passive: false });
 
         canvas.addEventListener("pointermove", (e) => {
-          if (!isDrawing || !lastPoint) return;
+          if (!isDrawing) return;
           e.preventDefault();
-          const pt = getPoint(e);
-          drawSegment(lastPoint, pt);
-          lastPoint = pt;
-        });
+          const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+          for (const ev of coalesced) {
+            points.push(getPoint(ev));
+            drawSmoothCurve();
+          }
+        }, { passive: false });
+
+        canvas.addEventListener("touchmove", (e) => {
+          if (isDrawing) e.preventDefault();
+        }, { passive: false });
 
         const endStroke = (e) => {
           if (!isDrawing) return;
-          isDrawing = false;
-          lastPoint = null;
-          if (e && canvas.hasPointerCapture(e.pointerId)) {
-            canvas.releasePointerCapture(e.pointerId);
+          if (points.length >= 2) {
+            const last = points[points.length - 1];
+            const prev = points[points.length - 2];
+            ctx.lineWidth = 3.8;
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(last.x, last.y);
+            ctx.stroke();
           }
+          isDrawing = false;
+          points = [];
+          if (e) {
+            try { if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch {}
+          }
+          unlockPageScroll();
         };
 
         canvas.addEventListener("pointerup", endStroke);
         canvas.addEventListener("pointercancel", endStroke);
+        window.addEventListener("pointerup", endStroke);
 
         return {
           clear() {
+            unlockPageScroll();
             const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
             hasInk = false;
+            points = [];
             pendingDataUrl = "";
           },
           hasSignature() {
@@ -1286,7 +1427,7 @@
             img.onload = () => {
               const rect = canvas.getBoundingClientRect();
               const w = rect.width || 320;
-              const h = rect.height || 132;
+              const h = rect.height || 142;
               const scale = Math.min(w / (img.width || 1), h / (img.height || 1), 1);
               const drawW = (img.width || w) * scale;
               const drawH = (img.height || h) * scale;
@@ -1299,7 +1440,18 @@
           },
           toDataUrl() {
             if (!hasInk) return pendingDataUrl || "";
-            const out = canvas.toDataURL("image/png");
+            /* تصدير التوقيع على خلفية شفافة مع تعزيز السماكة ليظهر غليظاً وواضحاً */
+            const exportCanvas = document.createElement("canvas");
+            exportCanvas.width = canvas.width;
+            exportCanvas.height = canvas.height;
+            const ectx = exportCanvas.getContext("2d");
+            ectx.drawImage(canvas, 0, 0);
+            ectx.globalCompositeOperation = "source-atop";
+            ectx.strokeStyle = "#08223b";
+            ectx.lineWidth = 2.2;
+            ectx.strokeRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+            const out = exportCanvas.toDataURL("image/png");
             return out.length <= MAX_SIGNATURE_DATA_URL_CHARS ? out : pendingDataUrl;
           },
           resize: resizeCanvas
@@ -1510,19 +1662,46 @@
         return d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true;
       }
 
+      /* منطق العداد: إيقاف، حفظ الرصيد السابق عند تغيير العداد والتصاعد بالرقم الجديد، وإعادة التشغيل من الجديد */
       function computeDailyCounterAmountDzd(docData = {}) {
-        const rate = Number(docData.dailyRate) > 0 ? Number(docData.dailyRate) : currentDailyRate;
-        const running = docData.counterRunning !== false && currentCounterRunning;
-        if (!running && (docData.lastCounterDzd !== undefined || docData.amountDzd !== undefined)) {
-          return Number(docData.lastCounterDzd ?? docData.amountDzd) || 0;
+        const effectiveRate = Number(docData.dailyRate) > 0
+          ? Number(docData.dailyRate)
+          : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
+
+        const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true)
+          && globalCounterConfig.counterRunning !== false;
+
+        const baseBalance = Number(
+          docData.accumulatedDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0
+        ) || 0;
+
+        if (docData.resetCounterOnReactivate === true) {
+          return effectiveRate;
         }
-        const anchor = toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate) || currentActivationDate || new Date();
+
+        if (!running) {
+          return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
+        }
+
+        const anchor = toDateSafe(docData.counterSegmentStart)
+          || toDateSafe(docData.renewalDate)
+          || toDateSafe(docData.activationDate)
+          || currentActivationDate
+          || new Date();
         currentActivationDate = anchor;
+
         const startOfAnchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
         const now = new Date();
         const startOfNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const daysElapsed = Math.max(0, Math.floor((startOfNow - startOfAnchor) / 86400000));
-        return Math.max(rate, Math.round((daysElapsed + 1) * rate));
+
+        const segmentRate = Number(docData.segmentDailyRate) > 0 ? Number(docData.segmentDailyRate) : effectiveRate;
+        const hasCarryover = Number(docData.carryoverBalanceDzd) > 0;
+
+        if (hasCarryover) {
+          return Math.round(Number(docData.carryoverBalanceDzd) + daysElapsed * segmentRate);
+        }
+        return Math.max(segmentRate, Math.round((daysElapsed + 1) * segmentRate));
       }
 
       function renderImgSafe(file, maxSize, quality, resolve, reject) {
@@ -1604,6 +1783,13 @@
         return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
+      function formatStudentNumberWithPrefix(schoolNum, teacherPin, seqNum) {
+        const s = String(schoolNum || "").trim();
+        const p = String(teacherPin || "").trim();
+        const n = Number(seqNum) || 1;
+        return `${s}-${p}-${n}`;
+      }
+
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
 
@@ -1654,21 +1840,24 @@
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
           const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          let assignedNumber;
-          if (recycled.length > 0) assignedNumber = recycled.shift();
-          else assignedNumber = (Number(data.lastNumber) || 0) + 1;
+          let assignedSeq;
+          if (recycled.length > 0) assignedSeq = recycled.shift();
+          else assignedSeq = (Number(data.lastNumber) || 0) + 1;
           tx.set(rosterRef, {
             schoolNum, teacherPin,
-            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedNumber),
+            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq),
             recycledNumbers: recycled,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
-          return assignedNumber;
+          return {
+            seq: assignedSeq,
+            formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, assignedSeq)
+          };
         });
       }
 
-      async function releaseStudentNumber(schoolNum, teacherPin, studentNumber) {
-        const num = Number(studentNumber);
+      async function releaseStudentNumber(schoolNum, teacherPin, studentSeq) {
+        const num = Number(studentSeq);
         if (!schoolNum || !teacherPin || !Number.isInteger(num) || num <= 0) return;
         const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
         await db.runTransaction(async (tx) => {
@@ -1951,7 +2140,7 @@
         el("parent-school-num").value = data.schoolNum || "";
         el("parent-teacher-pin").value = data.teacherPin || "";
         if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
-        el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : "";
+        el("gear-student-num").value = data.studentNumberFormatted || (data.studentNumber ? formatStudentNumberWithPrefix(data.schoolNum, data.teacherPin, data.studentNumber) : "");
         el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         el("gear-first-name").value = fullName; el("gear-last-name").value = lastName; el("gear-gender").value = gender === "female" ? "female" : "male";
         el("gear-birth-place").value = data.birthPlace || "";
@@ -1965,6 +2154,66 @@
         el("gear-home-maps").value = rawMaps; el("gear-manual-address").value = manualAddress;
         populateGearExtraContacts(data.extraContacts || []);
         syncAgeBadges(); autoGrowTextareas();
+      }
+
+      async function syncCounterTransitionInFirestore(uid, docData = {}) {
+        if (!uid) return;
+        const rate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
+        const running = globalCounterConfig.counterRunning !== false;
+        const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
+        const prevRunning = docData.counterRunning !== false;
+        const computedNow = computeDailyCounterAmountDzd(docData);
+
+        const updates = {};
+        let shouldWrite = false;
+
+        if (docData.resetCounterOnReactivate === true) {
+          const nowIso = new Date().toISOString();
+          updates.resetCounterOnReactivate = false;
+          updates.counterRunning = true;
+          updates.dailyRate = rate;
+          updates.segmentDailyRate = rate;
+          updates.carryoverBalanceDzd = 0;
+          updates.accumulatedDzd = rate;
+          updates.lastCounterDzd = rate;
+          updates.dueAmountDzd = rate;
+          updates.amountDzd = rate;
+          updates.counterSegmentStart = nowIso;
+          updates.activationDate = nowIso;
+          updates.renewalDate = nowIso;
+          shouldWrite = true;
+        } else if (prevRunning && !running) {
+          updates.counterRunning = false;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
+          updates.accumulatedDzd = computedNow;
+          shouldWrite = true;
+        } else if (running && rate !== prevRate) {
+          const nowIso = new Date().toISOString();
+          updates.dailyRate = rate;
+          updates.segmentDailyRate = rate;
+          updates.carryoverBalanceDzd = computedNow;
+          updates.accumulatedDzd = computedNow;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
+          updates.counterSegmentStart = nowIso;
+          shouldWrite = true;
+        } else if (running && Number(docData.lastCounterDzd) !== computedNow) {
+          updates.dailyRate = rate;
+          updates.accumulatedDzd = computedNow;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
+          shouldWrite = true;
+        }
+
+        if (shouldWrite) {
+          try {
+            await db.collection("students").doc(uid).set(updates, { merge: true });
+          } catch {}
+        }
       }
 
       function renderSessionState() {
@@ -2003,8 +2252,20 @@
       unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
         if (!snap.exists) return;
         const d = snap.data() || {};
-        if (Number(d.dailyRate) > 0) currentDailyRate = Number(d.dailyRate);
-        currentCounterRunning = d.counterRunning !== false;
+        const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0
+          ? Number(d.dailyRate ?? d.counterValue ?? d.counter)
+          : currentDailyRate;
+        const nextRunning = d.counterRunning !== false && d.counterActive !== false;
+        globalCounterConfig = {
+          dailyRate: nextRate,
+          counterRunning: nextRunning,
+          version: Number(d.version) || 0
+        };
+        currentDailyRate = nextRate;
+        currentCounterRunning = nextRunning;
+        if (currentUser && currentProfile) {
+          syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+        }
         if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
           showAnnualSuspensionScreen(currentProfile);
         }
@@ -2023,6 +2284,7 @@
         unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
           (snap) => {
             currentProfile = snap.exists ? snap.data() : {};
+            syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
             renderSessionState();
           },
           () => {
@@ -2049,6 +2311,7 @@
       });
 
       el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
+        closeRelationPicker();
         ["gear-unlock-password", "delete-account-password", "parent-login-password"].forEach((id) => { if (el(id)) el(id).value = ""; });
         modal.classList.remove("open"); setMsg("");
       });
@@ -2103,17 +2366,21 @@
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const uid = cred.user.uid;
-          const studentNumber = await allocateStudentNumber(schoolNum, teacherPin);
-          el("parent-signup-student").value = String(studentNumber);
+          const allocated = await allocateStudentNumber(schoolNum, teacherPin);
+          el("parent-signup-student").value = allocated.formatted;
 
           const nowIso = new Date().toISOString();
           const fullName = el("signup-first-name").value.trim();
           const lastName = el("signup-last-name").value.trim();
           const guardianSignatures = collectSignatures("signup", sigPads.signup1, sigPads.signup2);
+          const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
 
           const profile = {
             uid,
-            schoolNum, teacherPin, teacherPin2, studentNumber, classNum,
+            schoolNum, teacherPin, teacherPin2,
+            studentNumber: allocated.seq,
+            studentNumberFormatted: allocated.formatted,
+            classNum,
             email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
             fullName, firstName: fullName, lastName,
@@ -2131,9 +2398,10 @@
             homeMaps: (el("signup-home-maps")?.value || "").trim(),
             manualAddress: (el("signup-manual-address")?.value || "").trim(),
             extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"]),
-            activationDate: nowIso, renewalDate: nowIso,
-            dailyRate: currentDailyRate, counterRunning: true,
-            amountDzd: currentDailyRate, lastCounterDzd: currentDailyRate, dueAmountDzd: currentDailyRate,
+            activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
+            dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0,
+            counterRunning: true, resetCounterOnReactivate: false,
+            accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
@@ -2165,13 +2433,18 @@
           const prev = currentProfile || {};
           const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin;
           let studentNumber = prev.studentNumber;
+          let studentNumberFormatted = prev.studentNumberFormatted;
           if (!sameGroup || !studentNumber) {
             if (prev.studentNumber) {
               await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
             }
-            studentNumber = await allocateStudentNumber(schoolNum, teacherPin);
+            const allocated = await allocateStudentNumber(schoolNum, teacherPin);
+            studentNumber = allocated.seq;
+            studentNumberFormatted = allocated.formatted;
+          } else if (!studentNumberFormatted) {
+            studentNumberFormatted = formatStudentNumberWithPrefix(schoolNum, teacherPin, studentNumber);
           }
-          el("gear-student-num").value = String(studentNumber);
+          el("gear-student-num").value = studentNumberFormatted;
 
           const fullName = el("gear-first-name").value.trim();
           const lastName = el("gear-last-name").value.trim();
@@ -2181,7 +2454,7 @@
             ...prev,
             uid: currentUser.uid,
             email: currentUser.email,
-            schoolNum, teacherPin, teacherPin2, classNum, studentNumber,
+            schoolNum, teacherPin, teacherPin2, classNum, studentNumber, studentNumberFormatted,
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
             fullName, firstName: fullName, lastName,
@@ -2274,6 +2547,9 @@
 
       setInterval(() => {
         const now = new Date(), dayKey = getDayKey(now);
+        if (currentUser && currentProfile) {
+          syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+        }
         if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
           showAnnualSuspensionScreen(currentProfile);
         }
