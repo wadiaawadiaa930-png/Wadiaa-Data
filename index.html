@@ -322,6 +322,8 @@
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
     .owner-tag.results { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .owner-tag.results.received { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .owner-tag.remedial { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
+    .owner-tag.remedial.sent { background: #dcfce7; color: #166534; border-color: #86efac; }
 
     .manual-address-note {
       margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm);
@@ -646,13 +648,20 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
-            <a id="send-results-btn" class="social-icon-btn disabled" href="#" rel="nofollow" tabindex="-1" aria-disabled="true" title="إرسال النتائج إلى بريد ولي الأمر">
+            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال النتائج تلقائياً إلى بريد ولي الأمر">
               <svg viewBox="0 0 24 24" fill="#0b2d4d">
                 <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
               </svg>
               <span class="social-btn-label">إرسال النتائج</span>
               <span id="results-status-badge" class="owner-tag results">بريد الولي</span>
-            </a>
+            </button>
+            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال إشعار استدراك تلقائياً إلى بريد ولي الأمر">
+              <svg viewBox="0 0 24 24" fill="#5b21b6">
+                <path d="M12 5.5c-2.5-1.6-5.7-2-9-1.5v14.5c3.3-.5 6.5-.1 9 1.5 2.5-1.6 5.7-2 9-1.5V4c-3.3-.5-6.5-.1-9 1.5zm0 12.6c-2.1-1.2-4.7-1.6-7.2-1.3V5.7c2.5-.3 5.1.1 7.2 1.3v11.1zm7.2-1.3c-2.5-.3-5.1.1-7.2 1.3V7c2.1-1.2 4.7-1.6 7.2-1.3v11.1z"/>
+              </svg>
+              <span class="social-btn-label">استدراك</span>
+              <span id="remedial-status-badge" class="owner-tag remedial">بريد الأب</span>
+            </button>
             <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
               <span class="social-btn-label">الخريطة</span>
@@ -1273,6 +1282,7 @@
       let lastCounterSyncKey = "";
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
+      let isSendingNotification = false;
 
       function savePendingDraft(uid, draftObj) {
         pendingDraftMemory = { uid, data: draftObj };
@@ -1879,56 +1889,139 @@
         });
       }
 
-      function syncResultsButton(data = {}) {
-        const btn = el("send-results-btn");
-        const badge = el("results-status-badge");
-        if (!btn) return;
+      async function triggerAutomaticParentEmail(kind, data = {}) {
+        if (isSendingNotification) return;
         const parentEmail = String(data.guardianEmail || data.email || "").trim();
-        const studentFullName = [String(data.fullName || data.firstName || "").trim(), String(data.lastName || "").trim()].filter(Boolean).join(" ") || "التلميذ";
-        const teacher = getScannedTeacherContext();
-        const received = Boolean(data.resultsReceived === true);
-
-        if (badge) {
-          badge.textContent = received ? "تم استلام النتائج" : (parentEmail ? "بريد الولي" : "—");
-          badge.classList.toggle("received", received);
-        }
-
         if (!parentEmail) {
-          btn.href = "#";
-          btn.classList.add("disabled");
-          btn.setAttribute("aria-disabled", "true");
-          btn.setAttribute("tabindex", "-1");
-          btn.onclick = null;
+          showToast("لا يوجد بريد إلكتروني مسجل لولي الأمر");
           return;
         }
+        const firstName = String(data.fullName || data.firstName || "").trim();
+        const lastName = String(data.lastName || "").trim();
+        const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
+        const teacher = getScannedTeacherContext();
 
-        const subject = `نتائج التلميذ: ${studentFullName}`;
-        const senderLine = (teacher.name || teacher.email)
-          ? `المرسل: ${[teacher.name, teacher.email].filter(Boolean).join(" - ")}`
-          : "المرسل: تطبيق المعلم (وديعة)";
-        const body = `${senderLine}\nالتلميذ: ${studentFullName}\n\nتم إرسال النتائج بنجاح.`;
-        btn.href = `mailto:${encodeURIComponent(parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        btn.classList.remove("disabled");
-        btn.removeAttribute("aria-disabled");
-        btn.removeAttribute("tabindex");
+        const isRemedial = kind === "remedial";
+        const subject = isRemedial
+          ? `استدراك - ${studentFullName}`
+          : `نتائج التلميذ: ${studentFullName}`;
+        const body = isRemedial
+          ? `${studentFullName}\nابنك في استدراك في المدرسة.`
+          : `${studentFullName}\nتم إرسال النتائج.`;
 
-        btn.onclick = async () => {
-          if (badge) {
-            badge.textContent = "تم استلام النتائج";
-            badge.classList.add("received");
-          }
-          showToast("تم تجهيز إرسال النتائج إلى بريد ولي الأمر");
-          if (db && currentUser?.uid) {
+        isSendingNotification = true;
+        const resultsBtn = el("send-results-btn");
+        const remedialBtn = el("send-remedial-btn");
+        if (resultsBtn) resultsBtn.disabled = true;
+        if (remedialBtn) remedialBtn.disabled = true;
+
+        try {
+          let deliveredViaBackend = false;
+          if (functionsClient) {
             try {
-              await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
-                resultsReceived: true,
-                lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
-                lastResultsTeacherEmail: teacher.email || "",
-                lastResultsTeacherName: teacher.name || ""
-              }, { merge: true });
-            } catch (_) {}
+              const callable = functionsClient.httpsCallable("sendStudentNotificationEmail");
+              await callable({
+                type: kind,
+                studentUid: currentUser?.uid || "",
+                toEmail: parentEmail,
+                recipientRole: isRemedial ? "father" : "guardian",
+                studentFirstName: firstName,
+                studentLastName: lastName,
+                studentFullName,
+                subject,
+                body,
+                teacherEmail: teacher.email || "",
+                teacherName: teacher.name || ""
+              });
+              deliveredViaBackend = true;
+            } catch (_) {
+              deliveredViaBackend = false;
+            }
           }
-        };
+
+          if (db && currentUser?.uid) {
+            await db.collection("notification_requests").add({
+              studentUid: currentUser.uid,
+              type: kind,
+              toEmail: parentEmail,
+              recipientRole: isRemedial ? "father" : "guardian",
+              studentFirstName: firstName,
+              studentLastName: lastName,
+              studentFullName,
+              subject,
+              body,
+              teacherEmail: teacher.email || "",
+              teacherName: teacher.name || "",
+              status: deliveredViaBackend ? "sent" : "queued",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+
+            const studentUpdate = isRemedial
+              ? {
+                  remedialSent: true,
+                  lastRemedialSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                  lastRemedialTeacherEmail: teacher.email || "",
+                  lastRemedialTeacherName: teacher.name || ""
+                }
+              : {
+                  resultsReceived: true,
+                  lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                  lastResultsTeacherEmail: teacher.email || "",
+                  lastResultsTeacherName: teacher.name || ""
+                };
+            await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(studentUpdate, { merge: true }).catch(() => {});
+          }
+
+          if (isRemedial) {
+            const badge = el("remedial-status-badge");
+            if (badge) {
+              badge.textContent = "تم إرسال الاستدراك";
+              badge.classList.add("sent");
+            }
+            showToast(deliveredViaBackend ? "تم إرسال إشعار الاستدراك تلقائياً" : "تم تسجيل طلب إرسال الاستدراك تلقائياً");
+          } else {
+            const badge = el("results-status-badge");
+            if (badge) {
+              badge.textContent = "تم إرسال النتائج";
+              badge.classList.add("received");
+            }
+            showToast(deliveredViaBackend ? "تم إرسال النتائج تلقائياً" : "تم تسجيل طلب إرسال النتائج تلقائياً");
+          }
+        } finally {
+          isSendingNotification = false;
+          syncNotificationButtons(data);
+        }
+      }
+
+      function syncNotificationButtons(data = {}) {
+        const resultsBtn = el("send-results-btn");
+        const resultsBadge = el("results-status-badge");
+        const remedialBtn = el("send-remedial-btn");
+        const remedialBadge = el("remedial-status-badge");
+
+        const parentEmail = String(data.guardianEmail || data.email || "").trim();
+        const enabled = Boolean(parentEmail);
+
+        if (resultsBadge) {
+          const received = Boolean(data.resultsReceived === true);
+          resultsBadge.textContent = received ? "تم إرسال النتائج" : (enabled ? "بريد الولي" : "—");
+          resultsBadge.classList.toggle("received", received);
+        }
+        if (remedialBadge) {
+          const sent = Boolean(data.remedialSent === true);
+          remedialBadge.textContent = sent ? "تم إرسال الاستدراك" : (enabled ? "بريد الأب" : "—");
+          remedialBadge.classList.toggle("sent", sent);
+        }
+
+        [resultsBtn, remedialBtn].forEach((btn) => {
+          if (!btn) return;
+          btn.disabled = !enabled;
+          btn.classList.toggle("disabled", !enabled);
+          btn.setAttribute("aria-disabled", String(!enabled));
+        });
+
+        if (resultsBtn) resultsBtn.onclick = enabled ? () => triggerAutomaticParentEmail("results", data) : null;
+        if (remedialBtn) remedialBtn.onclick = enabled ? () => triggerAutomaticParentEmail("remedial", data) : null;
       }
 
       function getFrozenOrCurrentAmount(docData = {}) {
@@ -2067,8 +2160,9 @@
       }
 
       function renderContactsWithMapsLast(extras = []) {
-        const grid = el("social-icons-grid"), resultsBtn = el("send-results-btn"), mapsBtn = el("home-maps-link");
+        const grid = el("social-icons-grid"), resultsBtn = el("send-results-btn"), remedialBtn = el("send-remedial-btn"), mapsBtn = el("home-maps-link");
         if (!grid || !mapsBtn) return;
+        const anchorBefore = resultsBtn || remedialBtn || mapsBtn;
         grid.querySelectorAll(".extra-contact-btn").forEach((n) => n.remove());
         (extras || []).forEach((item) => {
           if (!item?.value) return;
@@ -2076,10 +2170,10 @@
           a.className = "social-icon-btn extra-contact-btn"; a.target = "_blank"; a.rel = "noopener noreferrer";
           a.href = type === "phone" ? `tel:${item.value.replace(/[^+\d]/g, "")}` : type === "whatsapp" ? `https://wa.me/${item.value.replace(/\D/g, "")}` : `mailto:${item.value}`;
           a.innerHTML = `${CONTACT_ICONS[type] || CONTACT_ICONS.phone}<span class="social-btn-label">${CONTACT_FR_LABELS[type] || type}</span><span class="owner-tag ${item.owner === "mother" ? "mother" : "father"}">${ownerLabelAr(item.owner)}</span>`;
-          if (resultsBtn) grid.insertBefore(a, resultsBtn);
-          else grid.appendChild(a);
+          grid.insertBefore(a, anchorBefore);
         });
         if (resultsBtn) grid.appendChild(resultsBtn);
+        if (remedialBtn) grid.appendChild(remedialBtn);
         grid.appendChild(mapsBtn);
       }
 
@@ -2121,7 +2215,7 @@
         if (el("manual-address-display")) el("manual-address-display").textContent = manualAddress ? `عنوان المنزل: ${manualAddress}` : "";
         applyOwnerBadges(data.phoneOwner || "father", data.whatsappOwner || "father", data.emailOwner || "father");
         renderContactsWithMapsLast(data.extraContacts || []);
-        syncResultsButton({ ...data, guardianEmail: mail, fullName, lastName });
+        syncNotificationButtons({ ...data, guardianEmail: mail, fullName, lastName });
 
         const signatures = Array.isArray(data.guardianSignatures) ? data.guardianSignatures.slice(0, 2) : [];
         renderSignaturesDisplay(signatures); populateGearSignatures(signatures);
