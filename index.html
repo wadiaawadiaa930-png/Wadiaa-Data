@@ -84,7 +84,7 @@
       width: 100%; max-width: 560px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
       padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
-      min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      min-width: 0;
     }
 
     .suspension-box {
@@ -103,10 +103,6 @@
       margin: 0 auto; text-align: center;
     }
     .suspension-box h2 { margin: 0; color: #991b1b; font-size: 16.5px; line-height: 1.65; }
-
-    .app-card label, .app-card .banner-text, .app-card .social-contact-title, .app-card .age-pill, .app-card .owner-tag, .app-card .card-section-title {
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; pointer-events: none;
-    }
 
     .top-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -135,7 +131,7 @@
     .gear-btn {
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease; pointer-events: auto;
+      cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
     }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
@@ -143,7 +139,6 @@
     .app-card.public-read-mode #top-gear-settings-btn { display: none !important; }
 
     .app-card input[readonly], .app-card textarea[readonly] {
-      pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
       cursor: default; background-color: #f8fafc; color: var(--text);
     }
 
@@ -259,7 +254,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
       min-height: 88px; padding: 11px 8px; border-radius: var(--radius-sm);
       border: 1px solid #5eead4; background: #ffffff; color: var(--navy);
-      text-decoration: none; text-align: center; min-width: 0; pointer-events: auto;
+      text-decoration: none; text-align: center; min-width: 0;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .auth-person-tile:hover:not(.disabled) { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 14px rgba(11, 138, 116, 0.12); }
@@ -296,12 +291,12 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
-      text-decoration: none; cursor: pointer; min-width: 0; pointer-events: auto;
+      text-decoration: none; cursor: pointer; min-width: 0;
       transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
     .social-icon-btn:hover:not(.disabled) { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 14px rgba(11, 45, 77, 0.08); }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; cursor: default; background: #f8fafc; }
-    .social-icon-btn svg { width: 24px; height: 24px; flex-shrink: 0; pointer-events: none; }
+    .social-icon-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
     .social-btn-label { display: inline-flex; align-items: center; gap: 4px; line-height: 1.2; }
     .owner-tag {
       display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
@@ -355,7 +350,7 @@
       width: 100%; height: 142px; display: block;
       border: 1.5px dashed #94a3b8; border-radius: 10px;
       background: #f8fafc; touch-action: none; -ms-touch-action: none;
-      overscroll-behavior: contain; user-select: none; -webkit-user-select: none; cursor: crosshair;
+      overscroll-behavior: contain; cursor: crosshair;
     }
     .signature-hint { font-size: 11px; font-weight: 700; color: var(--muted); text-align: center; }
 
@@ -368,7 +363,7 @@
     .auth-modal-card {
       width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
-      max-height: 92vh; overflow-y: auto; min-width: 0; user-select: text; -webkit-user-select: text;
+      max-height: 92vh; overflow-y: auto; min-width: 0;
     }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
@@ -834,7 +829,7 @@
                     </div>
                   </div>
                   <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
                 <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -849,7 +844,7 @@
                     </div>
                   </div>
                   <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
               </div>
             </div>
@@ -1108,7 +1103,7 @@
                     </div>
                   </div>
                   <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
                 <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
@@ -1123,7 +1118,7 @@
                     </div>
                   </div>
                   <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار (الشاشة متوقفة أثناء التوقيع)</span>
+                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
               </div>
             </div>
@@ -1197,6 +1192,7 @@
       let currentProfile = null;
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
+      let authResolvedOnce = false;
 
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
@@ -1259,30 +1255,7 @@
         let hasInk = false;
         let points = [];
         let pendingDataUrl = "";
-        let scrollLockY = 0;
-        let scrollLocked = false;
-
-        function lockPageScroll() {
-          if (scrollLocked) return;
-          scrollLocked = true;
-          scrollLockY = window.scrollY || window.pageYOffset || 0;
-          document.documentElement.style.overflow = "hidden";
-          document.body.style.overflow = "hidden";
-          document.body.style.touchAction = "none";
-          if (modal) modal.style.overflow = "hidden";
-        }
-
-        function unlockPageScroll() {
-          if (!scrollLocked) return;
-          scrollLocked = false;
-          document.documentElement.style.overflow = "";
-          document.body.style.overflow = "";
-          document.body.style.touchAction = "";
-          if (modal) modal.style.overflow = "";
-          if (window.scrollY !== scrollLockY) {
-            window.scrollTo(0, scrollLockY);
-          }
-        }
+        let activePointerId = null;
 
         function resizeCanvas(preserveExisting = true) {
           const rect = canvas.getBoundingClientRect();
@@ -1357,8 +1330,8 @@
 
         canvas.addEventListener("pointerdown", (e) => {
           e.preventDefault();
-          lockPageScroll();
           resizeCanvas(true);
+          activePointerId = e.pointerId;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
           isDrawing = true;
           hasInk = true;
@@ -1368,7 +1341,7 @@
         }, { passive: false });
 
         canvas.addEventListener("pointermove", (e) => {
-          if (!isDrawing) return;
+          if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
           e.preventDefault();
           const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
           for (const ev of coalesced) {
@@ -1377,12 +1350,9 @@
           }
         }, { passive: false });
 
-        canvas.addEventListener("touchmove", (e) => {
-          if (isDrawing) e.preventDefault();
-        }, { passive: false });
-
         const endStroke = (e) => {
           if (!isDrawing) return;
+          if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
           if (points.length >= 2) {
             const last = points[points.length - 1];
             const prev = points[points.length - 2];
@@ -1394,19 +1364,19 @@
           }
           isDrawing = false;
           points = [];
-          if (e) {
-            try { if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch {}
+          if (activePointerId !== null) {
+            try { canvas.releasePointerCapture(activePointerId); } catch {}
+            activePointerId = null;
           }
-          unlockPageScroll();
         };
 
         canvas.addEventListener("pointerup", endStroke);
         canvas.addEventListener("pointercancel", endStroke);
-        window.addEventListener("pointerup", endStroke);
 
         return {
           clear() {
-            unlockPageScroll();
+            isDrawing = false;
+            activePointerId = null;
             const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1970,14 +1940,6 @@
         el("public-suspension-box")?.classList.remove("hidden-view");
       }
 
-      if (appCardEl) {
-        const blockCardAction = (e) => {
-          if (e.target.closest("#top-gear-settings-btn, .social-icon-btn:not(.disabled), .auth-person-tile:not(.disabled)")) return;
-          e.preventDefault();
-        };
-        ["selectstart", "copy", "cut", "dragstart", "contextmenu"].forEach((evt) => appCardEl.addEventListener(evt, blockCardAction));
-      }
-
       function createExtraContactRow(type, value = "", owner = "father", userTouchedOwner = false) {
         const row = document.createElement("div"); row.className = "extra-slot-row"; row.dataset.type = type; row.dataset.userTouchedOwner = userTouchedOwner ? "1" : "0";
         const iconWrap = document.createElement("span"); iconWrap.className = "extra-slot-icon"; iconWrap.innerHTML = CONTACT_ICONS[type] || CONTACT_ICONS.phone;
@@ -2217,7 +2179,13 @@
           updates.amountDzd = computedNow;
           updates.counterSegmentStart = nowIso;
           shouldWrite = true;
-        } else if (running && Number(docData.lastCounterDzd) !== computedNow) {
+        } else if (
+          running &&
+          docData.lastCounterDzd !== undefined &&
+          docData.lastCounterDzd !== null &&
+          Number.isFinite(Number(docData.lastCounterDzd)) &&
+          Number(docData.lastCounterDzd) !== computedNow
+        ) {
           updates.dailyRate = rate;
           updates.accumulatedDzd = computedNow;
           updates.lastCounterDzd = computedNow;
@@ -2266,6 +2234,14 @@
         el("app-main-screen").classList.remove("hidden-view");
       }
 
+      // ضمان عدم بقاء الشاشة عالقة في حال بطء الشبكة أو تأخر Firebase
+      mountAuthFormsInGate();
+      setTimeout(() => {
+        if (!authResolvedOnce) {
+          renderSessionState();
+        }
+      }, 2500);
+
       unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
         if (!snap.exists) return;
         const d = snap.data() || {};
@@ -2289,6 +2265,7 @@
       }, () => {});
 
       auth.onAuthStateChanged((user) => {
+        authResolvedOnce = true;
         if (typeof unsubscribeProfile === "function") {
           unsubscribeProfile();
           unsubscribeProfile = null;
@@ -2298,6 +2275,7 @@
           renderSessionState();
           return;
         }
+        renderSessionState();
         unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
           (snap) => {
             currentProfile = snap.exists ? snap.data() : {};
@@ -2388,6 +2366,7 @@
           const nowIso = new Date().toISOString();
           const fullName = el("signup-first-name").value.trim();
           const lastName = el("signup-last-name").value.trim();
+          const dob = el("signup-dob").value;
           const guardianSignatures = collectSignatures("signup", sigPads.signup1, sigPads.signup2);
           const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
 
@@ -2411,7 +2390,7 @@
             email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
             fullName, firstName: fullName, lastName,
-            gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
+            gender: el("signup-gender").value, dob, birthPlace: el("signup-birth-place").value.trim(),
             fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
             fatherJob: el("signup-father-job").value.trim(), motherJob: el("signup-mother-job").value.trim(),
             bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
@@ -2476,6 +2455,7 @@
 
           const fullName = el("gear-first-name").value.trim();
           const lastName = el("gear-last-name").value.trim();
+          const dob = el("gear-dob").value;
           const guardianSignatures = collectSignatures("gear", sigPads.gear1, sigPads.gear2);
 
           const profileUpdate = {
@@ -2485,7 +2465,7 @@
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
             fullName, firstName: fullName, lastName,
-            gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
+            gender: el("gear-gender").value, dob, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
             fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
             bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
@@ -2573,7 +2553,7 @@
 
           if (functionsClient) {
             const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
-            await callable({ uid: uidToDelete });
+            await callable({});
             await auth.signOut();
           } else {
             await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
