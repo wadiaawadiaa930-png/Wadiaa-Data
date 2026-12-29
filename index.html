@@ -1173,7 +1173,7 @@
   <script>
     (function () {
       const GOOGLE_APPS_SCRIPT_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbzh0u_u39VmDDMJeS1OHn9dYuhyrnvrs2hI-9pnWj9QuvCOgFcQo7IYzLsc5N7oZocASA/exec";
+        "https://script.google.com/macros/s/AKfycbz3no2X9HLLtrGcUTB29NdkwfdTaiaeJiv0hX8nzHe2Pu5RjIx-Q7ld6YANFyzEsCcXXw/exec";
 
       const el = (id) => document.getElementById(id);
       const authGateSlot = el("auth-gate-slot");
@@ -1255,10 +1255,14 @@
         const globalCtx = (window.WADIAA_TEACHER_CONTEXT && typeof window.WADIAA_TEACHER_CONTEXT === "object")
           ? window.WADIAA_TEACHER_CONTEXT
           : {};
-        return {
-          email: String(params.get("teacherEmail") || params.get("t_email") || globalCtx.email || "").trim(),
-          name: String(params.get("teacherName") || params.get("t_name") || globalCtx.name || "").trim()
-        };
+        const currentAuthEmail = String(currentUser?.email || "").trim();
+        const email = String(
+          params.get("teacherEmail") || params.get("t_email") || globalCtx.email || currentAuthEmail || ""
+        ).trim();
+        const name = String(
+          params.get("teacherName") || params.get("t_name") || globalCtx.name || ""
+        ).trim();
+        return { email, name };
       }
 
       const appCardEl = document.querySelector("#app-main-screen .app-card");
@@ -1912,9 +1916,17 @@
         }
       }
 
+      function resolveGuardianEmail(data = {}) {
+        const owner = data.emailOwner === "mother" ? "mother" : "father";
+        const extras = Array.isArray(data.extraContacts) ? data.extraContacts : [];
+        const ownerExtra = extras.find((item) => item && item.type === "email" && item.owner === owner && String(item.value || "").trim());
+        if (ownerExtra) return String(ownerExtra.value).trim();
+        return String(data.guardianEmail || data.email || "").trim();
+      }
+
       async function triggerAutomaticParentEmail(kind, data = {}) {
         if (isSendingNotification) return;
-        const parentEmail = String(data.guardianEmail || data.email || "").trim();
+        const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
           showToast("لا يوجد بريد إلكتروني مسجل لولي الأمر");
           return;
@@ -1923,14 +1935,15 @@
         const lastName = String(data.lastName || "").trim();
         const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
         const teacher = getScannedTeacherContext();
+        const senderLabel = teacher.name || teacher.email || "الإدارة / المعلم";
 
         const isRemedial = kind === "remedial";
         const subject = isRemedial
           ? `استدراك - ${studentFullName}`
           : `نتائج التلميذ: ${studentFullName}`;
         const body = isRemedial
-          ? `${studentFullName}\nابنك في استدراك في المدرسة.`
-          : `${studentFullName}\nتم إرسال النتائج.`;
+          ? `${studentFullName}\nابنك في استدراك في المدرسة.\nالمرسل: ${senderLabel}`
+          : `${studentFullName}\nتم إرسال النتائج.\nالمرسل: ${senderLabel}`;
 
         isSendingNotification = true;
         const resultsBtn = el("send-results-btn");
@@ -1946,13 +1959,19 @@
               type: kind,
               to: parentEmail,
               toEmail: parentEmail,
-              recipientRole: isRemedial ? "father" : "guardian",
+              recipientRole: isRemedial ? "father" : (data.emailOwner === "mother" ? "mother" : "guardian"),
               studentUid: currentUser?.uid || "",
+              schoolNum: String(data.schoolNum || "").trim(),
+              classNum: String(data.classNum || "").trim(),
+              studentNumber: String(data.studentNumber || data.studentNumberFormatted || "").trim(),
               studentFirstName: firstName,
               studentLastName: lastName,
               studentFullName,
               subject,
               body,
+              senderEmail: teacher.email || "",
+              senderName: teacher.name || "",
+              replyTo: teacher.email || "",
               teacherEmail: teacher.email || "",
               teacherName: teacher.name || ""
             });
@@ -1972,6 +1991,8 @@
               studentFullName,
               subject,
               body,
+              senderEmail: teacher.email || "",
+              senderName: teacher.name || "",
               teacherEmail: teacher.email || "",
               teacherName: teacher.name || "",
               status: deliveredViaBackend ? "sent" : "failed",
@@ -2004,7 +2025,7 @@
                 badge.textContent = "تم إرسال الاستدراك";
                 badge.classList.add("sent");
               }
-              showToast("تم إرسال إشعار الاستدراك تلقائياً إلى البريد");
+              showToast(`تم إرسال إشعار الاستدراك إلى ${parentEmail}`);
             } else {
               showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
             }
@@ -2015,7 +2036,7 @@
                 badge.textContent = "تم إرسال النتائج";
                 badge.classList.add("received");
               }
-              showToast("تم إرسال النتائج تلقائياً إلى البريد");
+              showToast(`تم إرسال النتائج إلى ${parentEmail}`);
             } else {
               showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
             }
@@ -2032,7 +2053,7 @@
         const remedialBtn = el("send-remedial-btn");
         const remedialBadge = el("remedial-status-badge");
 
-        const parentEmail = String(data.guardianEmail || data.email || "").trim();
+        const parentEmail = resolveGuardianEmail(data);
         const enabled = Boolean(parentEmail);
 
         if (resultsBadge) {
@@ -2247,7 +2268,7 @@
         autoGrowTextareas();
         const authPersons = Array.isArray(data.authorizedPersons) ? data.authorizedPersons.slice(0, 2) : [];
         renderAuthorizedPersonsTiles(authPersons); populateAuthorizedPersons("gear", authPersons);
-        const phone = (data.phone || "").trim(), wa = (data.whatsapp || "").trim(), mail = (data.guardianEmail || data.email || "").trim(), rawMaps = (data.homeMaps || "").trim(), manualAddress = (data.manualAddress || "").trim();
+        const phone = (data.phone || "").trim(), wa = (data.whatsapp || "").trim(), mail = resolveGuardianEmail(data), rawMaps = (data.homeMaps || "").trim(), manualAddress = (data.manualAddress || "").trim();
         setContactLink("phone-tel-link", phone ? `tel:${phone.replace(/[^+\d]/g, "")}` : "", Boolean(phone));
         setContactLink("social-wa-btn", wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : "", Boolean(wa));
         setContactLink("guardian-mail-link", mail ? `mailto:${mail}` : "", Boolean(mail));
