@@ -875,7 +875,7 @@
         </div>
 
         <form id="parent-login-form">
-          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني</label><input id="parent-login-email" type="email" required autocomplete="email" /></div>
+          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني (Gmail)</label><input id="parent-login-email" type="email" required autocomplete="email" /></div>
           <div class="auth-field">
             <label for="parent-login-password">كلمة المرور</label>
             <div class="password-input-wrap"><input id="parent-login-password" type="password" required autocomplete="current-password" /><button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button></div>
@@ -907,7 +907,7 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
-              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
+              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني (يُحفظ في parent_of_student)</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
@@ -1143,6 +1143,9 @@
       const authGateSlot = el("auth-gate-slot");
       const authFormsWrapper = el("parent-auth-forms-wrapper");
 
+      const STUDENTS_COLLECTION = "students";
+      const PARENT_COLLECTION = "parent_of_student";
+
       function showFatalGateMessage(msg) {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
           authGateSlot.appendChild(authFormsWrapper);
@@ -1156,9 +1159,7 @@
       }
 
       window.addEventListener("error", (ev) => {
-        if (ev && ev.message) {
-          showFatalGateMessage("خطأ في تشغيل الصفحة: " + ev.message);
-        }
+        if (ev && ev.message) showFatalGateMessage("خطأ في تشغيل الصفحة: " + ev.message);
       });
 
       window.addEventListener("unhandledrejection", (ev) => {
@@ -1231,6 +1232,8 @@
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
       let authResolvedOnce = false;
+      let isAuthBusy = false;
+      let lastCounterSyncKey = "";
 
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
@@ -1280,27 +1283,20 @@
       });
 
       document.addEventListener("click", (e) => {
-        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) {
-          closeRelationPicker();
-        }
+        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
       });
 
       function createSignaturePad(canvasId) {
         const canvas = el(canvasId);
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
-        let isDrawing = false;
-        let hasInk = false;
-        let points = [];
-        let pendingDataUrl = "";
-        let activePointerId = null;
+        let isDrawing = false, hasInk = false, points = [], pendingDataUrl = "", activePointerId = null;
 
         function resizeCanvas(preserveExisting = true) {
           const rect = canvas.getBoundingClientRect();
           const width = Math.max(240, Math.round(rect.width || 320));
           const height = Math.max(120, Math.round(rect.height || 142));
           const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-
           let snapshot = null;
           if (preserveExisting && hasInk) {
             snapshot = document.createElement("canvas");
@@ -1308,106 +1304,59 @@
             snapshot.height = canvas.height;
             snapshot.getContext("2d").drawImage(canvas, 0, 0);
           }
-
           canvas.width = Math.round(width * dpr);
           canvas.height = Math.round(height * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.strokeStyle = "#08223b";
-
-          if (snapshot && snapshot.width > 0 && snapshot.height > 0) {
-            ctx.drawImage(snapshot, 0, 0, width, height);
-          }
+          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
+          if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
         }
 
         function getPoint(e) {
           const rect = canvas.getBoundingClientRect();
-          return {
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top,
-            pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.75
-          };
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top, pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.75 };
         }
 
         function drawSmoothCurve() {
           const len = points.length;
-          if (len === 0) return;
-          ctx.fillStyle = "#08223b";
-          ctx.strokeStyle = "#08223b";
+          if (!len) return;
+          ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b";
           if (len === 1) {
-            const p = points[0];
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 2.3, 0, Math.PI * 2);
-            ctx.fill();
-            return;
+            ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.3, 0, Math.PI * 2); ctx.fill(); return;
           }
           if (len === 2) {
-            const p0 = points[0], p1 = points[1];
-            ctx.lineWidth = Math.max(3.2, Math.min(5.2, 2.8 + p1.pressure * 2.2));
-            ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y);
-            ctx.lineTo(p1.x, p1.y);
-            ctx.stroke();
-            return;
+            ctx.lineWidth = Math.max(3.2, Math.min(5.2, 2.8 + points[1].pressure * 2.2));
+            ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); return;
           }
-          const p0 = points[len - 3];
-          const p1 = points[len - 2];
-          const p2 = points[len - 1];
-          const mid1x = (p0.x + p1.x) / 2;
-          const mid1y = (p0.y + p1.y) / 2;
-          const mid2x = (p1.x + p2.x) / 2;
-          const mid2y = (p1.y + p2.y) / 2;
-
+          const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
           ctx.lineWidth = Math.max(3.4, Math.min(5.6, 3.0 + p2.pressure * 2.4));
           ctx.beginPath();
-          ctx.moveTo(mid1x, mid1y);
-          ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
+          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
           ctx.stroke();
         }
 
         function endStroke(e) {
           if (!isDrawing) return;
-          if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) {
-            return;
-          }
+          if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) return;
           if (points.length >= 2) {
-            const last = points[points.length - 1];
-            const prev = points[points.length - 2];
-            ctx.lineWidth = 3.8;
-            ctx.beginPath();
-            ctx.moveTo(prev.x, prev.y);
-            ctx.lineTo(last.x, last.y);
-            ctx.stroke();
+            const last = points[points.length - 1], prev = points[points.length - 2];
+            ctx.lineWidth = 3.8; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(last.x, last.y); ctx.stroke();
           }
-          isDrawing = false;
-          points = [];
-          if (activePointerId !== null) {
-            try { canvas.releasePointerCapture(activePointerId); } catch {}
-            activePointerId = null;
-          }
+          isDrawing = false; points = [];
+          if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
         }
 
         canvas.addEventListener("pointerdown", (e) => {
-          e.preventDefault();
-          resizeCanvas(true);
-          activePointerId = e.pointerId;
+          e.preventDefault(); resizeCanvas(true); activePointerId = e.pointerId;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
-          isDrawing = true;
-          hasInk = true;
-          pendingDataUrl = "";
-          points = [getPoint(e)];
-          drawSmoothCurve();
+          isDrawing = true; hasInk = true; pendingDataUrl = ""; points = [getPoint(e)]; drawSmoothCurve();
         }, { passive: false });
 
         canvas.addEventListener("pointermove", (e) => {
           if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
           e.preventDefault();
           const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
-          for (const ev of coalesced) {
-            points.push(getPoint(ev));
-            drawSmoothCurve();
-          }
+          for (const ev of coalesced) { points.push(getPoint(ev)); drawSmoothCurve(); }
         }, { passive: false });
 
         canvas.addEventListener("pointerup", endStroke);
@@ -1417,36 +1366,24 @@
 
         return {
           clear() {
-            isDrawing = false;
-            activePointerId = null;
+            isDrawing = false; activePointerId = null;
             const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
-            hasInk = false;
-            points = [];
-            pendingDataUrl = "";
-          },
-          hasSignature() {
-            return hasInk || Boolean(pendingDataUrl);
+            hasInk = false; points = []; pendingDataUrl = "";
           },
           setFromDataUrl(dataUrl) {
             this.clear();
             const clean = String(dataUrl || "").trim();
             if (!clean) return;
-            pendingDataUrl = clean;
-            resizeCanvas(false);
+            pendingDataUrl = clean; resizeCanvas(false);
             const img = new Image();
             img.onload = () => {
               const rect = canvas.getBoundingClientRect();
-              const w = rect.width || 320;
-              const h = rect.height || 142;
+              const w = rect.width || 320, h = rect.height || 142;
               const scale = Math.min(w / (img.width || 1), h / (img.height || 1), 1);
-              const drawW = (img.width || w) * scale;
-              const drawH = (img.height || h) * scale;
-              const dx = (w - drawW) / 2;
-              const dy = (h - drawH) / 2;
-              ctx.drawImage(img, dx, dy, drawW, drawH);
+              ctx.drawImage(img, (w - (img.width || w) * scale) / 2, (h - (img.height || h) * scale) / 2, (img.width || w) * scale, (img.height || h) * scale);
               hasInk = true;
             };
             img.src = clean;
@@ -1454,10 +1391,8 @@
           toDataUrl() {
             if (!hasInk) return pendingDataUrl || "";
             const exportCanvas = document.createElement("canvas");
-            exportCanvas.width = canvas.width;
-            exportCanvas.height = canvas.height;
-            const ectx = exportCanvas.getContext("2d");
-            ectx.drawImage(canvas, 0, 0);
+            exportCanvas.width = canvas.width; exportCanvas.height = canvas.height;
+            exportCanvas.getContext("2d").drawImage(canvas, 0, 0);
             const out = exportCanvas.toDataURL("image/png");
             return out.length <= MAX_SIGNATURE_DATA_URL_CHARS ? out : pendingDataUrl;
           },
@@ -1490,29 +1425,17 @@
       function collectSignatures(prefix, pad1, pad2) {
         const list = [];
         const s1 = pad1?.toDataUrl() || "";
-        if (s1) {
-          list.push({
-            owner: el(`${prefix}-sig1-owner`)?.value === "mother" ? "mother" : "father",
-            image: s1
-          });
-        }
+        if (s1) list.push({ owner: el(`${prefix}-sig1-owner`)?.value === "mother" ? "mother" : "father", image: s1 });
         const wrap2Visible = !el(`${prefix}-sig2-wrap`)?.classList.contains("hidden-view");
         const s2 = wrap2Visible ? (pad2?.toDataUrl() || "") : "";
-        if (s2) {
-          list.push({
-            owner: el(`${prefix}-sig2-owner`)?.value === "mother" ? "mother" : "father",
-            image: s2
-          });
-        }
+        if (s2) list.push({ owner: el(`${prefix}-sig2-owner`)?.value === "mother" ? "mother" : "father", image: s2 });
         return list.slice(0, 2);
       }
 
       function populateGearSignatures(signatures = []) {
         const safe = Array.isArray(signatures) ? signatures.slice(0, 2) : [];
-        sigPads.gear1?.clear();
-        sigPads.gear2?.clear();
+        sigPads.gear1?.clear(); sigPads.gear2?.clear();
         el("gear-sig2-wrap")?.classList.add("hidden-view");
-
         if (safe[0]?.image) {
           if (el("gear-sig1-owner")) el("gear-sig1-owner").value = safe[0].owner === "mother" ? "mother" : "father";
           sigPads.gear1?.setFromDataUrl(safe[0].image);
@@ -1528,22 +1451,11 @@
         const grid = el("signatures-display-grid");
         if (!grid) return;
         const safe = Array.isArray(signatures) ? signatures.filter((s) => s && s.image).slice(0, 2) : [];
-        if (!safe.length) {
-          grid.innerHTML = "";
-          return;
-        }
+        if (!safe.length) { grid.innerHTML = ""; return; }
         grid.innerHTML = safe.map((sig) => {
           const isMother = sig.owner === "mother";
           const ownerText = isMother ? "الأم" : "الأب";
-          return `
-            <div class="signature-card">
-              <img src="${sig.image}" alt="إمضاء ولي الأمر (${ownerText})" />
-              <div class="signature-card-caption">
-                <span>إمضاء ولي الأمر</span>
-                <span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span>
-              </div>
-            </div>
-          `;
+          return `<div class="signature-card"><img src="${sig.image}" alt="إمضاء ولي الأمر (${ownerText})" /><div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span></div></div>`;
         }).join("");
       }
 
@@ -1563,39 +1475,22 @@
       const dobSyncHandlers = {};
 
       function bindDobDmyGroup(prefix) {
-        const dayEl = el(`${prefix}-dob-day`);
-        const monthEl = el(`${prefix}-dob-month`);
-        const yearEl = el(`${prefix}-dob-year`);
-        const hiddenEl = el(`${prefix}-dob`);
+        const dayEl = el(`${prefix}-dob-day`), monthEl = el(`${prefix}-dob-month`), yearEl = el(`${prefix}-dob-year`), hiddenEl = el(`${prefix}-dob`);
         if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
 
         function syncHiddenFromDmy(normalizeInputs = false) {
           const rawD = String(dayEl.value || "").replace(/\D/g, "").slice(0, 2);
           const rawM = String(monthEl.value || "").replace(/\D/g, "").slice(0, 2);
           const rawY = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
-
-          if (!rawD && !rawM && !rawY) {
-            hiddenEl.value = "";
-            syncAgeBadges();
-            return;
-          }
-
-          const dn = Number(rawD);
-          const mn = Number(rawM);
-          const yn = Number(rawY);
-
-          const validDay = dn >= 1 && dn <= 31;
-          const validMonth = mn >= 1 && mn <= 12;
-          const validYear = rawY.length === 4 && yn >= 1900 && yn <= 2100;
-
+          if (!rawD && !rawM && !rawY) { hiddenEl.value = ""; syncAgeBadges(); return; }
+          const dn = Number(rawD), mn = Number(rawM), yn = Number(rawY);
+          const validDay = dn >= 1 && dn <= 31, validMonth = mn >= 1 && mn <= 12, validYear = rawY.length === 4 && yn >= 1900 && yn <= 2100;
           if (normalizeInputs) {
             if (rawD && validDay) dayEl.value = String(dn).padStart(2, "0");
             if (rawM && validMonth) monthEl.value = String(mn).padStart(2, "0");
           }
-
           if (validDay && validMonth && validYear) {
-            const maxDayInMonth = new Date(yn, mn, 0).getDate();
-            const safeD = Math.min(dn, maxDayInMonth);
+            const safeD = Math.min(dn, new Date(yn, mn, 0).getDate());
             hiddenEl.value = `${rawY}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
           } else {
             hiddenEl.value = "";
@@ -1604,31 +1499,16 @@
         }
 
         dobSyncHandlers[prefix] = syncHiddenFromDmy;
-
-        dayEl.addEventListener("input", () => {
-          dayEl.value = sanitizeRangeDigits(dayEl.value, 2, 1, 31, false);
-          syncHiddenFromDmy(false);
-        });
+        dayEl.addEventListener("input", () => { dayEl.value = sanitizeRangeDigits(dayEl.value, 2, 1, 31, false); syncHiddenFromDmy(false); });
         dayEl.addEventListener("blur", () => syncHiddenFromDmy(true));
-
-        monthEl.addEventListener("input", () => {
-          monthEl.value = sanitizeRangeDigits(monthEl.value, 2, 1, 12, false);
-          syncHiddenFromDmy(false);
-        });
+        monthEl.addEventListener("input", () => { monthEl.value = sanitizeRangeDigits(monthEl.value, 2, 1, 12, false); syncHiddenFromDmy(false); });
         monthEl.addEventListener("blur", () => syncHiddenFromDmy(true));
-
-        yearEl.addEventListener("input", () => {
-          yearEl.value = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
-          syncHiddenFromDmy(false);
-        });
+        yearEl.addEventListener("input", () => { yearEl.value = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4); syncHiddenFromDmy(false); });
         yearEl.addEventListener("blur", () => syncHiddenFromDmy(true));
       }
 
       function setDobDmyFromIso(prefix, isoDate) {
-        const dayEl = el(`${prefix}-dob-day`);
-        const monthEl = el(`${prefix}-dob-month`);
-        const yearEl = el(`${prefix}-dob-year`);
-        const hiddenEl = el(`${prefix}-dob`);
+        const dayEl = el(`${prefix}-dob-day`), monthEl = el(`${prefix}-dob-month`), yearEl = el(`${prefix}-dob-year`), hiddenEl = el(`${prefix}-dob`);
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) {
@@ -1650,11 +1530,10 @@
         if (code === "auth/invalid-email") return "البريد الإلكتروني خاطئ";
         if (code === "auth/user-not-found") return "هذا البريد غير مسجل من قبل";
         if (code === "auth/wrong-password") return "كلمة المرور خاطئة";
-        if (code === "auth/invalid-credential") {
-          return isLogin ? "البريد الإلكتروني أو كلمة المرور خاطئة" : "كلمة المرور خاطئة";
-        }
+        if (code === "auth/invalid-credential") return isLogin ? "البريد الإلكتروني أو كلمة المرور خاطئة" : "كلمة المرور خاطئة";
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
+        if (code === "auth/too-many-requests") return "تمت محاولات كثيرة، يرجى الانتظار قليلاً ثم المحاولة";
         return err?.message ? `تعذر إتمام العملية (${code || "error"}): ${err.message}` : "تعذر إتمام العملية";
       }
 
@@ -1693,43 +1572,19 @@
       }
 
       function computeDailyCounterAmountDzd(docData = {}) {
-        const effectiveRate = Number(docData.dailyRate) > 0
-          ? Number(docData.dailyRate)
-          : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
-
-        const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true)
-          && globalCounterConfig.counterRunning !== false;
-
-        const baseBalance = Number(
-          docData.accumulatedDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0
-        ) || 0;
-
-        if (docData.resetCounterOnReactivate === true) {
-          return effectiveRate;
-        }
-
-        if (!running) {
-          return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
-        }
-
-        const anchor = toDateSafe(docData.counterSegmentStart)
-          || toDateSafe(docData.renewalDate)
-          || toDateSafe(docData.activationDate)
-          || currentActivationDate
-          || new Date();
+        const effectiveRate = Number(docData.dailyRate) > 0 ? Number(docData.dailyRate) : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
+        const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
+        const baseBalance = Number(docData.accumulatedDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
+        if (docData.resetCounterOnReactivate === true) return effectiveRate;
+        if (!running) return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
+        const anchor = toDateSafe(docData.counterSegmentStart) || toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate) || currentActivationDate || new Date();
         currentActivationDate = anchor;
-
         const startOfAnchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
         const now = new Date();
         const startOfNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const daysElapsed = Math.max(0, Math.floor((startOfNow - startOfAnchor) / 86400000));
-
         const segmentRate = Number(docData.segmentDailyRate) > 0 ? Number(docData.segmentDailyRate) : effectiveRate;
-        const hasCarryover = Number(docData.carryoverBalanceDzd) > 0;
-
-        if (hasCarryover) {
-          return Math.round(Number(docData.carryoverBalanceDzd) + daysElapsed * segmentRate);
-        }
+        if (Number(docData.carryoverBalanceDzd) > 0) return Math.round(Number(docData.carryoverBalanceDzd) + daysElapsed * segmentRate);
         return Math.max(segmentRate, Math.round((daysElapsed + 1) * segmentRate));
       }
 
@@ -1813,10 +1668,7 @@
       }
 
       function formatStudentNumberWithPrefix(schoolNum, teacherPin, seqNum) {
-        const s = String(schoolNum || "").trim();
-        const p = String(teacherPin || "").trim();
-        const n = Number(seqNum) || 1;
-        return `${s}-${p}-${n}`;
+        return `${String(schoolNum || "").trim()}-${String(teacherPin || "").trim()}-${Number(seqNum) || 1}`;
       }
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
@@ -1870,19 +1722,14 @@
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
           const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          let assignedSeq;
-          if (recycled.length > 0) assignedSeq = recycled.shift();
-          else assignedSeq = (Number(data.lastNumber) || 0) + 1;
+          const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
           tx.set(rosterRef, {
             schoolNum, teacherPin,
             lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq),
             recycledNumbers: recycled,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
-          return {
-            seq: assignedSeq,
-            formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, assignedSeq)
-          };
+          return { seq: assignedSeq, formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, assignedSeq) };
         });
       }
 
@@ -1896,12 +1743,23 @@
           const data = snap.exists ? snap.data() : {};
           const recycled = new Set((Array.isArray(data.recycledNumbers) ? data.recycledNumbers : []).map(Number).filter((n) => Number.isInteger(n) && n > 0));
           recycled.add(num);
-          tx.set(rosterRef, {
-            schoolNum, teacherPin,
-            recycledNumbers: Array.from(recycled).sort((a, b) => a - b),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
+          tx.set(rosterRef, { schoolNum, teacherPin, recycledNumbers: Array.from(recycled).sort((a, b) => a - b), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         });
+      }
+
+      async function saveParentOfStudentEmail(uid, email, extra = {}) {
+        if (!db || !uid) return;
+        const normalizedEmail = String(email || "").trim().toLowerCase();
+        await db.collection(PARENT_COLLECTION).doc(uid).set({
+          uid,
+          studentUid: uid,
+          email: normalizedEmail,
+          loginProvider: "password_gmail",
+          studentNumberFormatted: extra.studentNumberFormatted || "",
+          schoolNum: extra.schoolNum || "",
+          teacherPin: extra.teacherPin || "",
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
       }
 
       function showToast(msg) {
@@ -1960,21 +1818,14 @@
       }
 
       function getFrozenOrCurrentAmount(docData = {}) {
-        if (docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null) {
-          return Number(docData.lastCounterDzd) || 0;
-        }
-        if (docData.dueAmountDzd !== undefined && docData.dueAmountDzd !== null) {
-          return Number(docData.dueAmountDzd) || 0;
-        }
-        if (docData.amountDzd !== undefined && docData.amountDzd !== null) {
-          return Number(docData.amountDzd) || 0;
-        }
+        if (docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null) return Number(docData.lastCounterDzd) || 0;
+        if (docData.dueAmountDzd !== undefined && docData.dueAmountDzd !== null) return Number(docData.dueAmountDzd) || 0;
+        if (docData.amountDzd !== undefined && docData.amountDzd !== null) return Number(docData.amountDzd) || 0;
         return currentDueAmountDzd;
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
-        const amountValue = getFrozenOrCurrentAmount(docData);
-        const amountText = formatDzdAmount(amountValue);
+        const amountText = formatDzdAmount(getFrozenOrCurrentAmount(docData));
         setLedState("unverified");
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
@@ -2155,8 +2006,7 @@
         renderContactsWithMapsLast(data.extraContacts || []);
 
         const signatures = Array.isArray(data.guardianSignatures) ? data.guardianSignatures.slice(0, 2) : [];
-        renderSignaturesDisplay(signatures);
-        populateGearSignatures(signatures);
+        renderSignaturesDisplay(signatures); populateGearSignatures(signatures);
 
         currentStudentPhotoDataUrl = data.studentPhoto || "";
         setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
@@ -2192,143 +2042,82 @@
 
         if (docData.resetCounterOnReactivate === true) {
           const nowIso = new Date().toISOString();
-          updates.resetCounterOnReactivate = false;
-          updates.counterRunning = true;
-          updates.dailyRate = rate;
-          updates.segmentDailyRate = rate;
-          updates.carryoverBalanceDzd = 0;
-          updates.accumulatedDzd = rate;
-          updates.lastCounterDzd = rate;
-          updates.dueAmountDzd = rate;
-          updates.amountDzd = rate;
-          updates.counterSegmentStart = nowIso;
-          updates.activationDate = nowIso;
-          updates.renewalDate = nowIso;
+          updates.resetCounterOnReactivate = false; updates.counterRunning = true;
+          updates.dailyRate = rate; updates.segmentDailyRate = rate; updates.carryoverBalanceDzd = 0;
+          updates.accumulatedDzd = rate; updates.lastCounterDzd = rate; updates.dueAmountDzd = rate; updates.amountDzd = rate;
+          updates.counterSegmentStart = nowIso; updates.activationDate = nowIso; updates.renewalDate = nowIso;
           shouldWrite = true;
         } else if (prevRunning && !running) {
-          updates.counterRunning = false;
-          updates.lastCounterDzd = computedNow;
-          updates.dueAmountDzd = computedNow;
-          updates.amountDzd = computedNow;
-          updates.accumulatedDzd = computedNow;
+          updates.counterRunning = false; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow; updates.accumulatedDzd = computedNow;
           shouldWrite = true;
         } else if (running && rate !== prevRate) {
           const nowIso = new Date().toISOString();
-          updates.dailyRate = rate;
-          updates.segmentDailyRate = rate;
-          updates.carryoverBalanceDzd = computedNow;
-          updates.accumulatedDzd = computedNow;
-          updates.lastCounterDzd = computedNow;
-          updates.dueAmountDzd = computedNow;
-          updates.amountDzd = computedNow;
+          updates.dailyRate = rate; updates.segmentDailyRate = rate; updates.carryoverBalanceDzd = computedNow;
+          updates.accumulatedDzd = computedNow; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow;
           updates.counterSegmentStart = nowIso;
           shouldWrite = true;
-        } else if (
-          running &&
-          docData.lastCounterDzd !== undefined &&
-          docData.lastCounterDzd !== null &&
-          Number.isFinite(Number(docData.lastCounterDzd)) &&
-          Number(docData.lastCounterDzd) !== computedNow
-        ) {
-          updates.dailyRate = rate;
-          updates.accumulatedDzd = computedNow;
-          updates.lastCounterDzd = computedNow;
-          updates.dueAmountDzd = computedNow;
-          updates.amountDzd = computedNow;
+        } else if (running && docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null && Number.isFinite(Number(docData.lastCounterDzd)) && Number(docData.lastCounterDzd) !== computedNow) {
+          updates.dailyRate = rate; updates.accumulatedDzd = computedNow; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow;
           shouldWrite = true;
         }
 
-        if (shouldWrite) {
-          try {
-            await db.collection("students").doc(uid).set(updates, { merge: true });
-          } catch {}
-        }
+        if (!shouldWrite) return;
+        const syncKey = `${uid}:${rate}:${running}:${computedNow}:${docData.resetCounterOnReactivate === true}`;
+        if (lastCounterSyncKey === syncKey) return;
+        lastCounterSyncKey = syncKey;
+        try { await db.collection(STUDENTS_COLLECTION).doc(uid).set(updates, { merge: true }); } catch {}
       }
 
       function renderSessionState() {
         applyPublicReadMode(false);
         if (!currentUser) {
-          gearUnlockedForSession = false;
-          currentProfile = null;
+          gearUnlockedForSession = false; currentProfile = null; lastCounterSyncKey = "";
           setLedState("unverified");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          el("gate-verify-box").classList.add("hidden-view");
+          el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
           mountAuthFormsInGate();
           return;
         }
         const profile = currentProfile || {};
-        if (isAccountSuspendedDoc(profile)) {
-          showAnnualSuspensionScreen(profile);
-          return;
-        }
+        if (isAccountSuspendedDoc(profile)) { showAnnualSuspensionScreen(profile); return; }
         applyCardDataToUI(profile);
         if (!currentUser.emailVerified) {
           setLedState("pending");
-          el("auth-gate-brand")?.classList.remove("hidden-view");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          authFormsWrapper.classList.add("hidden-view");
-          el("gate-verify-box").classList.remove("hidden-view");
+          el("auth-gate-brand")?.classList.remove("hidden-view"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view");
+          authFormsWrapper.classList.add("hidden-view"); el("gate-verify-box").classList.remove("hidden-view");
           return;
         }
         setLedState("verified");
-        el("gate-verify-box").classList.add("hidden-view");
-        el("auth-gate-screen").classList.add("hidden-view");
-        el("app-main-screen").classList.remove("hidden-view");
+        el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
       }
 
       mountAuthFormsInGate();
-      setTimeout(() => {
-        if (!authResolvedOnce) {
-          renderSessionState();
-        }
-      }, 2500);
+      setTimeout(() => { if (!authResolvedOnce) renderSessionState(); }, 2500);
 
       if (firebaseReady && auth && db) {
         unsubscribeGlobalSettings = db.collection("settings").doc("global").onSnapshot((snap) => {
           if (!snap.exists) return;
           const d = snap.data() || {};
-          const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0
-            ? Number(d.dailyRate ?? d.counterValue ?? d.counter)
-            : currentDailyRate;
+          const nextRate = Number(d.dailyRate ?? d.counterValue ?? d.counter) > 0 ? Number(d.dailyRate ?? d.counterValue ?? d.counter) : currentDailyRate;
           const nextRunning = d.counterRunning !== false && d.counterActive !== false;
-          globalCounterConfig = {
-            dailyRate: nextRate,
-            counterRunning: nextRunning,
-            version: Number(d.version) || 0
-          };
-          currentDailyRate = nextRate;
-          currentCounterRunning = nextRunning;
-          if (currentUser && currentProfile) {
-            syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-          }
-          if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
-            showAnnualSuspensionScreen(currentProfile);
-          }
+          globalCounterConfig = { dailyRate: nextRate, counterRunning: nextRunning, version: Number(d.version) || 0 };
+          currentDailyRate = nextRate; currentCounterRunning = nextRunning;
+          if (currentUser && currentProfile) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+          if (currentProfile && isAccountSuspendedDoc(currentProfile)) showAnnualSuspensionScreen(currentProfile);
         }, () => {});
 
         auth.onAuthStateChanged((user) => {
           authResolvedOnce = true;
-          if (typeof unsubscribeProfile === "function") {
-            unsubscribeProfile();
-            unsubscribeProfile = null;
-          }
+          if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
           currentUser = user || null;
-          if (!currentUser) {
-            renderSessionState();
-            return;
-          }
+          if (!currentUser) { renderSessionState(); return; }
           renderSessionState();
-          unsubscribeProfile = db.collection("students").doc(currentUser.uid).onSnapshot(
+          unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).onSnapshot(
             (snap) => {
               currentProfile = snap.exists ? snap.data() : {};
               syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
               renderSessionState();
             },
-            () => {
-              renderSessionState();
-            }
+            () => { renderSessionState(); }
           );
         });
       }
@@ -2342,10 +2131,7 @@
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
           if (!gearUnlockedForSession && el("gear-unlock-password")) el("gear-unlock-password").value = "";
-          if (gearUnlockedForSession) {
-            autoGrowTextareas();
-            setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
-          }
+          if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30); }
         }
         setMsg(""); modal.classList.add("open");
       });
@@ -2360,38 +2146,52 @@
         const pass = el("gear-unlock-password")?.value || "";
         if (!currentUser || !currentUser.email) return;
         if (!pass) { setMsg("كلمة المرور خاطئة", true); return; }
+        const btn = el("gear-unlock-btn");
+        btn.disabled = true;
         try {
           const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
           await currentUser.reauthenticateWithCredential(cred);
           gearUnlockedForSession = true;
-          unlockBox.classList.add("hidden-view");
-          settingsPanel.classList.remove("hidden-view");
+          unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
           autoGrowTextareas();
           setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
           el("gear-unlock-password").value = "";
           setMsg("تم فتح الإعدادات.");
         } catch (err) {
           setMsg(mapAuthErrorMessage(err, false), true);
+        } finally {
+          btn.disabled = false;
         }
       });
 
       el("parent-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!auth) return;
+        if (!auth || isAuthBusy) return;
         const email = el("parent-login-email").value.trim().toLowerCase();
         const pass = el("parent-login-password").value;
+        if (!email || !pass) { setMsg("يرجى إدخال البريد الإلكتروني وكلمة المرور.", true); return; }
+        isAuthBusy = true;
+        const submitBtn = el("parent-login-submit");
+        if (submitBtn) submitBtn.disabled = true;
+        setMsg("جاري تسجيل الدخول...", false);
         try {
-          await auth.signInWithEmailAndPassword(email, pass);
+          const cred = await auth.signInWithEmailAndPassword(email, pass);
           modal.classList.remove("open");
           setMsg("");
+          if (cred?.user) {
+            saveParentOfStudentEmail(cred.user.uid, cred.user.email || email).catch(() => {});
+          }
         } catch (err) {
           setMsg(mapAuthErrorMessage(err, true), true);
+        } finally {
+          isAuthBusy = false;
+          if (submitBtn) submitBtn.disabled = false;
         }
       });
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!auth || !db) return;
+        if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = el("parent-signup-school").value.trim();
         const teacherPin = el("parent-signup-pin").value.trim();
@@ -2404,12 +2204,13 @@
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول (إجباري).", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
 
+        isAuthBusy = true;
         const submitBtn = el("parent-signup-submit");
         submitBtn.disabled = true;
+        setMsg("جاري إنشاء الحساب...", false);
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const uid = cred.user.uid;
-
           const nowIso = new Date().toISOString();
           const fullName = el("signup-first-name").value.trim();
           const lastName = el("signup-last-name").value.trim();
@@ -2430,11 +2231,13 @@
 
           const profile = {
             uid,
+            parentCollection: PARENT_COLLECTION,
             schoolNum, teacherPin, teacherPin2,
             studentNumber: studentSeq,
             studentNumberFormatted,
             classNum,
-            email, guardianEmail: el("signup-email-input").value.trim() || email,
+            email,
+            guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
             fullName, firstName: fullName, lastName,
             gender: el("signup-gender").value, dob, birthPlace: el("signup-birth-place").value.trim(),
@@ -2459,15 +2262,19 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
 
-          await db.collection("students").doc(uid).set(profile, { merge: true });
-          await cred.user.sendEmailVerification();
+          await Promise.all([
+            db.collection(STUDENTS_COLLECTION).doc(uid).set(profile, { merge: true }),
+            saveParentOfStudentEmail(uid, email, { studentNumberFormatted, schoolNum, teacherPin })
+          ]);
 
-          setMsg("تم إنشاء الحساب. يرجى تفعيل البريد الإلكتروني.", false);
+          cred.user.sendEmailVerification().catch(() => {});
+          setMsg("تم إنشاء الحساب وحفظ البيانات. يرجى تفعيل البريد الإلكتروني.", false);
           showToast(SAVE_SUCCESS_MESSAGE);
           modal.classList.remove("open");
         } catch (err) {
           setMsg(mapAuthErrorMessage(err, false), true);
         } finally {
+          isAuthBusy = false;
           submitBtn.disabled = false;
         }
       });
@@ -2489,9 +2296,7 @@
           let studentNumber = prev.studentNumber;
           let studentNumberFormatted = prev.studentNumberFormatted;
           if (!sameGroup || !studentNumber) {
-            if (prev.studentNumber) {
-              await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
-            }
+            if (prev.studentNumber) await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
             const allocated = await allocateStudentNumber(schoolNum, teacherPin);
             studentNumber = allocated.seq;
             studentNumberFormatted = allocated.formatted;
@@ -2529,7 +2334,10 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
 
-          await db.collection("students").doc(currentUser.uid).set(profileUpdate, { merge: true });
+          await Promise.all([
+            db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(profileUpdate, { merge: true }),
+            saveParentOfStudentEmail(currentUser.uid, currentUser.email, { studentNumberFormatted, schoolNum, teacherPin })
+          ]);
           currentProfile = { ...prev, ...profileUpdate };
           applyCardDataToUI(currentProfile);
           setMsg(SAVE_SUCCESS_MESSAGE, false);
@@ -2596,10 +2404,7 @@
           const uidToDelete = currentUser.uid;
           const prev = currentProfile || {};
 
-          if (typeof unsubscribeProfile === "function") {
-            unsubscribeProfile();
-            unsubscribeProfile = null;
-          }
+          if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
 
           if (functionsClient) {
             const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
@@ -2607,13 +2412,12 @@
             await auth.signOut();
           } else {
             await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
+            await db.collection(PARENT_COLLECTION).doc(uidToDelete).delete().catch(() => {});
+            await db.collection(STUDENTS_COLLECTION).doc(uidToDelete).delete().catch(() => {});
             await currentUser.delete();
-            await db.collection("students").doc(uidToDelete).delete().catch(() => {});
           }
 
-          gearUnlockedForSession = false;
-          currentUser = null;
-          currentProfile = null;
+          gearUnlockedForSession = false; currentUser = null; currentProfile = null; lastCounterSyncKey = "";
           el("delete-account-password").value = "";
           modal.classList.remove("open");
           renderSessionState();
@@ -2627,12 +2431,8 @@
 
       setInterval(() => {
         const now = new Date(), dayKey = getDayKey(now);
-        if (currentUser && currentProfile) {
-          syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-        }
-        if (currentProfile && isAccountSuspendedDoc(currentProfile)) {
-          showAnnualSuspensionScreen(currentProfile);
-        }
+        if (currentUser && currentProfile) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+        if (currentProfile && isAccountSuspendedDoc(currentProfile)) showAnnualSuspensionScreen(currentProfile);
         if (dayKey !== lastDayKey) { lastDayKey = dayKey; syncAgeBadges(); }
       }, 60000);
     })();
