@@ -648,14 +648,14 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
-            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال إشعار استدراك تلقائياً إلى بريد ولي الأمر">
+            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="تسجيل إشعار استدراك لولي الأمر">
               <svg viewBox="0 0 24 24" fill="#5b21b6">
                 <path d="M12 5.5c-2.5-1.6-5.7-2-9-1.5v14.5c3.3-.5 6.5-.1 9 1.5 2.5-1.6 5.7-2 9-1.5V4c-3.3-.5-6.5-.1-9 1.5zm0 12.6c-2.1-1.2-4.7-1.6-7.2-1.3V5.7c2.5-.3 5.1.1 7.2 1.3v11.1zm7.2-1.3c-2.5-.3-5.1.1-7.2 1.3V7c2.1-1.2 4.7-1.6 7.2-1.3v11.1z"/>
               </svg>
               <span class="social-btn-label">استدراك</span>
               <span id="remedial-status-badge" class="owner-tag remedial">بريد الأب</span>
             </button>
-            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إرسال النتائج تلقائياً إلى بريد ولي الأمر">
+            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="تسجيل إرسال النتائج لولي الأمر">
               <svg viewBox="0 0 24 24" fill="#0b2d4d">
                 <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
               </svg>
@@ -1172,9 +1172,6 @@
 
   <script>
     (function () {
-      const GOOGLE_APPS_SCRIPT_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbz3no2X9HLLtrGcUTB29NdkwfdTaiaeJiv0hX8nzHe2Pu5RjIx-Q7ld6YANFyzEsCcXXw/exec";
-
       const el = (id) => document.getElementById(id);
       const authGateSlot = el("auth-gate-slot");
       const authFormsWrapper = el("parent-auth-forms-wrapper");
@@ -1897,25 +1894,6 @@
         });
       }
 
-      async function sendEmailViaAppsScript(payload) {
-        const response = await fetch(GOOGLE_APPS_SCRIPT_WEB_APP_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        const text = await response.text();
-        try {
-          const parsed = JSON.parse(text);
-          if (parsed && parsed.ok === false) {
-            throw new Error(parsed.error || "APPS_SCRIPT_REJECTED");
-          }
-          return true;
-        } catch (parseErr) {
-          if (parseErr && parseErr.message === "APPS_SCRIPT_REJECTED") throw parseErr;
-          return response.ok;
-        }
-      }
-
       function resolveGuardianEmail(data = {}) {
         const owner = data.emailOwner === "mother" ? "mother" : "father";
         const extras = Array.isArray(data.extraContacts) ? data.extraContacts : [];
@@ -1924,7 +1902,7 @@
         return String(data.guardianEmail || data.email || "").trim();
       }
 
-      async function triggerAutomaticParentEmail(kind, data = {}) {
+      async function triggerParentNotification(kind, data = {}) {
         if (isSendingNotification) return;
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
@@ -1952,34 +1930,6 @@
         if (remedialBtn) remedialBtn.disabled = true;
 
         try {
-          let deliveredViaBackend = false;
-          let backendErrorText = "";
-          try {
-            deliveredViaBackend = await sendEmailViaAppsScript({
-              type: kind,
-              to: parentEmail,
-              toEmail: parentEmail,
-              recipientRole: isRemedial ? "father" : (data.emailOwner === "mother" ? "mother" : "guardian"),
-              studentUid: currentUser?.uid || "",
-              schoolNum: String(data.schoolNum || "").trim(),
-              classNum: String(data.classNum || "").trim(),
-              studentNumber: String(data.studentNumber || data.studentNumberFormatted || "").trim(),
-              studentFirstName: firstName,
-              studentLastName: lastName,
-              studentFullName,
-              subject,
-              body,
-              senderEmail: teacher.email || "",
-              senderName: teacher.name || "",
-              replyTo: teacher.email || "",
-              teacherEmail: teacher.email || "",
-              teacherName: teacher.name || ""
-            });
-          } catch (err) {
-            deliveredViaBackend = false;
-            backendErrorText = err && err.message ? String(err.message) : "APPS_SCRIPT_ERROR";
-          }
-
           if (db && currentUser?.uid) {
             await db.collection("notification_requests").add({
               studentUid: currentUser.uid,
@@ -1995,51 +1945,40 @@
               senderName: teacher.name || "",
               teacherEmail: teacher.email || "",
               teacherName: teacher.name || "",
-              status: deliveredViaBackend ? "sent" : "failed",
-              errorMessage: deliveredViaBackend ? "" : backendErrorText,
+              status: "recorded",
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(() => {});
 
-            if (deliveredViaBackend) {
-              const studentUpdate = isRemedial
-                ? {
-                    remedialSent: true,
-                    lastRemedialSentAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    lastRemedialTeacherEmail: teacher.email || "",
-                    lastRemedialTeacherName: teacher.name || ""
-                  }
-                : {
-                    resultsReceived: true,
-                    lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
-                    lastResultsTeacherEmail: teacher.email || "",
-                    lastResultsTeacherName: teacher.name || ""
-                  };
-              await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(studentUpdate, { merge: true }).catch(() => {});
-            }
+            const studentUpdate = isRemedial
+              ? {
+                  remedialSent: true,
+                  lastRemedialSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                  lastRemedialTeacherEmail: teacher.email || "",
+                  lastRemedialTeacherName: teacher.name || ""
+                }
+              : {
+                  resultsReceived: true,
+                  lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                  lastResultsTeacherEmail: teacher.email || "",
+                  lastResultsTeacherName: teacher.name || ""
+                };
+            await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(studentUpdate, { merge: true }).catch(() => {});
           }
 
           if (isRemedial) {
-            if (deliveredViaBackend) {
-              const badge = el("remedial-status-badge");
-              if (badge) {
-                badge.textContent = "تم إرسال الاستدراك";
-                badge.classList.add("sent");
-              }
-              showToast(`تم إرسال إشعار الاستدراك إلى ${parentEmail}`);
-            } else {
-              showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
+            const badge = el("remedial-status-badge");
+            if (badge) {
+              badge.textContent = "تم إرسال الاستدراك";
+              badge.classList.add("sent");
             }
+            showToast(`تم تسجيل إشعار الاستدراك (${parentEmail})`);
           } else {
-            if (deliveredViaBackend) {
-              const badge = el("results-status-badge");
-              if (badge) {
-                badge.textContent = "تم إرسال النتائج";
-                badge.classList.add("received");
-              }
-              showToast(`تم إرسال النتائج إلى ${parentEmail}`);
-            } else {
-              showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
+            const badge = el("results-status-badge");
+            if (badge) {
+              badge.textContent = "تم إرسال النتائج";
+              badge.classList.add("received");
             }
+            showToast(`تم تسجيل إرسال النتائج (${parentEmail})`);
           }
         } finally {
           isSendingNotification = false;
@@ -2074,8 +2013,8 @@
           btn.setAttribute("aria-disabled", String(!enabled));
         });
 
-        if (resultsBtn) resultsBtn.onclick = enabled ? () => triggerAutomaticParentEmail("results", data) : null;
-        if (remedialBtn) remedialBtn.onclick = enabled ? () => triggerAutomaticParentEmail("remedial", data) : null;
+        if (resultsBtn) resultsBtn.onclick = enabled ? () => triggerParentNotification("results", data) : null;
+        if (remedialBtn) remedialBtn.onclick = enabled ? () => triggerParentNotification("remedial", data) : null;
       }
 
       function getFrozenOrCurrentAmount(docData = {}) {
