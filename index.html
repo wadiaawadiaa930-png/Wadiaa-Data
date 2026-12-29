@@ -1173,7 +1173,7 @@
   <script>
     (function () {
       const GOOGLE_APPS_SCRIPT_WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbzJXNoiVO0SAzSSjwrpE0u2SrTleqtxsI_PAYdDzcl1oYMGtOVn_9DT06zG1mIj49lxZw/exec";
+        "https://script.google.com/macros/s/AKfycbyPcImEPpJpyg9qbJ9RDnJ6GCEYJ5ZYXBBsNTOJBIMDdMZelf46z21ax8MXWNnnuoSgNw/exec";
 
       const el = (id) => document.getElementById(id);
       const authGateSlot = el("auth-gate-slot");
@@ -1940,6 +1940,7 @@
 
         try {
           let deliveredViaBackend = false;
+          let backendErrorText = "";
           try {
             deliveredViaBackend = await sendEmailViaAppsScript({
               type: kind,
@@ -1955,8 +1956,9 @@
               teacherEmail: teacher.email || "",
               teacherName: teacher.name || ""
             });
-          } catch (_) {
+          } catch (err) {
             deliveredViaBackend = false;
+            backendErrorText = err && err.message ? String(err.message) : "APPS_SCRIPT_ERROR";
           }
 
           if (db && currentUser?.uid) {
@@ -1972,40 +1974,51 @@
               body,
               teacherEmail: teacher.email || "",
               teacherName: teacher.name || "",
-              status: deliveredViaBackend ? "sent" : "queued",
+              status: deliveredViaBackend ? "sent" : "failed",
+              errorMessage: deliveredViaBackend ? "" : backendErrorText,
               createdAt: firebase.firestore.FieldValue.serverTimestamp()
             }).catch(() => {});
 
-            const studentUpdate = isRemedial
-              ? {
-                  remedialSent: true,
-                  lastRemedialSentAt: firebase.firestore.FieldValue.serverTimestamp(),
-                  lastRemedialTeacherEmail: teacher.email || "",
-                  lastRemedialTeacherName: teacher.name || ""
-                }
-              : {
-                  resultsReceived: true,
-                  lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
-                  lastResultsTeacherEmail: teacher.email || "",
-                  lastResultsTeacherName: teacher.name || ""
-                };
-            await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(studentUpdate, { merge: true }).catch(() => {});
+            if (deliveredViaBackend) {
+              const studentUpdate = isRemedial
+                ? {
+                    remedialSent: true,
+                    lastRemedialSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastRemedialTeacherEmail: teacher.email || "",
+                    lastRemedialTeacherName: teacher.name || ""
+                  }
+                : {
+                    resultsReceived: true,
+                    lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    lastResultsTeacherEmail: teacher.email || "",
+                    lastResultsTeacherName: teacher.name || ""
+                  };
+              await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(studentUpdate, { merge: true }).catch(() => {});
+            }
           }
 
           if (isRemedial) {
-            const badge = el("remedial-status-badge");
-            if (badge) {
-              badge.textContent = "تم إرسال الاستدراك";
-              badge.classList.add("sent");
+            if (deliveredViaBackend) {
+              const badge = el("remedial-status-badge");
+              if (badge) {
+                badge.textContent = "تم إرسال الاستدراك";
+                badge.classList.add("sent");
+              }
+              showToast("تم إرسال إشعار الاستدراك تلقائياً إلى البريد");
+            } else {
+              showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
             }
-            showToast(deliveredViaBackend ? "تم إرسال إشعار الاستدراك تلقائياً" : "تم تسجيل طلب إرسال الاستدراك تلقائياً");
           } else {
-            const badge = el("results-status-badge");
-            if (badge) {
-              badge.textContent = "تم إرسال النتائج";
-              badge.classList.add("received");
+            if (deliveredViaBackend) {
+              const badge = el("results-status-badge");
+              if (badge) {
+                badge.textContent = "تم إرسال النتائج";
+                badge.classList.add("received");
+              }
+              showToast("تم إرسال النتائج تلقائياً إلى البريد");
+            } else {
+              showToast("تعذّر الإرسال التلقائي، راجع نشر Apps Script");
             }
-            showToast(deliveredViaBackend ? "تم إرسال النتائج تلقائياً" : "تم تسجيل طلب إرسال النتائج تلقائياً");
           }
         } finally {
           isSendingNotification = false;
