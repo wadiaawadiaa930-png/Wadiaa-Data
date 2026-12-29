@@ -480,7 +480,7 @@
 
       <div id="gate-verify-box" class="hidden-view" style="margin-top:12px; padding:14px; border-radius:14px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:13px; font-weight:700; line-height:1.65;">
         <div style="font-size:14px; font-weight:800; color:#78350f; margin-bottom:6px;">تأكيد الحساب عبر البريد الإلكتروني</div>
-        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. لن يتم حفظ معلوماتك في قاعدة البيانات حتى تؤكد الحساب.
+        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. يتم التحقق تلقائياً كما يمكنك الضغط على «تحقق من التفعيل الآن» للدخول مباشرة إلى الواجهة.
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="gate-check-now-btn" type="button" class="auth-submit-btn green" style="width:auto; padding:8px 14px; font-size:12.5px;">تحقق من التفعيل الآن</button>
           <button id="gate-resend-btn" type="button" class="auth-close-btn" style="padding:8px 12px;">إعادة إرسال الرابط</button>
@@ -1144,12 +1144,14 @@
 
       try {
         if (typeof firebase !== "undefined") {
-          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
           auth = firebase.auth();
           db = firebase.firestore();
-          functionsClient = typeof firebase.functions === "function"
-            ? firebase.functions("europe-west1")
-            : null;
+          try {
+            functionsClient = typeof app.functions === "function" ? app.functions("europe-west1") : null;
+          } catch (_) {
+            functionsClient = null;
+          }
           firebaseReady = true;
         } else {
           showFatalGateMessage("تعذر تحميل مكتبات Firebase. تحقق من الاتصال بالإنترنت.");
@@ -1191,6 +1193,7 @@
       let currentProfile = null;
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
+      let verifyPollTimer = null;
       let authResolvedOnce = false;
       let isAuthBusy = false;
       let lastCounterSyncKey = "";
@@ -1216,6 +1219,13 @@
       function clearPendingDraft() {
         pendingDraftMemory = null;
         try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
+      }
+
+      function stopVerifyPolling() {
+        if (verifyPollTimer) {
+          clearInterval(verifyPollTimer);
+          verifyPollTimer = null;
+        }
       }
 
       function showWelcomeOnceIfFirstTime(uid, docData = {}) {
@@ -1515,6 +1525,7 @@
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
         if (code === "auth/too-many-requests") return "تمت محاولات كثيرة، يرجى الانتظار قليلاً ثم المحاولة";
+        if (code === "permission-denied") return "تم رفض الصلاحية في Firestore. تأكد من تأكيد البريد الإلكتروني وقواعد الأمان.";
         return err?.message ? `تعذر إتمام العملية (${code || "error"}): ${err.message}` : "تعذر إتمام العملية";
       }
 
@@ -1794,6 +1805,7 @@
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
+        stopVerifyPolling();
         const amountText = formatDzdAmount(getFrozenOrCurrentAmount(docData));
         setLedState("unverified");
         el("auth-gate-screen").classList.add("hidden-view");
@@ -2053,18 +2065,29 @@
         if (!user || !user.emailVerified || !db) return false;
         const draft = loadPendingDraft(user.uid);
         if (!draft) return false;
+        await user.getIdToken(true);
+
         const nowIso = new Date().toISOString();
         const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
-        let studentSeq = 1;
-        try {
-          const allocated = await allocateStudentNumber(draft.schoolNum, draft.teacherPin);
-          studentSeq = allocated.seq;
-        } catch (_) {}
+        const schoolNum = String(draft.schoolNum || "").trim();
+        const teacherPin = String(draft.teacherPin || "").trim();
 
+        let studentSeq = 1;
+        if (schoolNum && teacherPin) {
+          try {
+            const allocated = await allocateStudentNumber(schoolNum, teacherPin);
+            studentSeq = allocated.seq;
+          } catch (_) {}
+        }
+
+        const authEmail = user.email || draft.email || "";
         const profile = {
           ...draft,
           uid: user.uid,
-          email: (user.email || draft.email || "").toLowerCase(),
+          email: authEmail,
+          schoolNum,
+          teacherPin,
+          classNum: draft.classNum || STUDY_LEVELS[0],
           studentNumber: studentSeq,
           studentNumberFormatted: String(studentSeq),
           activationDate: nowIso,
@@ -2089,9 +2112,57 @@
         return true;
       }
 
+      function subscribeStudentProfile(uid) {
+        if (!db || !uid) return;
+        if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
+        unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
+          (snap) => {
+            currentProfile = snap.exists ? snap.data() : {};
+            syncCounterTransitionInFirestore(uid, currentProfile);
+            renderSessionState();
+          },
+          () => { renderSessionState(); }
+        );
+      }
+
+      async function checkVerificationAndEnter(user, manual = false) {
+        if (!user || !auth) return false;
+        await user.reload();
+        currentUser = auth.currentUser;
+        if (!currentUser || !currentUser.emailVerified) {
+          if (manual) setMsg("لم يتم تفعيل البريد الإلكتروني بعد. افتح الرابط في بريدك (أو Spam) ثم أعد المحاولة.", true);
+          return false;
+        }
+        stopVerifyPolling();
+        await currentUser.getIdToken(true);
+        try {
+          await commitPendingDraftIfVerified(currentUser);
+        } catch (err) {
+          if (manual) setMsg(mapAuthErrorMessage(err, false), true);
+        }
+        subscribeStudentProfile(currentUser.uid);
+        setMsg("");
+        renderSessionState();
+        return true;
+      }
+
+      function startVerifyPolling() {
+        stopVerifyPolling();
+        verifyPollTimer = setInterval(async () => {
+          if (!currentUser || currentUser.emailVerified) {
+            stopVerifyPolling();
+            return;
+          }
+          try {
+            await checkVerificationAndEnter(currentUser, false);
+          } catch (_) {}
+        }, 5000);
+      }
+
       function renderSessionState() {
         applyPublicReadMode(false);
         if (!currentUser) {
+          stopVerifyPolling();
           gearUnlockedForSession = false; currentProfile = null; lastCounterSyncKey = "";
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
@@ -2105,8 +2176,10 @@
           setLedState("pending");
           el("auth-gate-brand")?.classList.remove("hidden-view"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view");
           authFormsWrapper.classList.add("hidden-view"); el("gate-verify-box").classList.remove("hidden-view");
+          startVerifyPolling();
           return;
         }
+        stopVerifyPolling();
         setLedState("verified");
         el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
         showWelcomeOnceIfFirstTime(currentUser.uid, profile);
@@ -2133,21 +2206,17 @@
           currentUser = user || null;
           if (!currentUser) { renderSessionState(); return; }
 
-          if (currentUser.emailVerified && loadPendingDraft(currentUser.uid)) {
-            await commitPendingDraftIfVerified(currentUser).catch(() => {});
+          if (currentUser.emailVerified) {
+            await currentUser.getIdToken(true).catch(() => {});
+            if (loadPendingDraft(currentUser.uid)) {
+              await commitPendingDraftIfVerified(currentUser).catch(() => {});
+            }
           }
 
           renderSessionState();
           if (!currentUser.emailVerified) return;
 
-          unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).onSnapshot(
-            (snap) => {
-              currentProfile = snap.exists ? snap.data() : {};
-              syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-              renderSessionState();
-            },
-            () => { renderSessionState(); }
-          );
+          subscribeStudentProfile(currentUser.uid);
         });
       }
 
@@ -2190,7 +2259,7 @@
       el("parent-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!auth || isAuthBusy) return;
-        const email = el("parent-login-email").value.trim().toLowerCase();
+        const email = el("parent-login-email").value.trim();
         const pass = el("parent-login-password").value;
         if (!email || !pass) { setMsg("يرجى إدخال البريد الإلكتروني وكلمة المرور.", true); return; }
         isAuthBusy = true;
@@ -2199,7 +2268,7 @@
         try {
           const cred = await auth.signInWithEmailAndPassword(email, pass);
           if (cred.user && !cred.user.emailVerified && !loadPendingDraft(cred.user.uid)) {
-            savePendingDraft(cred.user.uid, { email });
+            savePendingDraft(cred.user.uid, { email: cred.user.email || email });
           }
           modal.classList.remove("open"); setMsg("");
         } catch (err) { setMsg(mapAuthErrorMessage(err, true), true); }
@@ -2214,7 +2283,7 @@
         const teacherPin = el("parent-signup-pin").value.trim();
         const teacherPin2 = (el("parent-signup-pin-2")?.value || "").trim();
         const classNum = el("signup-class-num").value;
-        const email = el("parent-signup-email").value.trim().toLowerCase();
+        const email = el("parent-signup-email").value.trim();
         const pass = el("parent-signup-password").value;
         const passConfirm = el("parent-signup-password-confirm").value;
         if (!email) { setMsg("يرجى إدخال البريد الإلكتروني.", true); return; }
@@ -2236,7 +2305,7 @@
             uid,
             schoolNum, teacherPin, teacherPin2,
             classNum,
-            email,
+            email: cred.user.email || email,
             guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl,
             fullName, firstName: fullName, lastName,
@@ -2257,9 +2326,9 @@
           };
 
           savePendingDraft(uid, draftProfile);
-          cred.user.sendEmailVerification().catch(() => {});
+          await cred.user.sendEmailVerification().catch(() => {});
           modal.classList.remove("open");
-          setMsg("تم إرسال رابط التفعيل. فعّل حسابك ثم اضغط «تحقق من التفعيل الآن».", false);
+          setMsg("تم إرسال رابط التفعيل. فعّل حسابك وسندخلك تلقائياً أو اضغط «تحقق من التفعيل الآن».", false);
           renderSessionState();
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { isAuthBusy = false; submitBtn.disabled = false; }
@@ -2276,6 +2345,7 @@
 
         const saveBtn = el("parent-save-cloud-btn"); saveBtn.disabled = true;
         try {
+          await currentUser.getIdToken(true);
           const prev = currentProfile || {};
           const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin;
           let studentNumber = prev.studentNumber;
@@ -2326,6 +2396,7 @@
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
+        stopVerifyPolling();
         gearUnlockedForSession = false;
         if (currentUser && !currentUser.emailVerified) {
           clearPendingDraft();
@@ -2337,33 +2408,32 @@
 
       el("gate-check-now-btn")?.addEventListener("click", async () => {
         if (!currentUser || !auth) return;
-        await currentUser.reload();
-        currentUser = auth.currentUser;
-        if (currentUser?.emailVerified) {
-          await commitPendingDraftIfVerified(currentUser).catch(() => {});
-          if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
-          unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).onSnapshot(
-            (snap) => {
-              currentProfile = snap.exists ? snap.data() : {};
-              syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
-              renderSessionState();
-            },
-            () => { renderSessionState(); }
-          );
-        } else {
-          setMsg("لم يتم تفعيل البريد الإلكتروني بعد.", true);
+        const btn = el("gate-check-now-btn");
+        btn.disabled = true;
+        try {
+          await checkVerificationAndEnter(currentUser, true);
+        } finally {
+          btn.disabled = false;
         }
-        renderSessionState();
       });
 
       el("gate-resend-btn")?.addEventListener("click", async () => {
         if (!currentUser) return;
-        try { await currentUser.sendEmailVerification(); setMsg("تمت إعادة إرسال رابط التفعيل.", false); }
-        catch { setMsg("تعذر إرسال الرابط.", true); }
+        const btn = el("gate-resend-btn");
+        btn.disabled = true;
+        try {
+          await currentUser.sendEmailVerification();
+          setMsg("تمت إعادة إرسال رابط التفعيل.", false);
+        } catch {
+          setMsg("تعذر إرسال الرابط.", true);
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       el("gate-signout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
+        stopVerifyPolling();
         clearPendingDraft();
         if (currentUser && !currentUser.emailVerified) {
           try { await currentUser.delete(); } catch (_) {}
@@ -2373,7 +2443,7 @@
 
       el("send-reset-btn")?.addEventListener("click", async () => {
         if (!auth) return;
-        const email = el("parent-login-email")?.value.trim().toLowerCase();
+        const email = el("parent-login-email")?.value.trim();
         if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
         try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", false); }
         catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
@@ -2391,6 +2461,7 @@
 
           const uidToDelete = currentUser.uid;
           const prev = currentProfile || {};
+          stopVerifyPolling();
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
 
           if (functionsClient) {
