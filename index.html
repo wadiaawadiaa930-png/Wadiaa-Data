@@ -79,6 +79,21 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .welcome-overlay {
+      position: fixed; inset: 0; z-index: 30000;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at center, #0e3f6b 0%, var(--navy) 100%);
+      color: #ffffff; text-align: center;
+    }
+    .welcome-card {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 24px; padding: 28px 34px; max-width: 420px; width: 100%;
+      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.28);
+    }
+    .welcome-card h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; }
+    .welcome-card p { margin: 0; font-size: 15px; opacity: 0.9; font-weight: 700; }
+
     .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
     .app-card {
       width: 100%; max-width: 560px; background-color: var(--card);
@@ -205,19 +220,11 @@
       direction: ltr;
     }
     .dob-dmy-input {
-      width: 100%;
-      min-width: 0;
-      height: var(--field-h);
-      padding: 6px 8px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
+      width: 100%; min-width: 0; height: var(--field-h);
+      padding: 6px 8px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff;
+      color: var(--text); font-family: inherit; font-size: 12.5px;
+      font-weight: 700; text-align: center; outline: none;
     }
     .dob-dmy-input:focus { border-color: var(--teal); }
 
@@ -333,9 +340,7 @@
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm);
       padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
-    .signature-pad-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-    }
+    .signature-pad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .signature-pad-title { font-size: 12px; font-weight: 800; color: var(--navy); }
     .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; }
     .signature-owner-select {
@@ -460,6 +465,13 @@
   <div id="relation-picker-menu" class="relation-picker-menu" role="listbox" aria-label="اختيارات صفة المخول"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <div id="welcome-overlay" class="welcome-overlay hidden-view" aria-live="polite">
+    <div class="welcome-card">
+      <h1>وديعة ترحب بكم</h1>
+      <p>مرحباً بك في حسابك</p>
+    </div>
+  </div>
+
   <div id="auth-gate-screen" class="auth-gate-screen">
     <div class="auth-gate-card">
       <div id="auth-gate-brand" class="auth-gate-brand">
@@ -470,7 +482,7 @@
       <div id="auth-gate-slot"></div>
 
       <div id="gate-verify-box" class="hidden-view" style="margin-top:12px; padding:12px; border-radius:12px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:12.5px; font-weight:700; line-height:1.6;">
-        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. فعّل الحساب ثم اضغط «تحقق من التفعيل الآن».
+        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. لن يتم حفظ معلوماتك في قاعدة البيانات حتى تؤكد الحساب.
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="gate-check-now-btn" type="button" class="auth-submit-btn green" style="width:auto; padding:7px 14px; font-size:12px;">تحقق من التفعيل الآن</button>
           <button id="gate-resend-btn" type="button" class="auth-close-btn" style="padding:7px 12px;">إعادة إرسال الرابط</button>
@@ -490,7 +502,7 @@
           <span id="suspension-banner-amount" class="suspension-banner-amount">0 دج</span>
           <span id="suspension-red-dot" class="state-led-dot" aria-hidden="true"></span>
         </div>
-        <h2 id="suspension-title">مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.</h2>
+        <h2 id="suspension-title">هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.</h2>
       </div>
 
       <div id="card-content-wrap">
@@ -676,14 +688,8 @@
                 <label for="gear-gender">الصفة (تلميذ أو تلميذة)</label>
                 <select id="gear-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
               </div>
-              <div class="identity-field">
-                <label for="gear-first-name">الاسم</label>
-                <input id="gear-first-name" type="text" placeholder="الاسم" />
-              </div>
-              <div class="identity-field">
-                <label for="gear-last-name">اللقب</label>
-                <input id="gear-last-name" type="text" placeholder="اللقب" />
-              </div>
+              <div class="identity-field"><label for="gear-first-name">الاسم</label><input id="gear-first-name" type="text" placeholder="الاسم" /></div>
+              <div class="identity-field"><label for="gear-last-name">اللقب</label><input id="gear-last-name" type="text" placeholder="اللقب" /></div>
               <div class="identity-field" style="grid-column: 1 / -1;">
                 <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
                 <div class="dob-dmy-wrap">
@@ -694,10 +700,7 @@
                 </div>
                 <input id="gear-dob" type="hidden" />
               </div>
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <label for="gear-birth-place">مكان الولادة</label>
-                <input id="gear-birth-place" type="text" placeholder="مكان الولادة" />
-              </div>
+              <div class="identity-field" style="grid-column: 1 / -1;"><label for="gear-birth-place">مكان الولادة</label><input id="gear-birth-place" type="text" placeholder="مكان الولادة" /></div>
             </div>
           </div>
 
@@ -729,14 +732,8 @@
               <div><label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div>
-                <label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label>
-                <textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
-              </div>
-              <div>
-                <label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label>
-                <textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
-              </div>
+              <div><label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -774,7 +771,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="phone"></span>
                     <span class="contact-slot-label">Téléphone</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="gear-phone-owner" data-target="gear-phone-extras" title="إضافة رقم هاتف">+ هاتف</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="gear-phone-owner" data-target="gear-phone-extras">+ هاتف</button>
                   </div>
                   <select id="gear-phone-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -786,7 +783,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="whatsapp"></span>
                     <span class="contact-slot-label">WhatsApp</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="gear-whatsapp-owner" data-target="gear-whatsapp-extras" title="إضافة رقم واتساب">+ واتساب</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="gear-whatsapp-owner" data-target="gear-whatsapp-extras">+ واتساب</button>
                   </div>
                   <select id="gear-whatsapp-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -798,7 +795,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="email"></span>
                     <span class="contact-slot-label">Gmail</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="gear-email-owner" data-target="gear-email-extras" title="إضافة بريد إلكتروني">+ بريد</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="gear-email-owner" data-target="gear-email-extras">+ بريد</button>
                   </div>
                   <select id="gear-email-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -809,7 +806,7 @@
                 <div class="contact-slot-head"><span class="contact-slot-label">Google Maps (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات Google Maps" />
                 <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
-                <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
+                <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
 
               <div class="contact-slot-card maps-full-card">
@@ -821,30 +818,22 @@
                   <div class="signature-pad-head">
                     <span class="signature-pad-title">الإمضاء الأول</span>
                     <div class="signature-pad-controls">
-                      <select id="gear-sig1-owner" class="signature-owner-select">
-                        <option value="father">الأب</option>
-                        <option value="mother">الأم</option>
-                      </select>
+                      <select id="gear-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
                       <button type="button" id="gear-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
                   <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
                 <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
                     <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
                     <div class="signature-pad-controls">
-                      <select id="gear-sig2-owner" class="signature-owner-select">
-                        <option value="mother">الأم</option>
-                        <option value="father">الأب</option>
-                      </select>
+                      <select id="gear-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
                       <button type="button" id="gear-sig2-clear" class="signature-clear-btn">مسح</button>
                       <button type="button" id="gear-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
                   </div>
                   <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
               </div>
             </div>
@@ -875,7 +864,7 @@
         </div>
 
         <form id="parent-login-form">
-          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني (Gmail)</label><input id="parent-login-email" type="email" required autocomplete="email" /></div>
+          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني</label><input id="parent-login-email" type="email" required autocomplete="email" /></div>
           <div class="auth-field">
             <label for="parent-login-password">كلمة المرور</label>
             <div class="password-input-wrap"><input id="parent-login-password" type="password" required autocomplete="current-password" /><button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button></div>
@@ -907,7 +896,7 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
-              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني (يُحفظ في parent_of_student)</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
+              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
@@ -923,7 +912,7 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: مدرسة-PIN-رقم" readonly /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
               <div>
                 <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -946,32 +935,20 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
             <div class="identity-grid-2">
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <label for="signup-gender">الصفة (تلميذ أو تلميذة)</label>
-                <select id="signup-gender" aria-label="تلميذ أو تلميذة"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
-              </div>
-              <div class="identity-field">
-                <label for="signup-first-name">الاسم</label>
-                <input id="signup-first-name" type="text" placeholder="الاسم" />
-              </div>
-              <div class="identity-field">
-                <label for="signup-last-name">اللقب</label>
-                <input id="signup-last-name" type="text" placeholder="اللقب" />
-              </div>
+              <div class="identity-field" style="grid-column: 1 / -1;"><label for="signup-gender">الصفة (تلميذ أو تلميذة)</label><select id="signup-gender"><option value="male">تلميذ</option><option value="female">تلميذة</option></select></div>
+              <div class="identity-field"><label for="signup-first-name">الاسم</label><input id="signup-first-name" type="text" placeholder="الاسم" /></div>
+              <div class="identity-field"><label for="signup-last-name">اللقب</label><input id="signup-last-name" type="text" placeholder="اللقب" /></div>
               <div class="identity-field" style="grid-column: 1 / -1;">
                 <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
                 <div class="dob-dmy-wrap">
-                  <input id="signup-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" aria-label="يوم الميلاد" />
-                  <input id="signup-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" aria-label="شهر الميلاد" />
-                  <input id="signup-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" aria-label="سنة الميلاد" />
+                  <input id="signup-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" />
+                  <input id="signup-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" />
+                  <input id="signup-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" />
                   <span id="signup-age-preview" class="age-pill">—</span>
                 </div>
                 <input id="signup-dob" type="hidden" />
               </div>
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <label for="signup-birth-place">مكان الولادة</label>
-                <input id="signup-birth-place" type="text" placeholder="مكان الولادة" />
-              </div>
+              <div class="identity-field" style="grid-column: 1 / -1;"><label for="signup-birth-place">مكان الولادة</label><input id="signup-birth-place" type="text" placeholder="مكان الولادة" /></div>
             </div>
           </div>
 
@@ -983,8 +960,8 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" placeholder="مثال: مقاول، معلم، سائق..." /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" placeholder="مثال: ربة بيت، ممرضة..." /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
             </div>
           </div>
 
@@ -1003,14 +980,8 @@
               <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div>
-                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label>
-                <textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: يحتاج لدعم في التركيز، يفضل البيئة الهادئة"></textarea>
-              </div>
-              <div>
-                <label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label>
-                <textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1" placeholder="مثال: حساس للضوضاء العالية، يتأثر بالإضاءة القوية"></textarea>
-              </div>
+              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -1048,7 +1019,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="phone"></span>
                     <span class="contact-slot-label">Téléphone</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="signup-phone-owner" data-target="signup-phone-extras" title="إضافة رقم هاتف">+ هاتف</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="signup-phone-owner" data-target="signup-phone-extras">+ هاتف</button>
                   </div>
                   <select id="signup-phone-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -1060,7 +1031,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="whatsapp"></span>
                     <span class="contact-slot-label">WhatsApp</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="signup-whatsapp-owner" data-target="signup-whatsapp-extras" title="إضافة رقم واتساب">+ واتساب</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="signup-whatsapp-owner" data-target="signup-whatsapp-extras">+ واتساب</button>
                   </div>
                   <select id="signup-whatsapp-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -1072,7 +1043,7 @@
                   <div class="contact-slot-label-wrap">
                     <span class="contact-slot-icon" data-icon="email"></span>
                     <span class="contact-slot-label">Gmail</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="signup-email-owner" data-target="signup-email-extras" title="إضافة بريد إلكتروني">+ بريد</button>
+                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="signup-email-owner" data-target="signup-email-extras">+ بريد</button>
                   </div>
                   <select id="signup-email-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
                 </div>
@@ -1083,7 +1054,7 @@
                 <div class="contact-slot-head"><span class="contact-slot-label">Google Maps (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات Google Maps" />
                 <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
-                <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً (الحي، الشارع، رقم البيت)" />
+                <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
 
               <div class="contact-slot-card maps-full-card">
@@ -1095,30 +1066,22 @@
                   <div class="signature-pad-head">
                     <span class="signature-pad-title">الإمضاء الأول</span>
                     <div class="signature-pad-controls">
-                      <select id="signup-sig1-owner" class="signature-owner-select">
-                        <option value="father">الأب</option>
-                        <option value="mother">الأم</option>
-                      </select>
+                      <select id="signup-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
                       <button type="button" id="signup-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
                   <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
                 <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
                     <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
                     <div class="signature-pad-controls">
-                      <select id="signup-sig2-owner" class="signature-owner-select">
-                        <option value="mother">الأم</option>
-                        <option value="father">الأب</option>
-                      </select>
+                      <select id="signup-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
                       <button type="button" id="signup-sig2-clear" class="signature-clear-btn">مسح</button>
                       <button type="button" id="signup-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
                   </div>
                   <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
-                  <span class="signature-hint">وقّع بإصبعك أو القلم داخل الإطار</span>
                 </div>
               </div>
             </div>
@@ -1144,7 +1107,7 @@
       const authFormsWrapper = el("parent-auth-forms-wrapper");
 
       const STUDENTS_COLLECTION = "students";
-      const PARENT_COLLECTION = "parent_of_student";
+      const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
       function showFatalGateMessage(msg) {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
@@ -1199,11 +1162,11 @@
       }
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
-      const SUSPENSION_REASON = "مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.";
+      const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
       const MAX_SIGNATURE_DATA_URL_CHARS = 350000;
-      const DAILY_RATE_DZD = 6;
+      const DAILY_RATE_DZD = 5;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
       const RELATION_OPTIONS = [
         "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
@@ -1234,20 +1197,54 @@
       let authResolvedOnce = false;
       let isAuthBusy = false;
       let lastCounterSyncKey = "";
+      let pendingDraftMemory = null;
+      let welcomeShownThisSession = false;
+
+      function savePendingDraft(uid, draftObj) {
+        pendingDraftMemory = { uid, data: draftObj };
+        try { sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ uid, data: draftObj })); } catch (_) {}
+      }
+
+      function loadPendingDraft(uid) {
+        if (pendingDraftMemory && pendingDraftMemory.uid === uid) return pendingDraftMemory.data;
+        try {
+          const raw = sessionStorage.getItem(PENDING_DRAFT_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.uid === uid) return parsed.data || null;
+        } catch (_) {}
+        return null;
+      }
+
+      function clearPendingDraft() {
+        pendingDraftMemory = null;
+        try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
+      }
+
+      function showWelcomeOnceIfFirstTime(uid, docData = {}) {
+        if (welcomeShownThisSession || !uid) return;
+        const localKey = `wadiaa_welcome_shown_${uid}`;
+        if (docData.welcomeShown === true || localStorage.getItem(localKey) === "1") return;
+        welcomeShownThisSession = true;
+        localStorage.setItem(localKey, "1");
+        const overlay = el("welcome-overlay");
+        if (!overlay) return;
+        overlay.classList.remove("hidden-view");
+        setTimeout(() => {
+          overlay.classList.add("hidden-view");
+        }, 4000);
+        if (db) {
+          db.collection(STUDENTS_COLLECTION).doc(uid).set({ welcomeShown: true }, { merge: true }).catch(() => {});
+        }
+      }
 
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
 
-      function closeRelationPicker() {
-        pickerMenu?.classList.remove("open");
-        activePickerInputId = null;
-      }
-
+      function closeRelationPicker() { pickerMenu?.classList.remove("open"); activePickerInputId = null; }
       function renderRelationPickerItems() {
         if (!pickerMenu) return;
-        pickerMenu.innerHTML = RELATION_OPTIONS.map(
-          (opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`
-        ).join("");
+        pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`).join("");
       }
       renderRelationPickerItems();
 
@@ -1256,17 +1253,12 @@
           e.stopPropagation();
           const targetId = btn.dataset.pickerTarget;
           if (!targetId || !pickerMenu) return;
-          if (activePickerInputId === targetId && pickerMenu.classList.contains("open")) {
-            closeRelationPicker();
-            return;
-          }
+          if (activePickerInputId === targetId && pickerMenu.classList.contains("open")) { closeRelationPicker(); return; }
           activePickerInputId = targetId;
           const rect = btn.getBoundingClientRect();
           const menuW = 220;
-          const left = Math.max(10, Math.min(window.innerWidth - menuW - 10, rect.right - menuW));
-          const top = Math.min(window.innerHeight - 236, rect.bottom + 4);
-          pickerMenu.style.left = `${left}px`;
-          pickerMenu.style.top = `${Math.max(10, top)}px`;
+          pickerMenu.style.left = `${Math.max(10, Math.min(window.innerWidth - menuW - 10, rect.right - menuW))}px`;
+          pickerMenu.style.top = `${Math.min(window.innerHeight - 236, Math.max(10, rect.bottom + 4))}px`;
           pickerMenu.classList.add("open");
         });
       });
@@ -1275,10 +1267,7 @@
         const item = e.target.closest(".relation-picker-item");
         if (!item || !activePickerInputId) return;
         const inp = el(activePickerInputId);
-        if (inp) {
-          inp.value = item.dataset.relVal || "";
-          inp.dispatchEvent(new Event("input", { bubbles: true }));
-        }
+        if (inp) { inp.value = item.dataset.relVal || ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
         closeRelationPicker();
       });
 
@@ -1300,12 +1289,10 @@
           let snapshot = null;
           if (preserveExisting && hasInk) {
             snapshot = document.createElement("canvas");
-            snapshot.width = canvas.width;
-            snapshot.height = canvas.height;
+            snapshot.width = canvas.width; snapshot.height = canvas.height;
             snapshot.getContext("2d").drawImage(canvas, 0, 0);
           }
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
+          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
           if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
@@ -1320,9 +1307,7 @@
           const len = points.length;
           if (!len) return;
           ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b";
-          if (len === 1) {
-            ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.3, 0, Math.PI * 2); ctx.fill(); return;
-          }
+          if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.3, 0, Math.PI * 2); ctx.fill(); return; }
           if (len === 2) {
             ctx.lineWidth = Math.max(3.2, Math.min(5.2, 2.8 + points[1].pressure * 2.2));
             ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); return;
@@ -1415,8 +1400,7 @@
           setTimeout(() => pad2?.resize(true), 30);
         });
         el(`${prefix}-remove-second-sig-btn`)?.addEventListener("click", () => {
-          pad2?.clear();
-          el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view");
+          pad2?.clear(); el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view");
         });
       }
       bindSignatureControls("signup", sigPads.signup1, sigPads.signup2);
@@ -1575,8 +1559,9 @@
         const effectiveRate = Number(docData.dailyRate) > 0 ? Number(docData.dailyRate) : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
         const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
         const baseBalance = Number(docData.accumulatedDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
-        if (docData.resetCounterOnReactivate === true) return effectiveRate;
-        if (!running) return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
+        if (!running || isAccountSuspendedDoc(docData)) {
+          return baseBalance > 0 ? baseBalance : (Number(docData.lastCounterDzd ?? docData.amountDzd) || 0);
+        }
         const anchor = toDateSafe(docData.counterSegmentStart) || toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate) || currentActivationDate || new Date();
         currentActivationDate = anchor;
         const startOfAnchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
@@ -1667,10 +1652,6 @@
         return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
-      function formatStudentNumberWithPrefix(schoolNum, teacherPin, seqNum) {
-        return `${String(schoolNum || "").trim()}-${String(teacherPin || "").trim()}-${Number(seqNum) || 1}`;
-      }
-
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
 
@@ -1716,12 +1697,14 @@
       }
 
       async function allocateStudentNumber(schoolNum, teacherPin) {
-        if (!db) return { seq: 1, formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, 1) };
+        if (!db) return { seq: 1, formatted: "1" };
         const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
+          const recycled = Array.isArray(data.recycledNumbers)
+            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b)
+            : [];
           const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
           tx.set(rosterRef, {
             schoolNum, teacherPin,
@@ -1729,7 +1712,7 @@
             recycledNumbers: recycled,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
-          return { seq: assignedSeq, formatted: formatStudentNumberWithPrefix(schoolNum, teacherPin, assignedSeq) };
+          return { seq: assignedSeq, formatted: String(assignedSeq) };
         });
       }
 
@@ -1743,23 +1726,12 @@
           const data = snap.exists ? snap.data() : {};
           const recycled = new Set((Array.isArray(data.recycledNumbers) ? data.recycledNumbers : []).map(Number).filter((n) => Number.isInteger(n) && n > 0));
           recycled.add(num);
-          tx.set(rosterRef, { schoolNum, teacherPin, recycledNumbers: Array.from(recycled).sort((a, b) => a - b), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          tx.set(rosterRef, {
+            schoolNum, teacherPin,
+            recycledNumbers: Array.from(recycled).sort((a, b) => a - b),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
         });
-      }
-
-      async function saveParentOfStudentEmail(uid, email, extra = {}) {
-        if (!db || !uid) return;
-        const normalizedEmail = String(email || "").trim().toLowerCase();
-        await db.collection(PARENT_COLLECTION).doc(uid).set({
-          uid,
-          studentUid: uid,
-          email: normalizedEmail,
-          loginProvider: "password_gmail",
-          studentNumberFormatted: extra.studentNumberFormatted || "",
-          schoolNum: extra.schoolNum || "",
-          teacherPin: extra.teacherPin || "",
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
       }
 
       function showToast(msg) {
@@ -2013,7 +1985,7 @@
         el("parent-school-num").value = data.schoolNum || "";
         el("parent-teacher-pin").value = data.teacherPin || "";
         if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
-        el("gear-student-num").value = data.studentNumberFormatted || (data.studentNumber ? formatStudentNumberWithPrefix(data.schoolNum, data.teacherPin, data.studentNumber) : "");
+        el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
         el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         el("gear-first-name").value = fullName; el("gear-last-name").value = lastName; el("gear-gender").value = gender === "female" ? "female" : "male";
         el("gear-birth-place").value = data.birthPlace || "";
@@ -2030,7 +2002,7 @@
       }
 
       async function syncCounterTransitionInFirestore(uid, docData = {}) {
-        if (!db || !uid || !currentUser?.emailVerified) return;
+        if (!db || !uid || !currentUser?.emailVerified || isAccountSuspendedDoc(docData)) return;
         const rate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
         const running = globalCounterConfig.counterRunning !== false;
         const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
@@ -2041,14 +2013,26 @@
         let shouldWrite = false;
 
         if (docData.resetCounterOnReactivate === true) {
+          const frozenBase = Number(docData.lastCounterDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
           const nowIso = new Date().toISOString();
-          updates.resetCounterOnReactivate = false; updates.counterRunning = true;
-          updates.dailyRate = rate; updates.segmentDailyRate = rate; updates.carryoverBalanceDzd = 0;
-          updates.accumulatedDzd = rate; updates.lastCounterDzd = rate; updates.dueAmountDzd = rate; updates.amountDzd = rate;
-          updates.counterSegmentStart = nowIso; updates.activationDate = nowIso; updates.renewalDate = nowIso;
+          updates.resetCounterOnReactivate = false;
+          updates.counterRunning = true;
+          updates.dailyRate = rate;
+          updates.segmentDailyRate = rate;
+          updates.carryoverBalanceDzd = frozenBase;
+          updates.accumulatedDzd = frozenBase;
+          updates.lastCounterDzd = frozenBase;
+          updates.dueAmountDzd = frozenBase;
+          updates.amountDzd = frozenBase;
+          updates.counterSegmentStart = nowIso;
           shouldWrite = true;
         } else if (prevRunning && !running) {
-          updates.counterRunning = false; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow; updates.accumulatedDzd = computedNow;
+          updates.counterRunning = false;
+          updates.carryoverBalanceDzd = computedNow;
+          updates.accumulatedDzd = computedNow;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
           shouldWrite = true;
         } else if (running && rate !== prevRate) {
           const nowIso = new Date().toISOString();
@@ -2066,6 +2050,46 @@
         if (lastCounterSyncKey === syncKey) return;
         lastCounterSyncKey = syncKey;
         try { await db.collection(STUDENTS_COLLECTION).doc(uid).set(updates, { merge: true }); } catch {}
+      }
+
+      async function commitPendingDraftIfVerified(user) {
+        if (!user || !user.emailVerified || !db) return false;
+        const draft = loadPendingDraft(user.uid);
+        if (!draft) return false;
+        const nowIso = new Date().toISOString();
+        const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
+        let studentSeq = 1;
+        try {
+          const allocated = await allocateStudentNumber(draft.schoolNum, draft.teacherPin);
+          studentSeq = allocated.seq;
+        } catch (_) {}
+
+        const profile = {
+          ...draft,
+          uid: user.uid,
+          email: (user.email || draft.email || "").toLowerCase(),
+          studentNumber: studentSeq,
+          studentNumberFormatted: String(studentSeq),
+          activationDate: nowIso,
+          renewalDate: nowIso,
+          counterSegmentStart: nowIso,
+          dailyRate: startRate,
+          segmentDailyRate: startRate,
+          carryoverBalanceDzd: 0,
+          counterRunning: true,
+          resetCounterOnReactivate: false,
+          accumulatedDzd: startRate,
+          amountDzd: startRate,
+          lastCounterDzd: startRate,
+          dueAmountDzd: startRate,
+          welcomeShown: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        await db.collection(STUDENTS_COLLECTION).doc(user.uid).set(profile, { merge: true });
+        clearPendingDraft();
+        return true;
       }
 
       function renderSessionState() {
@@ -2088,6 +2112,7 @@
         }
         setLedState("verified");
         el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
+        showWelcomeOnceIfFirstTime(currentUser.uid, profile);
       }
 
       mountAuthFormsInGate();
@@ -2101,16 +2126,23 @@
           const nextRunning = d.counterRunning !== false && d.counterActive !== false;
           globalCounterConfig = { dailyRate: nextRate, counterRunning: nextRunning, version: Number(d.version) || 0 };
           currentDailyRate = nextRate; currentCounterRunning = nextRunning;
-          if (currentUser && currentProfile) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+          if (currentUser && currentProfile && currentUser.emailVerified) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
           if (currentProfile && isAccountSuspendedDoc(currentProfile)) showAnnualSuspensionScreen(currentProfile);
         }, () => {});
 
-        auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged(async (user) => {
           authResolvedOnce = true;
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
           currentUser = user || null;
           if (!currentUser) { renderSessionState(); return; }
+
+          if (currentUser.emailVerified && loadPendingDraft(currentUser.uid)) {
+            await commitPendingDraftIfVerified(currentUser).catch(() => {});
+          }
+
           renderSessionState();
+          if (!currentUser.emailVerified) return;
+
           unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).onSnapshot(
             (snap) => {
               currentProfile = snap.exists ? snap.data() : {};
@@ -2146,22 +2178,16 @@
         const pass = el("gear-unlock-password")?.value || "";
         if (!currentUser || !currentUser.email) return;
         if (!pass) { setMsg("كلمة المرور خاطئة", true); return; }
-        const btn = el("gear-unlock-btn");
-        btn.disabled = true;
+        const btn = el("gear-unlock-btn"); btn.disabled = true;
         try {
           const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
           await currentUser.reauthenticateWithCredential(cred);
           gearUnlockedForSession = true;
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
-          autoGrowTextareas();
-          setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
-          el("gear-unlock-password").value = "";
-          setMsg("تم فتح الإعدادات.");
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, false), true);
-        } finally {
-          btn.disabled = false;
-        }
+          autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
+          el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
+        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        finally { btn.disabled = false; }
       });
 
       el("parent-login-form")?.addEventListener("submit", async (e) => {
@@ -2171,22 +2197,13 @@
         const pass = el("parent-login-password").value;
         if (!email || !pass) { setMsg("يرجى إدخال البريد الإلكتروني وكلمة المرور.", true); return; }
         isAuthBusy = true;
-        const submitBtn = el("parent-login-submit");
-        if (submitBtn) submitBtn.disabled = true;
+        const submitBtn = el("parent-login-submit"); if (submitBtn) submitBtn.disabled = true;
         setMsg("جاري تسجيل الدخول...", false);
         try {
-          const cred = await auth.signInWithEmailAndPassword(email, pass);
-          modal.classList.remove("open");
-          setMsg("");
-          if (cred?.user) {
-            saveParentOfStudentEmail(cred.user.uid, cred.user.email || email).catch(() => {});
-          }
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, true), true);
-        } finally {
-          isAuthBusy = false;
-          if (submitBtn) submitBtn.disabled = false;
-        }
+          await auth.signInWithEmailAndPassword(email, pass);
+          modal.classList.remove("open"); setMsg("");
+        } catch (err) { setMsg(mapAuthErrorMessage(err, true), true); }
+        finally { isAuthBusy = false; if (submitBtn) submitBtn.disabled = false; }
       });
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
@@ -2205,36 +2222,19 @@
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
 
         isAuthBusy = true;
-        const submitBtn = el("parent-signup-submit");
-        submitBtn.disabled = true;
+        const submitBtn = el("parent-signup-submit"); submitBtn.disabled = true;
         setMsg("جاري إنشاء الحساب...", false);
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const uid = cred.user.uid;
-          const nowIso = new Date().toISOString();
           const fullName = el("signup-first-name").value.trim();
           const lastName = el("signup-last-name").value.trim();
           const dob = el("signup-dob").value;
           const guardianSignatures = collectSignatures("signup", sigPads.signup1, sigPads.signup2);
-          const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
 
-          let studentSeq = 1;
-          let studentNumberFormatted = `${schoolNum}-${teacherPin}-1`;
-          try {
-            const allocated = await allocateStudentNumber(schoolNum, teacherPin);
-            studentSeq = allocated.seq;
-            studentNumberFormatted = allocated.formatted;
-            el("parent-signup-student").value = allocated.formatted;
-          } catch (_) {
-            el("parent-signup-student").value = studentNumberFormatted;
-          }
-
-          const profile = {
+          const draftProfile = {
             uid,
-            parentCollection: PARENT_COLLECTION,
             schoolNum, teacherPin, teacherPin2,
-            studentNumber: studentSeq,
-            studentNumberFormatted,
             classNum,
             email,
             guardianEmail: el("signup-email-input").value.trim() || email,
@@ -2253,30 +2253,17 @@
             emailOwner: el("signup-email-owner").value,
             homeMaps: (el("signup-home-maps")?.value || "").trim(),
             manualAddress: (el("signup-manual-address")?.value || "").trim(),
-            extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"]),
-            activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-            dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0,
-            counterRunning: true, resetCounterOnReactivate: false,
-            accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"])
           };
 
-          await Promise.all([
-            db.collection(STUDENTS_COLLECTION).doc(uid).set(profile, { merge: true }),
-            saveParentOfStudentEmail(uid, email, { studentNumberFormatted, schoolNum, teacherPin })
-          ]);
-
+          // لا نكتب في Firestore قبل تفعيل البريد الإلكتروني
+          savePendingDraft(uid, draftProfile);
           cred.user.sendEmailVerification().catch(() => {});
-          setMsg("تم إنشاء الحساب وحفظ البيانات. يرجى تفعيل البريد الإلكتروني.", false);
-          showToast(SAVE_SUCCESS_MESSAGE);
           modal.classList.remove("open");
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, false), true);
-        } finally {
-          isAuthBusy = false;
-          submitBtn.disabled = false;
-        }
+          setMsg("تم إرسال رابط التفعيل. فعّل حسابك ثم اضغط «تحقق من التفعيل الآن».", false);
+          renderSessionState();
+        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        finally { isAuthBusy = false; submitBtn.disabled = false; }
       });
 
       el("parent-save-cloud-btn")?.addEventListener("click", async () => {
@@ -2288,22 +2275,17 @@
         const classNum = el("gear-class-num").value;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول (إجباري).", true); return; }
 
-        const saveBtn = el("parent-save-cloud-btn");
-        saveBtn.disabled = true;
+        const saveBtn = el("parent-save-cloud-btn"); saveBtn.disabled = true;
         try {
           const prev = currentProfile || {};
           const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin;
           let studentNumber = prev.studentNumber;
-          let studentNumberFormatted = prev.studentNumberFormatted;
           if (!sameGroup || !studentNumber) {
             if (prev.studentNumber) await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
             const allocated = await allocateStudentNumber(schoolNum, teacherPin);
             studentNumber = allocated.seq;
-            studentNumberFormatted = allocated.formatted;
-          } else if (!studentNumberFormatted) {
-            studentNumberFormatted = formatStudentNumberWithPrefix(schoolNum, teacherPin, studentNumber);
           }
-          el("gear-student-num").value = studentNumberFormatted;
+          el("gear-student-num").value = String(studentNumber);
 
           const fullName = el("gear-first-name").value.trim();
           const lastName = el("gear-last-name").value.trim();
@@ -2313,7 +2295,8 @@
           const profileUpdate = {
             uid: currentUser.uid,
             email: currentUser.email,
-            schoolNum, teacherPin, teacherPin2, classNum, studentNumber, studentNumberFormatted,
+            schoolNum, teacherPin, teacherPin2, classNum, studentNumber,
+            studentNumberFormatted: String(studentNumber),
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
             fullName, firstName: fullName, lastName,
@@ -2334,24 +2317,18 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
 
-          await Promise.all([
-            db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(profileUpdate, { merge: true }),
-            saveParentOfStudentEmail(currentUser.uid, currentUser.email, { studentNumberFormatted, schoolNum, teacherPin })
-          ]);
+          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(profileUpdate, { merge: true });
           currentProfile = { ...prev, ...profileUpdate };
           applyCardDataToUI(currentProfile);
-          setMsg(SAVE_SUCCESS_MESSAGE, false);
-          showToast(SAVE_SUCCESS_MESSAGE);
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, false), true);
-        } finally {
-          saveBtn.disabled = false;
-        }
+          setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
+        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        finally { saveBtn.disabled = false; }
       });
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
         gearUnlockedForSession = false;
+        if (currentUser && !currentUser.emailVerified) clearPendingDraft();
         await auth.signOut();
         modal.classList.remove("open");
       });
@@ -2360,21 +2337,32 @@
         if (!currentUser || !auth) return;
         await currentUser.reload();
         currentUser = auth.currentUser;
+        if (currentUser?.emailVerified) {
+          await commitPendingDraftIfVerified(currentUser).catch(() => {});
+          if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
+          unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).onSnapshot(
+            (snap) => {
+              currentProfile = snap.exists ? snap.data() : {};
+              syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+              renderSessionState();
+            },
+            () => { renderSessionState(); }
+          );
+        } else {
+          setMsg("لم يتم تفعيل البريد الإلكتروني بعد.", true);
+        }
         renderSessionState();
       });
 
       el("gate-resend-btn")?.addEventListener("click", async () => {
         if (!currentUser) return;
-        try {
-          await currentUser.sendEmailVerification();
-          setMsg("تمت إعادة إرسال رابط التفعيل.", false);
-        } catch {
-          setMsg("تعذر إرسال الرابط.", true);
-        }
+        try { await currentUser.sendEmailVerification(); setMsg("تمت إعادة إرسال رابط التفعيل.", false); }
+        catch { setMsg("تعذر إرسال الرابط.", true); }
       });
 
       el("gate-signout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
+        clearPendingDraft();
         await auth.signOut();
       });
 
@@ -2382,12 +2370,8 @@
         if (!auth) return;
         const email = el("parent-login-email")?.value.trim().toLowerCase();
         if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
-        try {
-          await auth.sendPasswordResetEmail(email);
-          setMsg("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", false);
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, false), true);
-        }
+        try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", false); }
+        catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
       });
 
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
@@ -2395,15 +2379,13 @@
         if (!currentUser || !currentUser.email || !auth || !db) return;
         if (!pass) { setMsg("كلمة المرور خاطئة", true); return; }
 
-        const delBtn = el("parent-delete-account-btn");
-        delBtn.disabled = true;
+        const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, pass);
           await currentUser.reauthenticateWithCredential(cred);
 
           const uidToDelete = currentUser.uid;
           const prev = currentProfile || {};
-
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
 
           if (functionsClient) {
@@ -2412,26 +2394,23 @@
             await auth.signOut();
           } else {
             await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
-            await db.collection(PARENT_COLLECTION).doc(uidToDelete).delete().catch(() => {});
             await db.collection(STUDENTS_COLLECTION).doc(uidToDelete).delete().catch(() => {});
             await currentUser.delete();
           }
 
+          clearPendingDraft();
           gearUnlockedForSession = false; currentUser = null; currentProfile = null; lastCounterSyncKey = "";
           el("delete-account-password").value = "";
           modal.classList.remove("open");
           renderSessionState();
           showToast("تم حذف الحساب نهائياً مع إيميله وبياناته");
-        } catch (err) {
-          setMsg(mapAuthErrorMessage(err, false), true);
-        } finally {
-          delBtn.disabled = false;
-        }
+        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        finally { delBtn.disabled = false; }
       });
 
       setInterval(() => {
         const now = new Date(), dayKey = getDayKey(now);
-        if (currentUser && currentProfile) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
+        if (currentUser && currentProfile && currentUser.emailVerified) syncCounterTransitionInFirestore(currentUser.uid, currentProfile);
         if (currentProfile && isAccountSuspendedDoc(currentProfile)) showAnnualSuspensionScreen(currentProfile);
         if (dayKey !== lastDayKey) { lastDayKey = dayKey; syncAgeBadges(); }
       }, 60000);
