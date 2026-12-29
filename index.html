@@ -151,7 +151,6 @@
     .app-card.public-read-mode #main-status-led,
     .app-card.public-read-mode #top-gear-settings-btn { display: none !important; }
 
-    /* تجميد خانات البطاقة الرئيسية ومنع ظهور مؤشر الكتابة */
     #card-content-wrap input:not(.auth-person-tile):not(.social-icon-btn),
     #card-content-wrap textarea {
       cursor: default;
@@ -321,6 +320,8 @@
     }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
+    .owner-tag.results { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .owner-tag.results.received { background: #dcfce7; color: #166534; border-color: #86efac; }
 
     .manual-address-note {
       margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm);
@@ -339,7 +340,7 @@
     }
     .signature-card img {
       width: 100%; max-height: 98px; object-fit: contain;
-      background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0; padding: 4px;
+      background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0; padding: 4px;
     }
     .signature-card-caption {
       font-size: 11.5px; font-weight: 800; color: var(--navy);
@@ -362,9 +363,10 @@
       border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .signature-canvas-wrap {
-      position: relative; width: 100%; height: 142px;
-      border: 1.5px dashed #94a3b8; border-radius: 10px;
-      background: #f8fafc; overflow: hidden;
+      position: relative; width: 100%; height: 156px;
+      border: 1.5px solid #cbd5e1; border-radius: 10px;
+      background: #ffffff; overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(15, 34, 53, 0.06);
     }
     .signature-canvas {
       position: relative; z-index: 2;
@@ -372,23 +374,19 @@
       background: transparent; touch-action: none; -ms-touch-action: none;
       overscroll-behavior: contain; cursor: crosshair;
     }
+    .signature-baseline {
+      position: absolute; left: 10%; right: 10%; bottom: 26px; height: 1px;
+      background: rgba(11, 45, 77, 0.18); z-index: 1; pointer-events: none;
+    }
     .signature-guide-overlay {
       position: absolute; inset: 0; z-index: 1;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; pointer-events: none; user-select: none;
-      color: rgba(11, 45, 77, 0.24);
+      gap: 4px; pointer-events: none; user-select: none;
+      color: rgba(11, 45, 77, 0.34);
       transition: opacity 0.2s ease;
     }
     .signature-guide-overlay.signed { opacity: 0; }
-    .signature-guide-hint { font-size: 11px; font-weight: 700; }
-    .signature-guide-center {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 12.5px; font-weight: 800; letter-spacing: 0.8px;
-    }
-    .signature-guide-dot {
-      width: 6px; height: 6px; border-radius: 999px;
-      background: rgba(11, 138, 116, 0.45);
-    }
+    .signature-guide-hint { font-size: 13px; font-weight: 800; }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
@@ -648,6 +646,13 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
+            <a id="send-results-btn" class="social-icon-btn disabled" href="#" rel="nofollow" tabindex="-1" aria-disabled="true" title="إرسال النتائج إلى بريد ولي الأمر">
+              <svg viewBox="0 0 24 24" fill="#0b2d4d">
+                <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
+              </svg>
+              <span class="social-btn-label">إرسال النتائج</span>
+              <span id="results-status-badge" class="owner-tag results">بريد الولي</span>
+            </a>
             <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
               <span class="social-btn-label">الخريطة</span>
@@ -855,9 +860,9 @@
                     </div>
                   </div>
                   <div class="signature-canvas-wrap">
+                    <div class="signature-baseline"></div>
                     <div id="gear-sig1-guide" class="signature-guide-overlay">
                       <span class="signature-guide-hint">إمضي هنا</span>
-                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
                     </div>
                     <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
                   </div>
@@ -872,9 +877,9 @@
                     </div>
                   </div>
                   <div class="signature-canvas-wrap">
+                    <div class="signature-baseline"></div>
                     <div id="gear-sig2-guide" class="signature-guide-overlay">
                       <span class="signature-guide-hint">إمضي هنا</span>
-                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
                     </div>
                     <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
                   </div>
@@ -1114,9 +1119,9 @@
                     </div>
                   </div>
                   <div class="signature-canvas-wrap">
+                    <div class="signature-baseline"></div>
                     <div id="signup-sig1-guide" class="signature-guide-overlay">
                       <span class="signature-guide-hint">إمضي هنا</span>
-                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
                     </div>
                     <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
                   </div>
@@ -1131,9 +1136,9 @@
                     </div>
                   </div>
                   <div class="signature-canvas-wrap">
+                    <div class="signature-baseline"></div>
                     <div id="signup-sig2-guide" class="signature-guide-overlay">
                       <span class="signature-guide-hint">إمضي هنا</span>
-                      <span class="signature-guide-center"><span class="signature-guide-dot"></span><span>MDHUNA</span></span>
                     </div>
                     <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
                   </div>
@@ -1231,6 +1236,17 @@
         "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال",
         "قريب عائلة", "مرافق معتمد"
       ];
+
+      function getScannedTeacherContext() {
+        const params = new URLSearchParams(window.location.search || "");
+        const globalCtx = (window.WADIAA_TEACHER_CONTEXT && typeof window.WADIAA_TEACHER_CONTEXT === "object")
+          ? window.WADIAA_TEACHER_CONTEXT
+          : {};
+        return {
+          email: String(params.get("teacherEmail") || params.get("t_email") || globalCtx.email || "").trim(),
+          name: String(params.get("teacherName") || params.get("t_name") || globalCtx.name || "").trim()
+        };
+      }
 
       const appCardEl = document.querySelector("#app-main-screen .app-card");
       const modal = el("parent-auth-modal");
@@ -1355,8 +1371,8 @@
         function resizeCanvas(preserveExisting = true) {
           const rect = canvas.getBoundingClientRect();
           const width = Math.max(240, Math.round(rect.width || 320));
-          const height = Math.max(120, Math.round(rect.height || 142));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          const height = Math.max(120, Math.round(rect.height || 156));
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
           let snapshot = null;
           if (preserveExisting && hasInk) {
             snapshot = document.createElement("canvas");
@@ -1371,20 +1387,20 @@
 
         function getPoint(e) {
           const rect = canvas.getBoundingClientRect();
-          return { x: e.clientX - rect.left, y: e.clientY - rect.top, pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.75 };
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top, pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.8 };
         }
 
         function drawSmoothCurve() {
           const len = points.length;
           if (!len) return;
           ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b";
-          if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.3, 0, Math.PI * 2); ctx.fill(); return; }
+          if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.5, 0, Math.PI * 2); ctx.fill(); return; }
           if (len === 2) {
-            ctx.lineWidth = Math.max(3.2, Math.min(5.2, 2.8 + points[1].pressure * 2.2));
+            ctx.lineWidth = Math.max(3.4, Math.min(5.8, 3.0 + points[1].pressure * 2.5));
             ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); return;
           }
           const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
-          ctx.lineWidth = Math.max(3.4, Math.min(5.6, 3.0 + p2.pressure * 2.4));
+          ctx.lineWidth = Math.max(3.6, Math.min(6.2, 3.2 + p2.pressure * 2.8));
           ctx.beginPath();
           ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
           ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
@@ -1396,7 +1412,7 @@
           if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) return;
           if (points.length >= 2) {
             const last = points[points.length - 1], prev = points[points.length - 2];
-            ctx.lineWidth = 3.8; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(last.x, last.y); ctx.stroke();
+            ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(last.x, last.y); ctx.stroke();
           }
           isDrawing = false; points = [];
           if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
@@ -1425,7 +1441,7 @@
           clear() {
             isDrawing = false; activePointerId = null;
             const rect = canvas.getBoundingClientRect();
-            const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
             hasInk = false; points = []; pendingDataUrl = "";
@@ -1439,7 +1455,7 @@
             const img = new Image();
             img.onload = () => {
               const rect = canvas.getBoundingClientRect();
-              const w = rect.width || 320, h = rect.height || 142;
+              const w = rect.width || 320, h = rect.height || 156;
               const scale = Math.min(w / (img.width || 1), h / (img.height || 1), 1);
               ctx.drawImage(img, (w - (img.width || w) * scale) / 2, (h - (img.height || h) * scale) / 2, (img.width || w) * scale, (img.height || h) * scale);
               hasInk = true; syncGuideState();
@@ -1863,6 +1879,58 @@
         });
       }
 
+      function syncResultsButton(data = {}) {
+        const btn = el("send-results-btn");
+        const badge = el("results-status-badge");
+        if (!btn) return;
+        const parentEmail = String(data.guardianEmail || data.email || "").trim();
+        const studentFullName = [String(data.fullName || data.firstName || "").trim(), String(data.lastName || "").trim()].filter(Boolean).join(" ") || "التلميذ";
+        const teacher = getScannedTeacherContext();
+        const received = Boolean(data.resultsReceived === true);
+
+        if (badge) {
+          badge.textContent = received ? "تم استلام النتائج" : (parentEmail ? "بريد الولي" : "—");
+          badge.classList.toggle("received", received);
+        }
+
+        if (!parentEmail) {
+          btn.href = "#";
+          btn.classList.add("disabled");
+          btn.setAttribute("aria-disabled", "true");
+          btn.setAttribute("tabindex", "-1");
+          btn.onclick = null;
+          return;
+        }
+
+        const subject = `نتائج التلميذ: ${studentFullName}`;
+        const senderLine = (teacher.name || teacher.email)
+          ? `المرسل: ${[teacher.name, teacher.email].filter(Boolean).join(" - ")}`
+          : "المرسل: تطبيق المعلم (وديعة)";
+        const body = `${senderLine}\nالتلميذ: ${studentFullName}\n\nتم إرسال النتائج بنجاح.`;
+        btn.href = `mailto:${encodeURIComponent(parentEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        btn.classList.remove("disabled");
+        btn.removeAttribute("aria-disabled");
+        btn.removeAttribute("tabindex");
+
+        btn.onclick = async () => {
+          if (badge) {
+            badge.textContent = "تم استلام النتائج";
+            badge.classList.add("received");
+          }
+          showToast("تم تجهيز إرسال النتائج إلى بريد ولي الأمر");
+          if (db && currentUser?.uid) {
+            try {
+              await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
+                resultsReceived: true,
+                lastResultsSentAt: firebase.firestore.FieldValue.serverTimestamp(),
+                lastResultsTeacherEmail: teacher.email || "",
+                lastResultsTeacherName: teacher.name || ""
+              }, { merge: true });
+            } catch (_) {}
+          }
+        };
+      }
+
       function getFrozenOrCurrentAmount(docData = {}) {
         if (docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null) return Number(docData.lastCounterDzd) || 0;
         if (docData.dueAmountDzd !== undefined && docData.dueAmountDzd !== null) return Number(docData.dueAmountDzd) || 0;
@@ -1999,7 +2067,7 @@
       }
 
       function renderContactsWithMapsLast(extras = []) {
-        const grid = el("social-icons-grid"), mapsBtn = el("home-maps-link");
+        const grid = el("social-icons-grid"), resultsBtn = el("send-results-btn"), mapsBtn = el("home-maps-link");
         if (!grid || !mapsBtn) return;
         grid.querySelectorAll(".extra-contact-btn").forEach((n) => n.remove());
         (extras || []).forEach((item) => {
@@ -2008,8 +2076,10 @@
           a.className = "social-icon-btn extra-contact-btn"; a.target = "_blank"; a.rel = "noopener noreferrer";
           a.href = type === "phone" ? `tel:${item.value.replace(/[^+\d]/g, "")}` : type === "whatsapp" ? `https://wa.me/${item.value.replace(/\D/g, "")}` : `mailto:${item.value}`;
           a.innerHTML = `${CONTACT_ICONS[type] || CONTACT_ICONS.phone}<span class="social-btn-label">${CONTACT_FR_LABELS[type] || type}</span><span class="owner-tag ${item.owner === "mother" ? "mother" : "father"}">${ownerLabelAr(item.owner)}</span>`;
-          grid.insertBefore(a, mapsBtn);
+          if (resultsBtn) grid.insertBefore(a, resultsBtn);
+          else grid.appendChild(a);
         });
+        if (resultsBtn) grid.appendChild(resultsBtn);
         grid.appendChild(mapsBtn);
       }
 
@@ -2051,6 +2121,7 @@
         if (el("manual-address-display")) el("manual-address-display").textContent = manualAddress ? `عنوان المنزل: ${manualAddress}` : "";
         applyOwnerBadges(data.phoneOwner || "father", data.whatsappOwner || "father", data.emailOwner || "father");
         renderContactsWithMapsLast(data.extraContacts || []);
+        syncResultsButton({ ...data, guardianEmail: mail, fullName, lastName });
 
         const signatures = Array.isArray(data.guardianSignatures) ? data.guardianSignatures.slice(0, 2) : [];
         renderSignaturesDisplay(signatures); populateGearSignatures(signatures);
