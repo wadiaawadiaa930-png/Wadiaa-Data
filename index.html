@@ -1157,7 +1157,9 @@
       firebase.initializeApp(firebaseConfig);
       const auth = firebase.auth();
       const db = firebase.firestore();
-      const functionsClient = typeof firebase.functions === "function" ? firebase.functions() : null;
+      const functionsClient = typeof firebase.functions === "function"
+        ? firebase.functions("europe-west1")
+        : null;
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "مغلق بسبب الاشتراك السنوي، يرجى التوجه إلى الإدارة ودفع المبلغ المطلوب.";
@@ -1444,11 +1446,6 @@
             exportCanvas.height = canvas.height;
             const ectx = exportCanvas.getContext("2d");
             ectx.drawImage(canvas, 0, 0);
-            ectx.globalCompositeOperation = "source-atop";
-            ectx.strokeStyle = "#08223b";
-            ectx.lineWidth = 2.2;
-            ectx.strokeRect(0, 0, exportCanvas.width, exportCanvas.height);
-
             const out = exportCanvas.toDataURL("image/png");
             return out.length <= MAX_SIGNATURE_DATA_URL_CHARS ? out : pendingDataUrl;
           },
@@ -2154,7 +2151,7 @@
       }
 
       async function syncCounterTransitionInFirestore(uid, docData = {}) {
-        if (!uid) return;
+        if (!uid || !currentUser?.emailVerified) return;
         const rate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
         const running = globalCounterConfig.counterRunning !== false;
         const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
@@ -2456,8 +2453,7 @@
           const lastName = el("gear-last-name").value.trim();
           const guardianSignatures = collectSignatures("gear", sigPads.gear1, sigPads.gear2);
 
-          const profile = {
-            ...prev,
+          const profileUpdate = {
             uid: currentUser.uid,
             email: currentUser.email,
             schoolNum, teacherPin, teacherPin2, classNum, studentNumber, studentNumberFormatted,
@@ -2481,9 +2477,9 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
 
-          await db.collection("students").doc(currentUser.uid).set(profile, { merge: true });
-          currentProfile = profile;
-          applyCardDataToUI(profile);
+          await db.collection("students").doc(currentUser.uid).set(profileUpdate, { merge: true });
+          currentProfile = { ...prev, ...profileUpdate };
+          applyCardDataToUI(currentProfile);
           setMsg(SAVE_SUCCESS_MESSAGE, false);
           showToast(SAVE_SUCCESS_MESSAGE);
         } catch (err) {
