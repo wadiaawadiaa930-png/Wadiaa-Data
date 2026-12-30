@@ -353,11 +353,23 @@
       padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
     .signature-pad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .signature-pad-title-wrap { display: inline-flex; align-items: center; gap: 6px; }
     .signature-pad-title { font-size: 12px; font-weight: 800; color: var(--navy); }
-    .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; }
+    .signature-status-pill {
+      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
+    }
+    .signature-status-pill.signed {
+      background: #dcfce7; color: #166534; border-color: #86efac;
+    }
+    .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .signature-owner-select {
       padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border);
       background: #f4f8fc; color: var(--navy); font-size: 11.5px; font-weight: 800; height: auto !important;
+    }
+    .signature-undo-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--navy);
+      border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
     .signature-clear-btn {
       border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626;
@@ -886,9 +898,13 @@
                 </div>
                 <div class="signature-pad-card">
                   <div class="signature-pad-head">
-                    <span class="signature-pad-title">الإمضاء الأول</span>
+                    <div class="signature-pad-title-wrap">
+                      <span class="signature-pad-title">الإمضاء الأول</span>
+                      <span id="gear-sig1-status" class="signature-status-pill">فارغ</span>
+                    </div>
                     <div class="signature-pad-controls">
                       <select id="gear-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
+                      <button type="button" id="gear-sig1-undo" class="signature-undo-btn">تراجع</button>
                       <button type="button" id="gear-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
@@ -902,9 +918,13 @@
                 </div>
                 <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
-                    <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
+                    <div class="signature-pad-title-wrap">
+                      <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
+                      <span id="gear-sig2-status" class="signature-status-pill">فارغ</span>
+                    </div>
                     <div class="signature-pad-controls">
                       <select id="gear-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
+                      <button type="button" id="gear-sig2-undo" class="signature-undo-btn">تراجع</button>
                       <button type="button" id="gear-sig2-clear" class="signature-clear-btn">مسح</button>
                       <button type="button" id="gear-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
@@ -980,20 +1000,20 @@
               <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
-              <div><label for="parent-signup-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
-              <div><label for="parent-signup-password-confirm" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
             </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات التمدرس</div>
             <div class="profile-grid">
-              <div><label for="parent-signup-school" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
-              <div><label for="parent-signup-pin" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
-              <div><label for="parent-signup-pin-2" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
-              <div><label for="parent-signup-student" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
               <div>
                 <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -1036,13 +1056,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
             <div class="profile-grid">
-              <div><label for="signup-father-name" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
-              <div><label for="signup-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
-              <div><label for="signup-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label for="signup-father-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
-              <div><label for="signup-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
             </div>
           </div>
 
@@ -1050,19 +1070,19 @@
             <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
             <div class="settings-row-inline">
               <div>
-                <label for="signup-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
+                <label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
                 <select id="signup-blood-type" class="blood-compact" dir="ltr">
                   <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
                   <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label for="signup-allergy" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="signup-diseases" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="signup-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label for="signup-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -1145,9 +1165,13 @@
                 </div>
                 <div class="signature-pad-card">
                   <div class="signature-pad-head">
-                    <span class="signature-pad-title">الإمضاء الأول</span>
+                    <div class="signature-pad-title-wrap">
+                      <span class="signature-pad-title">الإمضاء الأول</span>
+                      <span id="signup-sig1-status" class="signature-status-pill">فارغ</span>
+                    </div>
                     <div class="signature-pad-controls">
                       <select id="signup-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
+                      <button type="button" id="signup-sig1-undo" class="signature-undo-btn">تراجع</button>
                       <button type="button" id="signup-sig1-clear" class="signature-clear-btn">مسح</button>
                     </div>
                   </div>
@@ -1161,9 +1185,13 @@
                 </div>
                 <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
                   <div class="signature-pad-head">
-                    <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
+                    <div class="signature-pad-title-wrap">
+                      <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
+                      <span id="signup-sig2-status" class="signature-status-pill">فارغ</span>
+                    </div>
                     <div class="signature-pad-controls">
                       <select id="signup-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
+                      <button type="button" id="signup-sig2-undo" class="signature-undo-btn">تراجع</button>
                       <button type="button" id="signup-sig2-clear" class="signature-clear-btn">مسح</button>
                       <button type="button" id="signup-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
                     </div>
@@ -1302,7 +1330,6 @@
       let globalCounterConfig = { dailyRate: DAILY_RATE_DZD, counterRunning: true, version: 0 };
       let currentUser = null;
       let currentProfile = null;
-      let pendingAccountEmail = "";
       let unsubscribeProfile = null;
       let unsubscribeGlobalSettings = null;
       let verifyPollTimer = null;
@@ -1394,35 +1421,86 @@
         if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
       });
 
-      document.querySelector("#parent-auth-modal .auth-modal-card")?.addEventListener("scroll", closeRelationPicker, { passive: true });
+      const activeSignaturePads = [];
 
-      function createSignaturePad(canvasId, guideId) {
+      function createSignaturePad(canvasId, guideId, statusId) {
         const canvas = el(canvasId);
         const guideEl = guideId ? el(guideId) : null;
+        const statusEl = statusId ? el(statusId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
-        let isDrawing = false, hasInk = false, points = [], pendingDataUrl = "", activePointerId = null;
+        let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingDataUrl = "", activePointerId = null;
 
         function syncGuideState() {
-          if (!guideEl) return;
-          guideEl.classList.toggle("signed", Boolean(hasInk || pendingDataUrl));
+          const signed = Boolean(hasInk || pendingDataUrl);
+          if (guideEl) guideEl.classList.toggle("signed", signed);
+          if (statusEl) {
+            statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
+            statusEl.classList.toggle("signed", signed);
+          }
+        }
+
+        function getLogicalSize() {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            width: Math.max(240, Math.round(rect.width || 320)),
+            height: Math.max(120, Math.round(rect.height || 156))
+          };
         }
 
         function resizeCanvas(preserveExisting = true) {
-          const rect = canvas.getBoundingClientRect();
-          const width = Math.max(240, Math.round(rect.width || 320));
-          const height = Math.max(120, Math.round(rect.height || 156));
+          const { width, height } = getLogicalSize();
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           let snapshot = null;
           if (preserveExisting && hasInk) {
             snapshot = document.createElement("canvas");
-            snapshot.width = canvas.width; snapshot.height = canvas.height;
+            snapshot.width = canvas.width;
+            snapshot.height = canvas.height;
             snapshot.getContext("2d").drawImage(canvas, 0, 0);
           }
-          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
-          if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.strokeStyle = "#08223b";
+          if (snapshot && snapshot.width > 0 && snapshot.height > 0) {
+            ctx.drawImage(snapshot, 0, 0, width, height);
+          } else if (pendingDataUrl) {
+            drawPendingDataUrl();
+          }
+        }
+
+        function drawPendingDataUrl() {
+          if (!pendingDataUrl) return;
+          const { width, height } = getLogicalSize();
+          const img = new Image();
+          img.onload = () => {
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+            const scale = Math.min(width / (img.width || 1), height / (img.height || 1), 1);
+            const drawW = (img.width || width) * scale;
+            const drawH = (img.height || height) * scale;
+            ctx.drawImage(img, (width - drawW) / 2, (height - drawH) / 2, drawW, drawH);
+            hasInk = true;
+            syncGuideState();
+          };
+          img.onerror = () => {
+            pendingDataUrl = "";
+            hasInk = false;
+            syncGuideState();
+          };
+          img.src = pendingDataUrl;
+        }
+
+        function pushUndoSnapshot() {
+          const snap = document.createElement("canvas");
+          snap.width = canvas.width;
+          snap.height = canvas.height;
+          snap.getContext("2d").drawImage(canvas, 0, 0);
+          undoStack.push(snap);
+          if (undoStack.length > 20) undoStack.shift();
         }
 
         function getPoint(e) {
@@ -1490,15 +1568,29 @@
             ctx.lineTo(last.x, last.y);
             ctx.stroke();
           }
-          isDrawing = false; points = [];
-          if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
+          isDrawing = false;
+          points = [];
+          pendingDataUrl = "";
+          if (activePointerId !== null) {
+            try { canvas.releasePointerCapture(activePointerId); } catch {}
+            activePointerId = null;
+          }
+          syncGuideState();
         }
 
         canvas.addEventListener("pointerdown", (e) => {
-          e.preventDefault(); resizeCanvas(true); activePointerId = e.pointerId;
+          if (e.pointerType === "mouse" && e.buttons !== 1) return;
+          e.preventDefault();
+          resizeCanvas(true);
+          pushUndoSnapshot();
+          activePointerId = e.pointerId;
           try { canvas.setPointerCapture(e.pointerId); } catch {}
-          isDrawing = true; hasInk = true; pendingDataUrl = ""; syncGuideState();
-          points = [getPoint(e)]; drawSmoothCurve();
+          isDrawing = true;
+          hasInk = true;
+          pendingDataUrl = "";
+          syncGuideState();
+          points = [getPoint(e)];
+          drawSmoothCurve();
         }, { passive: false });
 
         canvas.addEventListener("pointermove", (e) => {
@@ -1517,58 +1609,81 @@
         canvas.addEventListener("pointerup", endStroke);
         canvas.addEventListener("pointercancel", endStroke);
         canvas.addEventListener("lostpointercapture", endStroke);
-        window.addEventListener("blur", endStroke);
 
-        return {
+        const padApi = {
           clear() {
-            isDrawing = false; activePointerId = null;
-            const rect = canvas.getBoundingClientRect();
+            isDrawing = false;
+            activePointerId = null;
+            const { width, height } = getLogicalSize();
             const dpr = Math.min(window.devicePixelRatio || 1, 3);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, rect.width || canvas.width, rect.height || canvas.height);
-            hasInk = false; points = []; pendingDataUrl = "";
+            ctx.clearRect(0, 0, width, height);
+            hasInk = false;
+            points = [];
+            undoStack = [];
+            pendingDataUrl = "";
+            syncGuideState();
+          },
+          undo() {
+            if (!undoStack.length) {
+              this.clear();
+              return;
+            }
+            const prevSnap = undoStack.pop();
+            const { width, height } = getLogicalSize();
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(prevSnap, 0, 0, width, height);
+            pendingDataUrl = "";
+            hasInk = undoStack.length > 0;
             syncGuideState();
           },
           setFromDataUrl(dataUrl) {
             this.clear();
             const clean = String(dataUrl || "").trim();
             if (!clean) return;
-            pendingDataUrl = clean; syncGuideState(); resizeCanvas(false);
-            const img = new Image();
-            img.onload = () => {
-              const rect = canvas.getBoundingClientRect();
-              const w = rect.width || 320, h = rect.height || 156;
-              const scale = Math.min(w / (img.width || 1), h / (img.height || 1), 1);
-              ctx.drawImage(img, (w - (img.width || w) * scale) / 2, (h - (img.height || h) * scale) / 2, (img.width || w) * scale, (img.height || h) * scale);
-              hasInk = true; syncGuideState();
-            };
-            img.src = clean;
+            pendingDataUrl = clean;
+            syncGuideState();
+            resizeCanvas(false);
+            drawPendingDataUrl();
           },
           toDataUrl() {
             if (!hasInk) return pendingDataUrl || "";
+            if (!canvas.width || !canvas.height) return pendingDataUrl || "";
             const exportCanvas = document.createElement("canvas");
-            exportCanvas.width = canvas.width; exportCanvas.height = canvas.height;
+            exportCanvas.width = canvas.width;
+            exportCanvas.height = canvas.height;
             exportCanvas.getContext("2d").drawImage(canvas, 0, 0);
             const out = exportCanvas.toDataURL("image/png");
-            return out.length <= MAX_SIGNATURE_DATA_URL_CHARS ? out : pendingDataUrl;
+            return out.length <= MAX_SIGNATURE_DATA_URL_CHARS ? out : "";
           },
           resize: resizeCanvas
         };
+
+        activeSignaturePads.push(padApi);
+        return padApi;
       }
 
+      window.addEventListener("blur", () => {
+        activeSignaturePads.forEach((pad) => pad?.resize?.(true));
+      });
+
       const sigPads = {
-        signup1: createSignaturePad("signup-sig1-canvas", "signup-sig1-guide"),
-        signup2: createSignaturePad("signup-sig2-canvas", "signup-sig2-guide"),
-        gear1: createSignaturePad("gear-sig1-canvas", "gear-sig1-guide"),
-        gear2: createSignaturePad("gear-sig2-canvas", "gear-sig2-guide")
+        signup1: createSignaturePad("signup-sig1-canvas", "signup-sig1-guide", "signup-sig1-status"),
+        signup2: createSignaturePad("signup-sig2-canvas", "signup-sig2-guide", "signup-sig2-status"),
+        gear1: createSignaturePad("gear-sig1-canvas", "gear-sig1-guide", "gear-sig1-status"),
+        gear2: createSignaturePad("gear-sig2-canvas", "gear-sig2-guide", "gear-sig2-status")
       };
 
       function bindSignatureControls(prefix, pad1, pad2) {
+        el(`${prefix}-sig1-undo`)?.addEventListener("click", () => pad1?.undo());
+        el(`${prefix}-sig2-undo`)?.addEventListener("click", () => pad2?.undo());
         el(`${prefix}-sig1-clear`)?.addEventListener("click", () => pad1?.clear());
         el(`${prefix}-sig2-clear`)?.addEventListener("click", () => pad2?.clear());
         el(`${prefix}-add-second-sig-btn`)?.addEventListener("click", () => {
           el(`${prefix}-sig2-wrap`)?.classList.remove("hidden-view");
-          setTimeout(() => pad2?.resize(true), 30);
+          setTimeout(() => pad2?.resize(true), 40);
         });
         el(`${prefix}-remove-second-sig-btn`)?.addEventListener("click", () => {
           pad2?.clear(); el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view");
@@ -1610,7 +1725,7 @@
         grid.innerHTML = safe.map((sig) => {
           const isMother = sig.owner === "mother";
           const ownerText = isMother ? "الأم" : "الأب";
-          return `<div class="signature-card"><img src="${sig.image}" alt="إمضاء ولي الأمر (${ownerText})" /><div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span></div></div>`;
+          return `<div class="signature-card"><img src="${sig.image}" alt="إمضاء ولي الأمر (${ownerText})" onerror="this.closest('.signature-card').remove()" /><div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span></div></div>`;
         }).join("");
       }
 
@@ -1981,25 +2096,12 @@
       }
 
       function resolveGuardianEmail(data = {}) {
-        const authEmail = String(currentUser?.email || "").trim();
-        const pendingEmail = String(pendingAccountEmail || data.pendingAccountEmail || "").trim();
-        const docEmail = String(data.email || "").trim();
-        const guardianEmail = String(data.guardianEmail || "").trim();
-
-        if (authEmail && (!docEmail || authEmail.toLowerCase() !== docEmail.toLowerCase())) {
-          return authEmail;
-        }
-        if (pendingEmail) {
-          return pendingEmail;
-        }
-        if (authEmail) return authEmail;
-        if (guardianEmail) return guardianEmail;
-        if (docEmail) return docEmail;
-
+        const accountEmail = String(currentUser?.email || data.email || "").trim();
         const owner = data.emailOwner === "mother" ? "mother" : "father";
         const extras = Array.isArray(data.extraContacts) ? data.extraContacts : [];
         const ownerExtra = extras.find((item) => item && item.type === "email" && item.owner === owner && String(item.value || "").trim());
-        return ownerExtra ? String(ownerExtra.value).trim() : "";
+        if (ownerExtra) return String(ownerExtra.value).trim();
+        return String(data.guardianEmail || accountEmail || "").trim();
       }
 
       function buildMailtoUrl(toEmail, subject = "", body = "") {
@@ -2080,20 +2182,6 @@
         if (resultsBtn) resultsBtn.onclick = enabled ? () => openGuardianMailDraft("results", data) : null;
         if (remedialBtn) remedialBtn.onclick = enabled ? () => openGuardianMailDraft("remedial", data) : null;
       }
-
-      el("gear-account-email")?.addEventListener("input", (e) => {
-        const nextVal = (e.target.value || "").trim();
-        const prevAccountEmail = String(currentUser?.email || currentProfile?.email || "").trim();
-        const emailInput = el("gear-email-input");
-        if (emailInput && (!emailInput.value.trim() || emailInput.value.trim() === prevAccountEmail)) {
-          emailInput.value = nextVal;
-        }
-        syncNotificationButtons({
-          ...(currentProfile || {}),
-          email: nextVal || prevAccountEmail,
-          guardianEmail: nextVal || prevAccountEmail
-        });
-      });
 
       function getFrozenOrCurrentAmount(docData = {}) {
         const base = getBaseCounterValue(docData);
@@ -2186,7 +2274,7 @@
       el("tab-parent-login")?.addEventListener("click", () => switchAuthTab("login"));
       el("tab-parent-signup")?.addEventListener("click", () => {
         switchAuthTab("signup");
-        setTimeout(() => { sigPads.signup1?.resize(true); sigPads.signup2?.resize(true); }, 30);
+        setTimeout(() => { sigPads.signup1?.resize(true); sigPads.signup2?.resize(true); }, 40);
       });
 
       function mountAuthFormsInGate() {
@@ -2313,7 +2401,7 @@
 
         currentStudentPhotoDataUrl = data.studentPhoto || "";
         setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
-        if (el("gear-account-email")) el("gear-account-email").value = pendingAccountEmail || currentUser?.email || data.email || "";
+        if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         el("parent-school-num").value = data.schoolNum || "";
         el("parent-teacher-pin").value = data.teacherPin || "";
         if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
@@ -2463,31 +2551,7 @@
         if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
         unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
           (snap) => {
-            const docData = snap.exists ? snap.data() : {};
-            currentProfile = docData;
-
-            const liveAuthEmail = String(auth?.currentUser?.email || "").trim();
-            if (liveAuthEmail && auth?.currentUser?.emailVerified) {
-              if (pendingAccountEmail && pendingAccountEmail.toLowerCase() === liveAuthEmail.toLowerCase()) {
-                pendingAccountEmail = "";
-              }
-              const needsEmailSync =
-                String(docData.email || "").trim().toLowerCase() !== liveAuthEmail.toLowerCase() ||
-                Boolean(docData.pendingAccountEmail);
-
-              if (needsEmailSync) {
-                const prevDocEmail = String(docData.email || "").trim();
-                const prevGuardianEmail = String(docData.guardianEmail || "").trim();
-                const shouldSyncGuardian = !prevGuardianEmail || prevGuardianEmail === prevDocEmail;
-                const syncPayload = {
-                  email: liveAuthEmail,
-                  pendingAccountEmail: firebase.firestore.FieldValue.delete()
-                };
-                if (shouldSyncGuardian) syncPayload.guardianEmail = liveAuthEmail;
-                db.collection(STUDENTS_COLLECTION).doc(uid).set(syncPayload, { merge: true }).catch(() => {});
-              }
-            }
-
+            currentProfile = snap.exists ? snap.data() : {};
             syncCounterTransitionInFirestore(uid, currentProfile);
             renderSessionState();
           },
@@ -2533,7 +2597,7 @@
         applyPublicReadMode(false);
         if (!currentUser) {
           stopVerifyPolling();
-          gearUnlockedForSession = false; currentProfile = null; pendingAccountEmail = ""; lastCounterSyncKey = "";
+          gearUnlockedForSession = false; currentProfile = null; lastCounterSyncKey = "";
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
           mountAuthFormsInGate();
@@ -2579,9 +2643,6 @@
 
           if (currentUser.emailVerified) {
             await currentUser.getIdToken(true).catch(() => {});
-            if (pendingAccountEmail && pendingAccountEmail.toLowerCase() === String(currentUser.email || "").trim().toLowerCase()) {
-              pendingAccountEmail = "";
-            }
             if (loadPendingDraft(currentUser.uid)) {
               await commitPendingDraftIfVerified(currentUser).catch(() => {});
             }
@@ -2603,10 +2664,10 @@
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
           if (!gearUnlockedForSession && el("gear-unlock-password")) el("gear-unlock-password").value = "";
-          if (el("gear-account-email")) el("gear-account-email").value = pendingAccountEmail || currentUser.email || currentProfile?.email || "";
+          if (el("gear-account-email")) el("gear-account-email").value = currentUser.email || currentProfile?.email || "";
           if (el("gear-new-password")) el("gear-new-password").value = "";
           if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
-          if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30); }
+          if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
         }
         setMsg(""); modal.classList.add("open");
       });
@@ -2627,8 +2688,8 @@
           await currentUser.reauthenticateWithCredential(cred);
           gearUnlockedForSession = true;
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
-          if (el("gear-account-email")) el("gear-account-email").value = pendingAccountEmail || currentUser.email || currentProfile?.email || "";
-          autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
+          if (el("gear-account-email")) el("gear-account-email").value = currentUser.email || currentProfile?.email || "";
+          autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { btn.disabled = false; }
@@ -2732,13 +2793,9 @@
             if (typeof currentUser.verifyBeforeUpdateEmail === "function") {
               await currentUser.verifyBeforeUpdateEmail(nextAccountEmail);
               emailVerificationSent = true;
-              pendingAccountEmail = nextAccountEmail;
             } else {
               await currentUser.updateEmail(nextAccountEmail);
-              pendingAccountEmail = "";
             }
-          } else {
-            pendingAccountEmail = "";
           }
 
           const newPass = el("gear-new-password")?.value || "";
@@ -2773,16 +2830,14 @@
           const lastName = el("gear-last-name").value.trim();
           const dob = el("gear-dob").value;
           const guardianSignatures = collectSignatures("gear", sigPads.gear1, sigPads.gear2);
-          const effectiveEmail = emailVerificationSent ? (nextAccountEmail || currentAuthEmail) : (nextAccountEmail || currentAuthEmail);
 
           const profileUpdate = {
             uid: currentUser.uid,
-            email: currentAuthEmail,
-            pendingAccountEmail: emailVerificationSent ? nextAccountEmail : "",
+            email: emailVerificationSent ? currentAuthEmail : (nextAccountEmail || currentAuthEmail),
             schoolNum, teacherPin, teacherPin2, classNum, studentNumber,
             studentNumberFormatted: String(studentNumber),
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || effectiveEmail).trim(),
+            guardianEmail: (el("gear-email-input")?.value || (emailVerificationSent ? currentAuthEmail : (nextAccountEmail || currentAuthEmail))).trim(),
             fullName, firstName: fullName, lastName,
             gender: el("gear-gender").value, dob, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
@@ -2818,7 +2873,6 @@
         if (!auth) return;
         stopVerifyPolling();
         gearUnlockedForSession = false;
-        pendingAccountEmail = "";
         if (currentUser && !currentUser.emailVerified) {
           clearPendingDraft();
           try { await currentUser.delete(); } catch (_) {}
@@ -2856,7 +2910,6 @@
         if (!auth) return;
         stopVerifyPolling();
         clearPendingDraft();
-        pendingAccountEmail = "";
         if (currentUser && !currentUser.emailVerified) {
           try { await currentUser.delete(); } catch (_) {}
         }
@@ -2884,20 +2937,6 @@
           const uidToDelete = currentUser.uid;
           const prev = currentProfile || {};
           stopVerifyPolling();
-
-          let deletedViaCallable = false;
-          if (functionsClient) {
-            try {
-              const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
-              await callable({});
-              deletedViaCallable = true;
-            } catch (_) {}
-          }
-
-          if (!deletedViaCallable) {
-            await currentUser.delete();
-          }
-
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
 
           try {
@@ -2910,12 +2949,22 @@
             await db.collection(STUDENTS_COLLECTION).doc(uidToDelete).delete();
           } catch (_) {}
 
+          let deletedViaCallable = false;
+          if (functionsClient) {
+            try {
+              const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
+              await callable({});
+              deletedViaCallable = true;
+            } catch (_) {}
+          }
+
           if (deletedViaCallable) {
             await auth.signOut().catch(() => {});
+          } else {
+            await currentUser.delete();
           }
 
           clearPendingDraft();
-          pendingAccountEmail = "";
           gearUnlockedForSession = false; currentUser = null; currentProfile = null; lastCounterSyncKey = "";
           el("delete-account-password").value = "";
           modal.classList.remove("open");
