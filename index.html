@@ -697,6 +697,30 @@
 
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
+            <div class="settings-repo-head">بيانات الحساب (الإيميل وكلمة السر)</div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="gear-account-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني الحالي (يمكن تغييره)</label>
+              <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
+            </div>
+            <div class="profile-grid-2" style="margin-bottom:0;">
+              <div>
+                <label for="gear-new-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة السر الجديدة (اختياري)</label>
+                <div class="password-input-wrap">
+                  <input id="gear-new-password" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً لعدم التغيير" />
+                  <button type="button" class="toggle-pass-btn" data-target="gear-new-password">إظهار</button>
+                </div>
+              </div>
+              <div>
+                <label for="gear-new-password-confirm" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة السر الجديدة</label>
+                <div class="password-input-wrap">
+                  <input id="gear-new-password-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر" />
+                  <button type="button" class="toggle-pass-btn" data-target="gear-new-password-confirm">إظهار</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
               <div><label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-school-num" type="text" dir="ltr" /></div>
@@ -1983,7 +2007,7 @@
         const classLabel = String(data.classNum || "").trim();
 
         const isRemedial = kind === "remedial";
-        const subject = isRemedial ? "استدراك" : "نتائج الفصل";
+        const subject = "مدرسة";
 
         const body = isRemedial
           ? [
@@ -2259,6 +2283,7 @@
 
         currentStudentPhotoDataUrl = data.studentPhoto || "";
         setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
+        if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         el("parent-school-num").value = data.schoolNum || "";
         el("parent-teacher-pin").value = data.teacherPin || "";
         if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
@@ -2521,6 +2546,9 @@
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
           if (!gearUnlockedForSession && el("gear-unlock-password")) el("gear-unlock-password").value = "";
+          if (el("gear-account-email")) el("gear-account-email").value = currentUser.email || currentProfile?.email || "";
+          if (el("gear-new-password")) el("gear-new-password").value = "";
+          if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
           if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30); }
         }
         setMsg(""); modal.classList.add("open");
@@ -2528,7 +2556,7 @@
 
       el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
         closeRelationPicker();
-        ["gear-unlock-password", "delete-account-password", "parent-login-password"].forEach((id) => { if (el(id)) el(id).value = ""; });
+        ["gear-unlock-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
         modal.classList.remove("open"); setMsg("");
       });
 
@@ -2542,6 +2570,7 @@
           await currentUser.reauthenticateWithCredential(cred);
           gearUnlockedForSession = true;
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
+          if (el("gear-account-email")) el("gear-account-email").value = currentUser.email || currentProfile?.email || "";
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 30);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
@@ -2638,6 +2667,36 @@
         const saveBtn = el("parent-save-cloud-btn"); saveBtn.disabled = true;
         try {
           await currentUser.getIdToken(true);
+
+          const nextAccountEmail = (el("gear-account-email")?.value || "").trim();
+          const currentAuthEmail = (currentUser.email || "").trim();
+          if (nextAccountEmail && nextAccountEmail !== currentAuthEmail) {
+            if (typeof currentUser.verifyBeforeUpdateEmail === "function") {
+              await currentUser.verifyBeforeUpdateEmail(nextAccountEmail);
+              showToast("تم إرسال رابط تأكيد للبريد الجديد");
+            } else {
+              await currentUser.updateEmail(nextAccountEmail);
+            }
+          }
+
+          const newPass = el("gear-new-password")?.value || "";
+          const newPassConfirm = el("gear-new-password-confirm")?.value || "";
+          if (newPass || newPassConfirm) {
+            if (newPass.length < 6) {
+              setMsg("كلمة المرور يجب أن تكون 6 أحرف على الأقل.", true);
+              saveBtn.disabled = false;
+              return;
+            }
+            if (newPass !== newPassConfirm) {
+              setMsg("كلمتا المرور غير متطابقتين.", true);
+              saveBtn.disabled = false;
+              return;
+            }
+            await currentUser.updatePassword(newPass);
+            if (el("gear-new-password")) el("gear-new-password").value = "";
+            if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
+          }
+
           const prev = currentProfile || {};
           const sameGroup = prev.schoolNum === schoolNum && prev.teacherPin === teacherPin;
           let studentNumber = prev.studentNumber;
@@ -2655,11 +2714,11 @@
 
           const profileUpdate = {
             uid: currentUser.uid,
-            email: currentUser.email,
+            email: nextAccountEmail || currentUser.email,
             schoolNum, teacherPin, teacherPin2, classNum, studentNumber,
             studentNumberFormatted: String(studentNumber),
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || currentUser.email).trim(),
+            guardianEmail: (el("gear-email-input")?.value || nextAccountEmail || currentUser.email).trim(),
             fullName, firstName: fullName, lastName,
             gender: el("gear-gender").value, dob, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
