@@ -849,7 +849,7 @@
                 <div id="gear-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">الخريطة (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
+                <div class="contact-slot-head"><span class="contact-slot-label">انسخ الرابط من جوجل ماب عندما تكون موجوداً في البيت، اضغط على النقطة الزرقاء وانسخ الرابط وضعه هنا</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
@@ -1108,7 +1108,7 @@
                 <div id="signup-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">الخريطة (تلقائي - الأخير دائماً)</span><span class="owner-tag father">المنزل</span></div>
+                <div class="contact-slot-head"><span class="contact-slot-label">انسخ الرابط من جوجل ماب عندما تكون موجوداً في البيت، اضغط على النقطة الزرقاء وانسخ الرابط وضعه هنا</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
@@ -1226,10 +1226,10 @@
           }
           firebaseReady = true;
         } else {
-          showFatalGateMessage("تعذر تحميل مكتبات Firebase. تحقق من الاتصال بالإنترنت.");
+          showFatalGateMessage("تعذر تحميل مكتبات الاتصال. تحقق من الاتصال بالإنترنت.");
         }
       } catch (err) {
-        showFatalGateMessage("تعذر تهيئة Firebase: " + (err && err.message ? err.message : ""));
+        showFatalGateMessage("تعذر تهيئة الخدمة: " + (err && err.message ? err.message : ""));
       }
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
@@ -1400,23 +1400,55 @@
 
         function getPoint(e) {
           const rect = canvas.getBoundingClientRect();
-          return { x: e.clientX - rect.left, y: e.clientY - rect.top, pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.8 };
+          return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            t: performance.now(),
+            pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55
+          };
         }
 
         function drawSmoothCurve() {
           const len = points.length;
           if (!len) return;
-          ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b";
-          if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 2.5, 0, Math.PI * 2); ctx.fill(); return; }
-          if (len === 2) {
-            ctx.lineWidth = Math.max(3.4, Math.min(5.8, 3.0 + points[1].pressure * 2.5));
-            ctx.beginPath(); ctx.moveTo(points[0].x, points[0].y); ctx.lineTo(points[1].x, points[1].y); ctx.stroke(); return;
+          ctx.fillStyle = "#08223b";
+          ctx.strokeStyle = "#08223b";
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+
+          if (len === 1) {
+            ctx.beginPath();
+            ctx.arc(points[0].x, points[0].y, 1.35, 0, Math.PI * 2);
+            ctx.fill();
+            return;
           }
+
+          if (len === 2) {
+            const p0 = points[0], p1 = points[1];
+            const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+            const dt = Math.max(1, p1.t - p0.t);
+            const velocity = dist / dt;
+            const dynamicW = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
+            ctx.lineWidth = dynamicW;
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.stroke();
+            return;
+          }
+
           const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
-          ctx.lineWidth = Math.max(3.6, Math.min(6.2, 3.2 + p2.pressure * 2.8));
+          const mid1x = (p0.x + p1.x) / 2, mid1y = (p0.y + p1.y) / 2;
+          const mid2x = (p1.x + p2.x) / 2, mid2y = (p1.y + p2.y) / 2;
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const dt = Math.max(1, p2.t - p1.t);
+          const velocity = dist / dt;
+          const dynamicW = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
+
+          ctx.lineWidth = dynamicW;
           ctx.beginPath();
-          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+          ctx.moveTo(mid1x, mid1y);
+          ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
           ctx.stroke();
         }
 
@@ -1425,7 +1457,11 @@
           if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) return;
           if (points.length >= 2) {
             const last = points[points.length - 1], prev = points[points.length - 2];
-            ctx.lineWidth = 4.2; ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(last.x, last.y); ctx.stroke();
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
+            ctx.lineTo(last.x, last.y);
+            ctx.stroke();
           }
           isDrawing = false; points = [];
           if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
@@ -1442,7 +1478,13 @@
           if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
           e.preventDefault();
           const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
-          for (const ev of coalesced) { points.push(getPoint(ev)); drawSmoothCurve(); }
+          for (const ev of coalesced) {
+            const nextPt = getPoint(ev);
+            const prevPt = points[points.length - 1];
+            if (prevPt && Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y) < 0.25) continue;
+            points.push(nextPt);
+            drawSmoothCurve();
+          }
         }, { passive: false });
 
         canvas.addEventListener("pointerup", endStroke);
@@ -1620,7 +1662,7 @@
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
         if (code === "auth/too-many-requests") return "تمت محاولات كثيرة، يرجى الانتظار قليلاً ثم المحاولة";
-        if (code === "permission-denied") return "تم رفض الصلاحية في Firestore. تأكد من تأكيد البريد الإلكتروني وقواعد الأمان.";
+        if (code === "permission-denied") return "تم رفض الصلاحية في قاعدة البيانات. تأكد من تأكيد البريد الإلكتروني وقواعد الأمان.";
         return err?.message ? `تعذر إتمام العملية (${code || "error"}): ${err.message}` : "تعذر إتمام العملية";
       }
 
@@ -1941,9 +1983,7 @@
         const classLabel = String(data.classNum || "").trim();
 
         const isRemedial = kind === "remedial";
-        const subject = isRemedial
-          ? `استدراك - ${studentFullName}`
-          : "نتائج الفصل";
+        const subject = isRemedial ? "استدراك" : "نتائج الفصل";
 
         const body = isRemedial
           ? [
@@ -2716,13 +2756,28 @@
           stopVerifyPolling();
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
 
+          try {
+            if (prev.studentNumber) {
+              await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
+            }
+          } catch (_) {}
+
+          try {
+            await db.collection(STUDENTS_COLLECTION).doc(uidToDelete).delete();
+          } catch (_) {}
+
+          let deletedViaCallable = false;
           if (functionsClient) {
-            const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
-            await callable({});
-            await auth.signOut();
+            try {
+              const callable = functionsClient.httpsCallable("deleteStudentAccountPermanent");
+              await callable({});
+              deletedViaCallable = true;
+            } catch (_) {}
+          }
+
+          if (deletedViaCallable) {
+            await auth.signOut().catch(() => {});
           } else {
-            await releaseStudentNumber(prev.schoolNum, prev.teacherPin, prev.studentNumber);
-            await db.collection(STUDENTS_COLLECTION).doc(uidToDelete).delete().catch(() => {});
             await currentUser.delete();
           }
 
@@ -2731,7 +2786,7 @@
           el("delete-account-password").value = "";
           modal.classList.remove("open");
           renderSessionState();
-          showToast("تم حذف الحساب نهائياً مع إيميله وبياناته");
+          showToast("تم حذف بياناتك بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { delBtn.disabled = false; }
       });
