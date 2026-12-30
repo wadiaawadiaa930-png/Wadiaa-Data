@@ -318,6 +318,7 @@
       display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
       background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap;
     }
+    .owner-tag:empty { display: none; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
     .owner-tag.results { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
@@ -646,19 +647,19 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
-            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="فتح تطبيق البريد برسالة استدراك جاهزة لبريد ولي الأمر">
+            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="فتح تطبيق البريد برسالة استدراك جاهزة لبريد الحساب">
               <svg viewBox="0 0 24 24" fill="#5b21b6">
                 <path d="M12 5.5c-2.5-1.6-5.7-2-9-1.5v14.5c3.3-.5 6.5-.1 9 1.5 2.5-1.6 5.7-2 9-1.5V4c-3.3-.5-6.5-.1-9 1.5zm0 12.6c-2.1-1.2-4.7-1.6-7.2-1.3V5.7c2.5-.3 5.1.1 7.2 1.3v11.1zm7.2-1.3c-2.5-.3-5.1.1-7.2 1.3V7c2.1-1.2 4.7-1.6 7.2-1.3v11.1z"/>
               </svg>
               <span class="social-btn-label">استدراك</span>
-              <span id="remedial-status-badge" class="owner-tag remedial">بريد الأب</span>
+              <span id="remedial-status-badge" class="owner-tag remedial"></span>
             </button>
-            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="فتح تطبيق البريد برسالة نتائج الفصل جاهزة لبريد ولي الأمر">
+            <button id="send-results-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="فتح تطبيق البريد برسالة نتائج الفصل جاهزة لبريد الحساب">
               <svg viewBox="0 0 24 24" fill="#0b2d4d">
                 <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5L14 3.5zM7.5 12h9v1.6h-9V12zm0 3.5h6.5v1.6H7.5v-1.6z"/>
               </svg>
               <span class="social-btn-label">إرسال النتائج</span>
-              <span id="results-status-badge" class="owner-tag results">بريد الولي</span>
+              <span id="results-status-badge" class="owner-tag results"></span>
             </button>
             <a id="home-maps-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
@@ -673,7 +674,7 @@
     </main>
   </div>
 
-  <!-- باقي النوافذ والنماذج كما هي دون تغيير -->
+  <!-- باقي النوافذ والنماذج -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -1892,11 +1893,12 @@
       }
 
       function resolveGuardianEmail(data = {}) {
+        const accountEmail = String(currentUser?.email || data.email || "").trim();
         const owner = data.emailOwner === "mother" ? "mother" : "father";
         const extras = Array.isArray(data.extraContacts) ? data.extraContacts : [];
         const ownerExtra = extras.find((item) => item && item.type === "email" && item.owner === owner && String(item.value || "").trim());
         if (ownerExtra) return String(ownerExtra.value).trim();
-        return String(data.guardianEmail || data.email || "").trim();
+        return String(data.guardianEmail || accountEmail || "").trim();
       }
 
       function buildMailtoUrl(toEmail, subject = "", body = "") {
@@ -1910,25 +1912,16 @@
       function openGuardianMailDraft(kind, data = {}) {
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
-          showToast("لا يوجد بريد إلكتروني مسجل لولي الأمر");
+          showToast("لا يوجد بريد إلكتروني مسجل في الحساب");
           return;
         }
         const firstName = String(data.fullName || data.firstName || "").trim();
         const lastName = String(data.lastName || "").trim();
         const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
         const teacher = getScannedTeacherContext();
-        const senderLabel = teacher.name || teacher.email || "الإدارة / المعلم";
         const classLabel = String(data.classNum || "").trim();
 
         const isRemedial = kind === "remedial";
-        const termResultsObject = {
-          student: studentFullName,
-          classNum: classLabel || "—",
-          termResults: data.termResults && typeof data.termResults === "object"
-            ? data.termResults
-            : { term: "الفصل", status: "جاهزة" }
-        };
-
         const subject = isRemedial
           ? `استدراك - ${studentFullName}`
           : `نتائج الفصل - ${studentFullName}`;
@@ -1937,15 +1930,12 @@
           ? [
               `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
-              "إشعار استدراك: ابنكم في المدرسة في حصة الاستدراك، يرجى التواصل مع الإدارة.",
-              `المرسل: ${senderLabel}`
+              "إشعار استدراك: ابنكم في المدرسة في حصة الاستدراك."
             ].filter(Boolean).join("\n")
           : [
               `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
-              "نتائج الفصل:",
-              JSON.stringify(termResultsObject.termResults, null, 2),
-              `المرسل: ${senderLabel}`
+              "تم استلام نتائج الفصل."
             ].filter(Boolean).join("\n");
 
         const mailtoUrl = buildMailtoUrl(parentEmail, subject, body);
@@ -1978,12 +1968,8 @@
         const parentEmail = resolveGuardianEmail(data);
         const enabled = Boolean(parentEmail);
 
-        if (resultsBadge) {
-          resultsBadge.textContent = enabled ? "بريد الولي" : "—";
-        }
-        if (remedialBadge) {
-          remedialBadge.textContent = enabled ? "بريد الأب" : "—";
-        }
+        if (resultsBadge) resultsBadge.textContent = "";
+        if (remedialBadge) remedialBadge.textContent = "";
 
         [resultsBtn, remedialBtn].forEach((btn) => {
           if (!btn) return;
