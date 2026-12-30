@@ -1658,22 +1658,41 @@
         return d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true;
       }
 
+      function getBaseCounterValue(docData = {}) {
+        const raw = docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0;
+        const num = Number(raw);
+        return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
+      }
+
+      function getEffectiveStepRate(docData = {}) {
+        const raw = docData.segmentDailyRate ?? docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate ?? DAILY_RATE_DZD;
+        const num = Number(raw);
+        return Number.isFinite(num) && num > 0 ? Math.round(num) : DAILY_RATE_DZD;
+      }
+
       function computeDailyCounterAmountDzd(docData = {}) {
-        const effectiveRate = Number(docData.dailyRate) > 0 ? Number(docData.dailyRate) : (Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate);
-        const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
-        const baseBalance = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0;
-        if (!running || isAccountSuspendedDoc(docData)) {
-          return Math.max(0, Math.round(baseBalance));
+        const baseBalance = getBaseCounterValue(docData);
+        const stepRate = getEffectiveStepRate(docData);
+        const counterRunning = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
+
+        if (!counterRunning || isAccountSuspendedDoc(docData)) {
+          return baseBalance;
         }
-        const anchor = toDateSafe(docData.counterSegmentStart) || toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate) || currentActivationDate || new Date();
+
+        const anchor = toDateSafe(docData.counterSegmentStart) || toDateSafe(docData.renewalDate) || toDateSafe(docData.activationDate);
+        if (!anchor) {
+          return baseBalance > 0 ? baseBalance : stepRate;
+        }
         currentActivationDate = anchor;
         const startOfAnchor = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate());
         const now = new Date();
         const startOfNow = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const daysElapsed = Math.max(0, Math.floor((startOfNow - startOfAnchor) / 86400000));
-        const segmentRate = Number(docData.segmentDailyRate) > 0 ? Number(docData.segmentDailyRate) : effectiveRate;
-        if (Number(docData.carryoverBalanceDzd) > 0) return Math.round(Number(docData.carryoverBalanceDzd) + daysElapsed * segmentRate);
-        return Math.max(segmentRate, Math.round((daysElapsed + 1) * segmentRate));
+
+        if (daysElapsed === 0) {
+          return baseBalance > 0 ? baseBalance : stepRate;
+        }
+        return Math.round(baseBalance + daysElapsed * stepRate);
       }
 
       function renderImgSafe(file, maxSize, quality, resolve, reject) {
@@ -1924,18 +1943,18 @@
         const isRemedial = kind === "remedial";
         const subject = isRemedial
           ? `استدراك - ${studentFullName}`
-          : `نتائج الفصل - ${studentFullName}`;
+          : "نتائج الفصل";
 
         const body = isRemedial
           ? [
               `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
-              "إشعار استدراك: ابنكم في المدرسة في حصة الاستدراك."
+              "إشعار استدراك: ابنكم في المدرسة في حصة استدراك"
             ].filter(Boolean).join("\n")
           : [
               `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
-              "تم استلام نتائج الفصل."
+              "تم استلام النتائج"
             ].filter(Boolean).join("\n");
 
         const mailtoUrl = buildMailtoUrl(parentEmail, subject, body);
@@ -1983,9 +2002,8 @@
       }
 
       function getFrozenOrCurrentAmount(docData = {}) {
-        if (docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null) return Number(docData.lastCounterDzd) || 0;
-        if (docData.dueAmountDzd !== undefined && docData.dueAmountDzd !== null) return Number(docData.dueAmountDzd) || 0;
-        if (docData.amountDzd !== undefined && docData.amountDzd !== null) return Number(docData.amountDzd) || 0;
+        const base = getBaseCounterValue(docData);
+        if (base > 0) return base;
         return currentDueAmountDzd;
       }
 
@@ -2090,12 +2108,25 @@
 
       function calculateAgeText(dobStr) {
         if (!dobStr) return "—";
-        const birth = new Date(dobStr + "T00:00:00");
+        const match = String(dobStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!match) return "—";
+        const birthYear = Number(match[1]);
+        const birthMonth = Number(match[2]);
+        const birthDay = Number(match[3]);
+        const birth = new Date(birthYear, birthMonth - 1, birthDay);
         if (Number.isNaN(birth.getTime())) return "—";
         const now = new Date();
-        let years = now.getFullYear() - birth.getFullYear(), months = now.getMonth() - birth.getMonth(), days = now.getDate() - birth.getDate();
-        if (days < 0) { months -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
-        if (months < 0) { years -= 1; months += 12; }
+        let years = now.getFullYear() - birthYear;
+        let months = now.getMonth() - (birthMonth - 1);
+        let days = now.getDate() - birthDay;
+        if (days < 0) {
+          months -= 1;
+          days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        }
+        if (months < 0) {
+          years -= 1;
+          months += 12;
+        }
         return years < 0 ? "—" : `${years} سنة، ${months} شهر، ${days} يوم`;
       }
 
@@ -2145,7 +2176,7 @@
 
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view"); el("card-content-wrap")?.classList.remove("hidden-view");
-        if (Number(data.dailyRate) > 0) currentDailyRate = Number(data.dailyRate);
+        currentDailyRate = getEffectiveStepRate(data);
         currentCounterRunning = data.counterRunning !== false;
         currentDueAmountDzd = computeDailyCounterAmountDzd(data);
         const gender = data.gender || "male";
@@ -2209,18 +2240,32 @@
 
       async function syncCounterTransitionInFirestore(uid, docData = {}) {
         if (!db || !uid || !currentUser?.emailVerified || isAccountSuspendedDoc(docData)) return;
-        const rate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
-        const running = globalCounterConfig.counterRunning !== false;
-        const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
+        const rate = getEffectiveStepRate(docData);
+        const running = (docData.counterRunning !== undefined ? docData.counterRunning !== false : true) && globalCounterConfig.counterRunning !== false;
         const prevRunning = docData.counterRunning !== false;
+        const prevRate = Number(docData.segmentDailyRate ?? docData.dailyRate ?? rate) || rate;
         const computedNow = computeDailyCounterAmountDzd(docData);
+        const nowIso = new Date().toISOString();
 
         const updates = {};
         let shouldWrite = false;
 
-        if (docData.resetCounterOnReactivate === true) {
-          const frozenBase = Math.max(0, Math.round(Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0) || 0));
-          const nowIso = new Date().toISOString();
+        if (docData.reactivateFromSuspension === true) {
+          const base = getBaseCounterValue(docData);
+          updates.reactivateFromSuspension = false;
+          updates.resetCounterOnReactivate = false;
+          updates.counterRunning = true;
+          updates.dailyRate = rate;
+          updates.segmentDailyRate = rate;
+          updates.carryoverBalanceDzd = base;
+          updates.accumulatedDzd = base;
+          updates.lastCounterDzd = base;
+          updates.dueAmountDzd = base;
+          updates.amountDzd = base;
+          updates.counterSegmentStart = nowIso;
+          shouldWrite = true;
+        } else if (docData.resetCounterOnReactivate === true) {
+          const frozenBase = getBaseCounterValue(docData);
           updates.resetCounterOnReactivate = false;
           updates.counterRunning = true;
           updates.dailyRate = rate;
@@ -2241,18 +2286,26 @@
           updates.amountDzd = computedNow;
           shouldWrite = true;
         } else if (running && rate !== prevRate) {
-          const nowIso = new Date().toISOString();
-          updates.dailyRate = rate; updates.segmentDailyRate = rate; updates.carryoverBalanceDzd = computedNow;
-          updates.accumulatedDzd = computedNow; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow;
+          updates.dailyRate = rate;
+          updates.segmentDailyRate = rate;
+          updates.carryoverBalanceDzd = computedNow;
+          updates.accumulatedDzd = computedNow;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
           updates.counterSegmentStart = nowIso;
           shouldWrite = true;
-        } else if (running && docData.lastCounterDzd !== undefined && docData.lastCounterDzd !== null && Number.isFinite(Number(docData.lastCounterDzd)) && Number(docData.lastCounterDzd) !== computedNow) {
-          updates.dailyRate = rate; updates.accumulatedDzd = computedNow; updates.lastCounterDzd = computedNow; updates.dueAmountDzd = computedNow; updates.amountDzd = computedNow;
+        } else if (running && getBaseCounterValue(docData) !== computedNow) {
+          updates.dailyRate = rate;
+          updates.accumulatedDzd = computedNow;
+          updates.lastCounterDzd = computedNow;
+          updates.dueAmountDzd = computedNow;
+          updates.amountDzd = computedNow;
           shouldWrite = true;
         }
 
         if (!shouldWrite) return;
-        const syncKey = `${uid}:${rate}:${running}:${computedNow}:${docData.resetCounterOnReactivate === true}`;
+        const syncKey = `${uid}:${rate}:${running}:${computedNow}:${docData.reactivateFromSuspension === true}:${docData.resetCounterOnReactivate === true}`;
         if (lastCounterSyncKey === syncKey) return;
         lastCounterSyncKey = syncKey;
         try { await db.collection(STUDENTS_COLLECTION).doc(uid).set(updates, { merge: true }); } catch {}
@@ -2295,6 +2348,7 @@
           carryoverBalanceDzd: 0,
           counterRunning: true,
           resetCounterOnReactivate: false,
+          reactivateFromSuspension: false,
           accumulatedDzd: startRate,
           amountDzd: startRate,
           lastCounterDzd: startRate,
