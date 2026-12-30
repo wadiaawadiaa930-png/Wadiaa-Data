@@ -697,14 +697,14 @@
 
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات الحساب (الإيميل وكلمة السر)</div>
+            <div class="settings-repo-head">بيانات الحساب</div>
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="gear-account-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني الحالي (يمكن تغييره)</label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
               <div>
-                <label for="gear-new-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة السر الجديدة (اختياري)</label>
+                <label for="gear-new-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة السر الجديدة</label>
                 <div class="password-input-wrap">
                   <input id="gear-new-password" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً لعدم التغيير" />
                   <button type="button" class="toggle-pass-btn" data-target="gear-new-password">إظهار</button>
@@ -873,7 +873,7 @@
                 <div id="gear-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">انسخ الرابط من جوجل ماب عندما تكون موجوداً في البيت، اضغط على النقطة الزرقاء وانسخ الرابط وضعه هنا</span><span class="owner-tag father">المنزل</span></div>
+                <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
@@ -1132,7 +1132,7 @@
                 <div id="signup-email-extras" class="extra-slots-wrap"></div>
               </div>
               <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">انسخ الرابط من جوجل ماب عندما تكون موجوداً في البيت، اضغط على النقطة الزرقاء وانسخ الرابط وضعه هنا</span><span class="owner-tag father">المنزل</span></div>
+                <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
@@ -2670,10 +2670,11 @@
 
           const nextAccountEmail = (el("gear-account-email")?.value || "").trim();
           const currentAuthEmail = (currentUser.email || "").trim();
+          let emailVerificationSent = false;
           if (nextAccountEmail && nextAccountEmail !== currentAuthEmail) {
             if (typeof currentUser.verifyBeforeUpdateEmail === "function") {
               await currentUser.verifyBeforeUpdateEmail(nextAccountEmail);
-              showToast("تم إرسال رابط تأكيد للبريد الجديد");
+              emailVerificationSent = true;
             } else {
               await currentUser.updateEmail(nextAccountEmail);
             }
@@ -2714,11 +2715,11 @@
 
           const profileUpdate = {
             uid: currentUser.uid,
-            email: nextAccountEmail || currentUser.email,
+            email: emailVerificationSent ? currentAuthEmail : (nextAccountEmail || currentAuthEmail),
             schoolNum, teacherPin, teacherPin2, classNum, studentNumber,
             studentNumberFormatted: String(studentNumber),
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || nextAccountEmail || currentUser.email).trim(),
+            guardianEmail: (el("gear-email-input")?.value || (emailVerificationSent ? currentAuthEmail : (nextAccountEmail || currentAuthEmail))).trim(),
             fullName, firstName: fullName, lastName,
             gender: el("gear-gender").value, dob, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
@@ -2740,7 +2741,12 @@
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(profileUpdate, { merge: true });
           currentProfile = { ...prev, ...profileUpdate };
           applyCardDataToUI(currentProfile);
-          setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
+          if (emailVerificationSent) {
+            const msg = "تم حفظ الإعدادات وإرسال رابط تأكيد للبريد الجديد. افتحه لتفعيل التغيير.";
+            setMsg(msg, false); showToast("تم إرسال رابط تأكيد للبريد الجديد");
+          } else {
+            setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
+          }
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { saveBtn.disabled = false; }
       });
