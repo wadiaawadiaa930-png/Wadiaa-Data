@@ -1136,6 +1136,7 @@
 
       const STUDENTS_COLLECTION = "students";
       const TEACHERS_COLLECTION = "school_teachers";
+      const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
       function showFatalGateMessage(msg) {
@@ -1475,14 +1476,22 @@
       bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
       bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
 
-      function buildStatusPill(rec) {
+      function pickSlotTime(rec, keys = []) {
+        if (!rec || typeof rec !== "object") return "";
+        for (const k of keys) {
+          const v = rec[k];
+          if (typeof v === "string" && v.trim()) return v.trim();
+        }
+        return "";
+      }
+
+      function buildStatusPill(rec, times = {}) {
         const rawStatus = String(rec?.status || rec?.state || "").trim();
-        const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "";
-        const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "";
-        if (!rec) return '<span class="status-pill empty">لا يوجد سجل</span>';
+        const hasAnyScan = Boolean(times.inAm || times.outAm || times.inPm || times.outPm);
+        if (!rec && !hasAnyScan) return '<span class="status-pill empty">لا يوجد سجل</span>';
         if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${rawStatus || "غائب"}</span>`;
         if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${rawStatus || "متأخر"}</span>`;
-        if (/حاضر|present/i.test(rawStatus) || inAm || inPm) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
+        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
         return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
       }
 
@@ -1491,9 +1500,13 @@
         const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
         if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
 
-        const recordsByDate = {};
-        if (profile.attendance && typeof profile.attendance === "object") Object.assign(recordsByDate, profile.attendance);
-        if (profile.dailyReports && typeof profile.dailyReports === "object") Object.assign(recordsByDate, profile.dailyReports);
+        let rec = null;
+        if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[safeDate]) {
+          rec = { ...(profile.attendance[safeDate] || {}) };
+        }
+        if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[safeDate]) {
+          rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
+        }
 
         if (db && currentUser?.uid) {
           try {
@@ -1503,18 +1516,51 @@
               .collection("attendance")
               .doc(safeDate)
               .get();
-            if (snap.exists) recordsByDate[safeDate] = snap.data();
+            if (snap.exists) rec = { ...(rec || {}), ...(snap.data() || {}) };
+          } catch (_) {}
+        }
+
+        const schoolNum = toPositiveInt(profile.schoolNum);
+        const studentNum = String(profile.studentNumber ?? profile.studentNumberFormatted ?? "").trim();
+        if (db && schoolNum && currentUser?.uid) {
+          try {
+            const logSnap = await db
+              .collection(ATTENDANCE_LOGS_COLLECTION)
+              .where("schoolNum", "==", schoolNum)
+              .where("dayKey", "==", safeDate)
+              .get();
+            if (logSnap && !logSnap.empty) {
+              const mergedFromLogs = {};
+              logSnap.docs.forEach((d) => {
+                const row = d.data() || {};
+                const sameUid = row.studentUid && row.studentUid === currentUser.uid;
+                const sameNum = studentNum && row.studentNum && String(row.studentNum).trim() === studentNum;
+                if (!sameUid && !sameNum) return;
+                const tStr = String(row.timeStr || row.timestamp || "").trim();
+                if (row.stageKey === "entry_morning" || row.morningEntryTime) mergedFromLogs.morningIn = row.morningEntryTime || tStr || mergedFromLogs.morningIn;
+                if (row.stageKey === "exit_morning"  || row.morningExitTime)  mergedFromLogs.morningOut = row.morningExitTime || tStr || mergedFromLogs.morningOut;
+                if (row.stageKey === "entry_evening" || row.eveningEntryTime) mergedFromLogs.eveningIn = row.eveningEntryTime || tStr || mergedFromLogs.eveningIn;
+                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  mergedFromLogs.eveningOut = row.eveningExitTime || tStr || mergedFromLogs.eveningOut;
+                if (row.status) mergedFromLogs.status = row.status;
+              });
+              if (Object.keys(mergedFromLogs).length) {
+                rec = { ...mergedFromLogs, ...(rec || {}) };
+                if (mergedFromLogs.morningIn && !rec.morningIn) rec.morningIn = mergedFromLogs.morningIn;
+                if (mergedFromLogs.morningOut && !rec.morningOut) rec.morningOut = mergedFromLogs.morningOut;
+                if (mergedFromLogs.eveningIn && !rec.eveningIn) rec.eveningIn = mergedFromLogs.eveningIn;
+                if (mergedFromLogs.eveningOut && !rec.eveningOut) rec.eveningOut = mergedFromLogs.eveningOut;
+              }
+            }
           } catch (_) {}
         }
 
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
 
-        const rec = recordsByDate[safeDate] || null;
-        const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "—";
-        const outAm = rec?.morningOut || rec?.outMorning || rec?.checkOutMorning || rec?.amOut || "—";
-        const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "—";
-        const outPm = rec?.eveningOut || rec?.outEvening || rec?.afternoonOut || rec?.pmOut || "—";
+        const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
+        const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
+        const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
+        const outPm = pickSlotTime(rec, ["eveningOut", "eveningExitTime", "outEvening", "afternoonOut", "pmOut"]);
 
         tbody.innerHTML = `
           <tr>
@@ -1524,7 +1570,7 @@
             <td>${outAm || "—"}</td>
             <td>${inPm || "—"}</td>
             <td>${outPm || "—"}</td>
-            <td>${buildStatusPill(rec)}</td>
+            <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
           </tr>
         `;
       }
