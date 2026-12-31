@@ -339,8 +339,9 @@
       background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm);
       padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
     }
+    .signature-img-display,
     .signature-vector-svg {
-      width: 100%; height: 98px; display: block;
+      width: 100%; height: 98px; display: block; object-fit: contain;
       background: #ffffff; border-radius: 8px; border: 1px solid #e2e8f0; padding: 4px;
     }
     .signature-card-caption {
@@ -1298,7 +1299,7 @@
       const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
-      const MAX_SIGNATURE_DATA_URL_CHARS = 450000;
+      const MAX_SIGNATURE_DATA_URL_CHARS = 520000;
       const DAILY_RATE_DZD = 5;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
       const RELATION_OPTIONS = [
@@ -1307,6 +1308,19 @@
         "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال",
         "قريب عائلة", "مرافق معتمد"
       ];
+
+      function slugPart(val = "", fallback = "student") {
+        const cleaned = String(val || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "");
+        return cleaned || fallback;
+      }
+
+      function buildRosterDocId(schoolNum, teacherPin) {
+        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
+      }
+
+      function normalizePinCandidate(val) {
+        return String(val ?? "").trim();
+      }
 
       function getScannedTeacherContext() {
         const params = new URLSearchParams(window.location.search || "");
@@ -1381,10 +1395,6 @@
         } catch (_) {}
 
         return fallback;
-      }
-
-      function normalizePinCandidate(val) {
-        return String(val ?? "").trim();
       }
 
       async function fetchTeacherInfoFromDb(docData = {}) {
@@ -1544,181 +1554,105 @@
       });
 
       /* =====================================================================
-         استخلاص الإمضاء فقط من الصورة (إزالة الظلال والحواف + مسارات متصلة)
+         استخلاص الإمضاء كما هو على الورقة بدون تقطيع (إزالة الظلال + قص الحبر)
          ===================================================================== */
-      function extractSignatureVectorFromImageData(imgData, srcW, srcH) {
-        const px = imgData.data;
-        const total = srcW * srcH;
-        const lum = new Float32Array(total);
-
-        for (let i = 0, p = 0; i < total; i += 1, p += 4) {
-          const a = px[p + 3];
-          lum[i] = a < 24 ? 255 : (0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2]);
-        }
-
-        const block = Math.max(16, Math.round(Math.min(srcW, srcH) / 10));
-        const bgCanvas = document.createElement("canvas");
-        bgCanvas.width = Math.max(1, Math.ceil(srcW / block));
-        bgCanvas.height = Math.max(1, Math.ceil(srcH / block));
-        const bgCtx = bgCanvas.getContext("2d");
-
-        const srcCanvas = document.createElement("canvas");
-        srcCanvas.width = srcW;
-        srcCanvas.height = srcH;
-        srcCanvas.getContext("2d").putImageData(imgData, 0, 0);
-
-        bgCtx.drawImage(srcCanvas, 0, 0, bgCanvas.width, bgCanvas.height);
-        const bgData = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height).data;
-
-        const mask = new Uint8Array(total);
-        for (let y = 0; y < srcH; y += 1) {
-          const by = Math.min(bgCanvas.height - 1, Math.floor(y / block));
-          for (let x = 0; x < srcW; x += 1) {
-            const bx = Math.min(bgCanvas.width - 1, Math.floor(x / block));
-            const bi = (by * bgCanvas.width + bx) * 4;
-            const bgLum = (0.299 * bgData[bi] + 0.587 * bgData[bi + 1] + 0.114 * bgData[bi + 2]) || 255;
-            const idx = y * srcW + x;
-            if (lum[idx] < bgLum * 0.68 && lum[idx] < 185) {
-              mask[idx] = 1;
-            }
-          }
-        }
-
-        const visited = new Uint8Array(total);
-        const keptMask = new Uint8Array(total);
-        let minX = srcW, minY = srcH, maxX = -1, maxY = -1;
-
-        for (let start = 0; start < total; start += 1) {
-          if (!mask[start] || visited[start]) continue;
-          const queue = [start];
-          const comp = [];
-          visited[start] = 1;
-          let touchesBorder = false;
-
-          for (let q = 0; q < queue.length; q += 1) {
-            const cur = queue[q];
-            comp.push(cur);
-            const cx = cur % srcW;
-            const cy = (cur - cx) / srcW;
-            if (cx <= 2 || cy <= 2 || cx >= srcW - 3 || cy >= srcH - 3) touchesBorder = true;
-
-            const neighbors = [
-              cy > 0 ? cur - srcW : -1,
-              cy < srcH - 1 ? cur + srcW : -1,
-              cx > 0 ? cur - 1 : -1,
-              cx < srcW - 1 ? cur + 1 : -1
-            ];
-            for (let n = 0; n < 4; n += 1) {
-              const ni = neighbors[n];
-              if (ni !== -1 && mask[ni] && !visited[ni]) {
-                visited[ni] = 1;
-                queue.push(ni);
-              }
-            }
-          }
-
-          if (touchesBorder && comp.length > total * 0.025) continue;
-          if (comp.length < 16) continue;
-
-          for (let i = 0; i < comp.length; i += 1) {
-            const idx = comp[i];
-            keptMask[idx] = 1;
-            const x = idx % srcW;
-            const y = (idx - x) / srcW;
-            if (x < minX) minX = x;
-            if (y < minY) minY = y;
-            if (x > maxX) maxX = x;
-            if (y > maxY) maxY = y;
-          }
-        }
-
-        if (maxX <= minX || maxY <= minY) return null;
-
-        const bw = Math.max(1, maxX - minX + 1);
-        const bh = Math.max(1, maxY - minY + 1);
-        const traced = new Uint8Array(total);
-        const strokes = [];
-        const step = Math.max(1, Math.round(Math.max(bw, bh) / 300));
-
-        const dirs = [
-          [step, 0], [0, step], [-step, 0], [0, -step],
-          [step, step], [-step, step], [step, -step], [-step, -step]
-        ];
-
-        for (let y = minY; y <= maxY; y += step) {
-          for (let x = minX; x <= maxX; x += step) {
-            const startIdx = y * srcW + x;
-            if (!keptMask[startIdx] || traced[startIdx]) continue;
-
-            const pts = [];
-            let cx = x, cy = y;
-            let guard = 0;
-
-            while (guard < 1600) {
-              guard += 1;
-              traced[cy * srcW + cx] = 1;
-              const pxNorm = 20 + ((cx - minX) / bw) * 600;
-              const pyNorm = 20 + ((cy - minY) / bh) * 200;
-              pts.push([Number(pxNorm.toFixed(1)), Number(pyNorm.toFixed(1))]);
-
-              let nextX = -1, nextY = -1;
-              for (let d = 0; d < dirs.length; d += 1) {
-                const nx = cx + dirs[d][0];
-                const ny = cy + dirs[d][1];
-                if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
-                const nIdx = ny * srcW + nx;
-                if (keptMask[nIdx] && !traced[nIdx]) {
-                  nextX = nx;
-                  nextY = ny;
-                  break;
-                }
-              }
-              if (nextX === -1) break;
-              cx = nextX;
-              cy = nextY;
-            }
-
-            if (pts.length >= 2) strokes.push(pts);
-          }
-        }
-
-        if (!strokes.length) return null;
-
-        const pathCommands = strokes.map((pts) => {
-          let d = `M ${pts[0][0]} ${pts[0][1]}`;
-          for (let i = 1; i < pts.length - 1; i += 1) {
-            const mx = ((pts[i][0] + pts[i + 1][0]) / 2).toFixed(1);
-            const my = ((pts[i][1] + pts[i + 1][1]) / 2).toFixed(1);
-            d += ` Q ${pts[i][0]} ${pts[i][1]} ${mx} ${my}`;
-          }
-          const last = pts[pts.length - 1];
-          d += ` L ${last[0]} ${last[1]}`;
-          return d;
+      async function extractCleanSignaturePngFromFile(file) {
+        if (!file) return "";
+        const rawUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
         });
 
-        return {
-          viewBox: "0 0 640 240",
-          strokeColor: "#08223b",
-          strokeWidth: 3.4,
-          paths: pathCommands
-        };
-      }
+        const img = await new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = rawUrl;
+        });
 
-      function vectorToSvgMarkup(vec, ariaLabel = "إمضاء ولي الأمر") {
-        if (!vec || !Array.isArray(vec.paths) || !vec.paths.length) return "";
-        const color = vec.strokeColor || "#08223b";
-        const width = vec.strokeWidth || 3.4;
-        const pathsHtml = vec.paths
-          .map((d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" />`)
-          .join("");
-        return `<svg class="signature-vector-svg" viewBox="${vec.viewBox || "0 0 640 240"}" role="img" aria-label="${ariaLabel}">${pathsHtml}</svg>`;
-      }
+        const maxSide = 1280;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round((img.width || 1) * scale));
+        const h = Math.max(1, Math.round((img.height || 1) * scale));
 
-      function vectorToDataUrl(vec) {
-        const svg = vectorToSvgMarkup(vec);
-        if (!svg) return "";
-        const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-        return url.length <= MAX_SIGNATURE_DATA_URL_CHARS ? url : "";
+        const srcCanvas = document.createElement("canvas");
+        srcCanvas.width = w;
+        srcCanvas.height = h;
+        const sCtx = srcCanvas.getContext("2d");
+        sCtx.drawImage(img, 0, 0, w, h);
+        const px = sCtx.getImageData(0, 0, w, h).data;
+
+        const block = Math.max(24, Math.round(Math.min(w, h) / 8));
+        const bgCanvas = document.createElement("canvas");
+        bgCanvas.width = Math.max(1, Math.ceil(w / block));
+        bgCanvas.height = Math.max(1, Math.ceil(h / block));
+        const bgCtx = bgCanvas.getContext("2d");
+        bgCtx.drawImage(srcCanvas, 0, 0, bgCanvas.width, bgCanvas.height);
+        const bgPx = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height).data;
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const oCtx = outCanvas.getContext("2d");
+        const outImg = oCtx.createImageData(w, h);
+        const outPx = outImg.data;
+
+        let minX = w, minY = h, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < h; y += 1) {
+          const by = Math.min(bgCanvas.height - 1, Math.floor(y / block));
+          for (let x = 0; x < w; x += 1) {
+            const bx = Math.min(bgCanvas.width - 1, Math.floor(x / block));
+            const bi = (by * bgCanvas.width + bx) * 4;
+            const bgLum = 0.299 * bgPx[bi] + 0.587 * bgPx[bi + 1] + 0.114 * bgPx[bi + 2];
+
+            const i = (y * w + x) * 4;
+            const a = px[i + 3];
+            if (a < 20) continue;
+            const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            const diff = bgLum - lum;
+
+            if (diff > 24 && lum < 212) {
+              const alpha = Math.min(255, Math.max(60, Math.round(((diff - 22) / 78) * 255)));
+              outPx[i] = 8;
+              outPx[i + 1] = 34;
+              outPx[i + 2] = 59;
+              outPx[i + 3] = alpha;
+              if (x < minX) minX = x;
+              if (y < minY) minY = y;
+              if (x > maxX) maxX = x;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        if (maxX <= minX || maxY <= minY) return "";
+        oCtx.putImageData(outImg, 0, 0);
+
+        const cwRaw = maxX - minX + 1;
+        const chRaw = maxY - minY + 1;
+        const pad = Math.max(12, Math.round(Math.max(cwRaw, chRaw) * 0.08));
+        const cx = Math.max(0, minX - pad);
+        const cy = Math.max(0, minY - pad);
+        const cw = Math.min(w - cx, cwRaw + pad * 2);
+        const ch = Math.min(h - cy, chRaw + pad * 2);
+
+        const finalCanvas = document.createElement("canvas");
+        finalCanvas.width = 640;
+        finalCanvas.height = 240;
+        const fCtx = finalCanvas.getContext("2d");
+
+        const fitScale = Math.min((640 - 32) / cw, (240 - 28) / ch);
+        const dw = cw * fitScale;
+        const dh = ch * fitScale;
+        const dx = (640 - dw) / 2;
+        const dy = (240 - dh) / 2;
+
+        fCtx.drawImage(outCanvas, cx, cy, cw, ch, dx, dy, dw, dh);
+        const pngUrl = finalCanvas.toDataURL("image/png");
+        return pngUrl.length <= MAX_SIGNATURE_DATA_URL_CHARS ? pngUrl : finalCanvas.toDataURL("image/jpeg", 0.85);
       }
 
       function parseVectorDataUrl(raw) {
@@ -1744,6 +1678,16 @@
         }
       }
 
+      function vectorToSvgMarkup(vec, ariaLabel = "إمضاء ولي الأمر") {
+        if (!vec || !Array.isArray(vec.paths) || !vec.paths.length) return "";
+        const color = vec.strokeColor || "#08223b";
+        const width = vec.strokeWidth || 3.4;
+        const pathsHtml = vec.paths
+          .map((d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" />`)
+          .join("");
+        return `<svg class="signature-vector-svg" viewBox="${vec.viewBox || "0 0 640 240"}" role="img" aria-label="${ariaLabel}">${pathsHtml}</svg>`;
+      }
+
       const activeSignaturePads = [];
 
       function createSignaturePad(canvasId, guideId, statusId) {
@@ -1752,10 +1696,10 @@
         const statusEl = statusId ? el(statusId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
-        let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingVectorUrl = "", activePointerId = null;
+        let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingImageUrl = "", activePointerId = null;
 
         function syncGuideState() {
-          const signed = Boolean(hasInk || pendingVectorUrl);
+          const signed = Boolean(hasInk || pendingImageUrl);
           if (guideEl) guideEl.classList.toggle("signed", signed);
           if (statusEl) {
             statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
@@ -1771,40 +1715,54 @@
           };
         }
 
-        function drawVectorOnCanvas(vec) {
-          if (!vec || !Array.isArray(vec.paths) || !vec.paths.length) return;
+        function drawImageUrlOnCanvas(dataUrl) {
           const { width, height } = getLogicalSize();
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, width, height);
 
-          const scale = Math.min(width / 640, height / 240);
-          const offsetX = (width - 640 * scale) / 2;
-          const offsetY = (height - 240 * scale) / 2;
-
-          ctx.save();
-          ctx.translate(offsetX, offsetY);
-          ctx.scale(scale, scale);
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.strokeStyle = vec.strokeColor || "#08223b";
-          ctx.lineWidth = vec.strokeWidth || 3.4;
-
-          for (const d of vec.paths) {
-            try {
-              ctx.stroke(new Path2D(d));
-            } catch (_) {}
+          const vec = parseVectorDataUrl(dataUrl);
+          if (vec) {
+            const scale = Math.min(width / 640, height / 240);
+            const offsetX = (width - 640 * scale) / 2;
+            const offsetY = (height - 240 * scale) / 2;
+            ctx.save();
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(scale, scale);
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.strokeStyle = vec.strokeColor || "#08223b";
+            ctx.lineWidth = vec.strokeWidth || 3.4;
+            for (const d of vec.paths) {
+              try { ctx.stroke(new Path2D(d)); } catch (_) {}
+            }
+            ctx.restore();
+            hasInk = true;
+            syncGuideState();
+            return;
           }
-          ctx.restore();
-          hasInk = true;
-          syncGuideState();
+
+          const img = new Image();
+          img.onload = () => {
+            const { width: w, height: h } = getLogicalSize();
+            const dprNow = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            const ratio = Math.min(w / (img.width || 1), h / (img.height || 1));
+            const dw = (img.width || 1) * ratio;
+            const dh = (img.height || 1) * ratio;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+            hasInk = true;
+            syncGuideState();
+          };
+          img.src = dataUrl;
         }
 
         function resizeCanvas(preserveExisting = true) {
           const { width, height } = getLogicalSize();
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           let snapshot = null;
-          if (preserveExisting && hasInk && !pendingVectorUrl) {
+          if (preserveExisting && hasInk && !pendingImageUrl) {
             snapshot = document.createElement("canvas");
             snapshot.width = canvas.width;
             snapshot.height = canvas.height;
@@ -1816,9 +1774,8 @@
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
           ctx.strokeStyle = "#08223b";
-          if (pendingVectorUrl) {
-            const vec = parseVectorDataUrl(pendingVectorUrl);
-            if (vec) drawVectorOnCanvas(vec);
+          if (pendingImageUrl) {
+            drawImageUrlOnCanvas(pendingImageUrl);
           } else if (snapshot && snapshot.width > 0 && snapshot.height > 0) {
             ctx.drawImage(snapshot, 0, 0, width, height);
           }
@@ -1897,7 +1854,7 @@
           }
           isDrawing = false;
           points = [];
-          pendingVectorUrl = "";
+          pendingImageUrl = "";
           if (activePointerId !== null) {
             try { canvas.releasePointerCapture(activePointerId); } catch {}
             activePointerId = null;
@@ -1914,7 +1871,7 @@
           try { canvas.setPointerCapture(e.pointerId); } catch {}
           isDrawing = true;
           hasInk = true;
-          pendingVectorUrl = "";
+          pendingImageUrl = "";
           syncGuideState();
           points = [getPoint(e)];
           drawSmoothCurve();
@@ -1948,7 +1905,7 @@
             hasInk = false;
             points = [];
             undoStack = [];
-            pendingVectorUrl = "";
+            pendingImageUrl = "";
             syncGuideState();
           },
           undo() {
@@ -1962,17 +1919,8 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, width, height);
             ctx.drawImage(prevSnap, 0, 0, width, height);
-            pendingVectorUrl = "";
+            pendingImageUrl = "";
             hasInk = undoStack.length > 0;
-            syncGuideState();
-          },
-          setFromVector(vec) {
-            if (!vec || !Array.isArray(vec.paths) || !vec.paths.length) return;
-            resizeCanvas(false);
-            pushUndoSnapshot();
-            this.clear();
-            pendingVectorUrl = vectorToDataUrl(vec);
-            drawVectorOnCanvas(vec);
             syncGuideState();
           },
           setFromDataUrl(dataUrl) {
@@ -1981,35 +1929,17 @@
               this.clear();
               return;
             }
-            const parsedVec = parseVectorDataUrl(clean);
-            if (parsedVec) {
-              this.setFromVector(parsedVec);
-              return;
-            }
-            const img = new Image();
-            img.onload = () => {
-              const workCanvas = document.createElement("canvas");
-              const w = Math.min(640, img.width || 640);
-              const h = Math.min(240, img.height || 240);
-              workCanvas.width = w;
-              workCanvas.height = h;
-              const wCtx = workCanvas.getContext("2d");
-              wCtx.drawImage(img, 0, 0, w, h);
-              const vec = extractSignatureVectorFromImageData(wCtx.getImageData(0, 0, w, h), w, h);
-              if (vec) this.setFromVector(vec);
-            };
-            img.src = clean;
+            resizeCanvas(false);
+            pushUndoSnapshot();
+            pendingImageUrl = clean;
+            hasInk = true;
+            drawImageUrlOnCanvas(clean);
+            syncGuideState();
           },
           toDataUrl() {
-            if (pendingVectorUrl) return pendingVectorUrl;
+            if (pendingImageUrl) return pendingImageUrl;
             if (!hasInk || !canvas.width || !canvas.height) return "";
-            const workCanvas = document.createElement("canvas");
-            workCanvas.width = 640;
-            workCanvas.height = 240;
-            const wCtx = workCanvas.getContext("2d");
-            wCtx.drawImage(canvas, 0, 0, 640, 240);
-            const vec = extractSignatureVectorFromImageData(wCtx.getImageData(0, 0, 640, 240), 640, 240);
-            return vec ? vectorToDataUrl(vec) : "";
+            return canvas.toDataURL("image/png");
           },
           resize: resizeCanvas
         };
@@ -2029,36 +1959,6 @@
         gear2: createSignaturePad("gear-sig2-canvas", "gear-sig2-guide", "gear-sig2-status")
       };
 
-      async function convertImageFileToSignatureVector(file) {
-        if (!file) return null;
-        const rawUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ""));
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-
-        const img = await new Promise((resolve, reject) => {
-          const im = new Image();
-          im.onload = () => resolve(im);
-          im.onerror = reject;
-          im.src = rawUrl;
-        });
-
-        const maxDim = 680;
-        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
-        const srcW = Math.max(1, Math.round((img.width || 1) * scale));
-        const srcH = Math.max(1, Math.round((img.height || 1) * scale));
-
-        const workCanvas = document.createElement("canvas");
-        workCanvas.width = srcW;
-        workCanvas.height = srcH;
-        const wCtx = workCanvas.getContext("2d");
-        wCtx.drawImage(img, 0, 0, srcW, srcH);
-
-        return extractSignatureVectorFromImageData(wCtx.getImageData(0, 0, srcW, srcH), srcW, srcH);
-      }
-
       function bindSignaturePhotoCapture(inputId, btnId, pad) {
         const fileInp = el(inputId);
         const btn = el(btnId);
@@ -2074,13 +1974,13 @@
           if (!file) return;
           try {
             showToast("جاري استخلاص الإمضاء...");
-            const vec = await convertImageFileToSignatureVector(file);
-            if (!vec) {
+            const cleanPng = await extractCleanSignaturePngFromFile(file);
+            if (!cleanPng) {
               showToast("لم يُعثر على إمضاء واضح في الصورة");
               return;
             }
-            pad.setFromVector(vec);
-            showToast("تم استخلاص الإمضاء ورسمه بخط متواصل");
+            pad.setFromDataUrl(cleanPng);
+            showToast("تم استخلاص الإمضاء بدون تقطيع");
           } catch (_) {
             showToast("تعذر معالجة الصورة");
           }
@@ -2142,9 +2042,10 @@
           const isMother = sig.owner === "mother";
           const ownerText = isMother ? "الأم" : "الأب";
           const vec = parseVectorDataUrl(sig.image);
-          const svgMarkup = vec ? vectorToSvgMarkup(vec, `إمضاء ولي الأمر (${ownerText})`) : "";
-          if (!svgMarkup) return "";
-          return `<div class="signature-card">${svgMarkup}<div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span></div></div>`;
+          const visualMarkup = vec
+            ? vectorToSvgMarkup(vec, `إمضاء ولي الأمر (${ownerText})`)
+            : `<img class="signature-img-display" src="${sig.image}" alt="إمضاء ولي الأمر (${ownerText})" />`;
+          return `<div class="signature-card">${visualMarkup}<div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${isMother ? "mother" : "father"}">${ownerText}</span></div></div>`;
         }).join("");
       }
 
@@ -2366,15 +2267,6 @@
         if (coordMatch) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${coordMatch[1]},${coordMatch[2]}`)}`;
         const query = raw || String(manualAddress || "").trim();
         return query ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}` : "";
-      }
-
-      function slugPart(val = "", fallback = "student") {
-        const cleaned = String(val || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "");
-        return cleaned || fallback;
-      }
-
-      function buildRosterDocId(schoolNum, teacherPin) {
-        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
