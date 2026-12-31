@@ -182,6 +182,11 @@
       font-family: inherit; font-size: 13px; font-weight: 800; outline: none;
     }
 
+    .teacher-meta-line {
+      margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted);
+      padding-inline-start: var(--label-lead);
+    }
+
     .teacher-contacts-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
     }
@@ -522,6 +527,7 @@
               <input id="teacher-last-name-view" type="text" readonly tabindex="-1" placeholder="—" />
             </div>
           </div>
+          <div id="teacher-lookup-status" class="teacher-meta-line">جاري التحقق من بيانات المعلم...</div>
 
           <div class="teacher-contacts-grid">
             <a id="teacher-phone-link" class="social-icon-btn disabled" href="tel:" rel="nofollow" tabindex="-1" aria-disabled="true">
@@ -542,10 +548,10 @@
         <hr class="section-divider" />
 
         <section class="attendance-strip">
-          <span class="card-section-title">التقرير الشهري للتلميذ</span>
+          <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب الشهري للتلميذ</span>
           <div class="report-header-bar">
             <div class="report-student-chip">
-              <span>التلميذ:</span>
+              <span id="report-student-label">التلميذ:</span>
               <span id="report-student-fullname">—</span>
             </div>
             <div class="report-controls-wrap">
@@ -557,7 +563,7 @@
           </div>
 
           <div class="daily-report-table-wrap">
-            <table class="daily-report-table" aria-label="جدول التقرير الشهري">
+            <table id="monthly-report-table" class="daily-report-table" aria-label="تقرير الحضور والغياب الشهري للتلميذ">
               <thead>
                 <tr>
                   <th>التاريخ</th>
@@ -583,6 +589,7 @@
     </main>
   </div>
 
+  <!-- باقي النوافذ والإعدادات كما هي -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -607,19 +614,19 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="auth-field" style="margin-bottom:8px;">
-              <label for="gear-account-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني الحالي</label>
+              <label for="gear-account-email">البريد الإلكتروني الحالي</label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
               <div>
-                <label for="gear-new-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة السر الجديدة</label>
+                <label for="gear-new-password">كلمة السر الجديدة</label>
                 <div class="password-input-wrap">
                   <input id="gear-new-password" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً لعدم التغيير" />
                   <button type="button" class="toggle-pass-btn" data-target="gear-new-password">إظهار</button>
                 </div>
               </div>
               <div>
-                <label for="gear-new-password-confirm" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة السر الجديدة</label>
+                <label for="gear-new-password-confirm">تأكيد كلمة السر الجديدة</label>
                 <div class="password-input-wrap">
                   <input id="gear-new-password-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر" />
                   <button type="button" class="toggle-pass-btn" data-target="gear-new-password-confirm">إظهار</button>
@@ -631,14 +638,14 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
-              <div><label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin-2" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-teacher-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
+              <div><label for="parent-school-num">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
+              <div><label for="parent-teacher-pin">PIN المعلم الأول (إجباري)</label><input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" /></div>
+              <div><label for="parent-teacher-pin-2">PIN المعلم الثاني (اختياري)</label><input id="parent-teacher-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
+              <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
               <div>
-                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
+                <label for="gear-class-num">المستوى الدراسي</label>
                 <select id="gear-class-num">
                   <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
                   <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
@@ -651,7 +658,7 @@
           <div class="photo-upload-box">
             <div id="gear-photo-preview" class="photo-preview-frame">صورة</div>
             <div class="photo-upload-actions">
-              <label for="gear-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
+              <label for="gear-photo-file">صورة التلميذ</label>
               <div class="photo-upload-row">
                 <input id="gear-photo-file" type="file" accept="image/*" style="font-size:11.5px;" />
                 <button id="gear-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button>
@@ -685,13 +692,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
             <div class="profile-grid">
-              <div><label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="gear-father-name" type="text" /></div>
-              <div><label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
-              <div><label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
+              <div><label for="gear-father-name">اسم الأب</label><input id="gear-father-name" type="text" /></div>
+              <div><label for="gear-mother-first">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
+              <div><label for="gear-mother-last">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label for="gear-father-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="gear-father-job" type="text" /></div>
-              <div><label for="gear-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="gear-mother-job" type="text" /></div>
+              <div><label for="gear-father-job">وظيفة الأب</label><input id="gear-father-job" type="text" /></div>
+              <div><label for="gear-mother-job">وظيفة الأم</label><input id="gear-mother-job" type="text" /></div>
             </div>
           </div>
 
@@ -699,19 +706,19 @@
             <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
             <div class="settings-row-inline">
               <div>
-                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
+                <label for="gear-blood-type">فصيلة الدم</label>
                 <select id="gear-blood-type" class="blood-compact" dir="ltr">
                   <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
                   <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-allergy">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-diseases">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="gear-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="gear-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -783,7 +790,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
-                <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
+                <label for="gear-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
 
@@ -806,9 +813,7 @@
                   </div>
                   <div class="signature-canvas-wrap">
                     <div class="signature-baseline"></div>
-                    <div id="gear-sig1-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
+                    <div id="gear-sig1-guide" class="signature-guide-overlay"><span class="signature-guide-hint">إمضي هنا بإصبعك</span></div>
                     <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
                   </div>
                 </div>
@@ -827,9 +832,7 @@
                   </div>
                   <div class="signature-canvas-wrap">
                     <div class="signature-baseline"></div>
-                    <div id="gear-sig2-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
+                    <div id="gear-sig2-guide" class="signature-guide-overlay"><span class="signature-guide-hint">إمضي هنا بإصبعك</span></div>
                     <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
                   </div>
                 </div>
@@ -868,7 +871,6 @@
             <div class="password-input-wrap"><input id="parent-login-password" type="password" required autocomplete="current-password" /><button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button></div>
           </div>
           <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
-
           <div class="recovery-box">
             <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">نسيت كلمة المرور</button>
           </div>
@@ -893,25 +895,25 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="profile-grid" style="grid-template-columns:1fr;">
-              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
+              <div><label for="parent-signup-email">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
             </div>
             <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
+              <div><label for="parent-signup-password">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
+              <div><label for="parent-signup-password-confirm">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
             </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات التمدرس</div>
             <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
+              <div><label for="parent-signup-school">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
+              <div><label for="parent-signup-pin">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" required /></div>
+              <div><label for="parent-signup-pin-2">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
+              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
               <div>
-                <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
+                <label for="signup-class-num">المستوى الدراسي</label>
                 <select id="signup-class-num">
                   <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
                   <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
@@ -924,7 +926,7 @@
           <div class="photo-upload-box">
             <div id="signup-photo-preview" class="photo-preview-frame">صورة</div>
             <div class="photo-upload-actions">
-              <label for="signup-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
+              <label for="signup-photo-file">صورة التلميذ</label>
               <div class="photo-upload-row"><input id="signup-photo-file" type="file" accept="image/*" style="font-size:11.5px;" /><button id="signup-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button></div>
             </div>
           </div>
@@ -952,13 +954,13 @@
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
             <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
+              <div><label for="signup-father-name">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
+              <div><label for="signup-mother-first">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
+              <div><label for="signup-mother-last">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
             </div>
             <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
+              <div><label for="signup-father-job">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
+              <div><label for="signup-mother-job">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
             </div>
           </div>
 
@@ -966,19 +968,19 @@
             <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
             <div class="settings-row-inline">
               <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
+                <label for="signup-blood-type">فصيلة الدم</label>
                 <select id="signup-blood-type" class="blood-compact" dir="ltr">
                   <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
                   <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="signup-allergy">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="signup-diseases">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="signup-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="signup-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -1050,7 +1052,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
-                <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
+                <label for="signup-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
 
@@ -1073,9 +1075,7 @@
                   </div>
                   <div class="signature-canvas-wrap">
                     <div class="signature-baseline"></div>
-                    <div id="signup-sig1-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
+                    <div id="signup-sig1-guide" class="signature-guide-overlay"><span class="signature-guide-hint">إمضي هنا بإصبعك</span></div>
                     <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
                   </div>
                 </div>
@@ -1094,9 +1094,7 @@
                   </div>
                   <div class="signature-canvas-wrap">
                     <div class="signature-baseline"></div>
-                    <div id="signup-sig2-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
+                    <div id="signup-sig2-guide" class="signature-guide-overlay"><span class="signature-guide-hint">إمضي هنا بإصبعك</span></div>
                     <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
                   </div>
                 </div>
@@ -1123,7 +1121,7 @@
       const authFormsWrapper = el("parent-auth-forms-wrapper");
 
       const STUDENTS_COLLECTION = "students";
-      const TEACHERS_COLLECTIONS = ["school_teachers", "school teacher"];
+      const TEACHERS_COLLECTION = "school_teachers";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
       function showFatalGateMessage(msg) {
@@ -1193,6 +1191,10 @@
         return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
+      function getStudentNoun(profile = {}) {
+        return profile?.gender === "female" ? "التلميذة" : "التلميذ";
+      }
+
       function getCurrentMonthYm() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -1225,6 +1227,7 @@
       }
 
       function buildParentMessageObject(profile = {}, teacher = {}) {
+        const noun = getStudentNoun(profile);
         const studentFirstName = String(profile.firstName || profile.fullName || "").trim();
         const studentLastName = String(profile.lastName || "").trim();
         const sender = "ولي الأمر";
@@ -1236,8 +1239,8 @@
           teacherEmail: String(teacher.email || "").trim(),
           teacherPhone: String(teacher.phone || "").trim(),
           teacherWhatsapp: String(teacher.whatsapp || teacher.phone || "").trim(),
-          subject: `رسالة من ${sender} — التلميذ: ${studentFirstName} ${studentLastName}`.trim(),
-          body: `المرسل: ${sender}\nاسم التلميذ: ${studentFirstName || "—"}\nلقب التلميذ: ${studentLastName || "—"}\n\nالرسالة:\n`
+          subject: `رسالة من ${sender} — ${noun}: ${studentFirstName} ${studentLastName}`.trim(),
+          body: `المرسل: ${sender}\nاسم ${noun}: ${studentFirstName || "—"}\nلقب ${noun}: ${studentLastName || "—"}\n\nالرسالة:\n`
         };
 
         const cleanWa = messageObj.teacherWhatsapp.replace(/\D/g, "");
@@ -1253,60 +1256,95 @@
         return messageObj;
       }
 
+      function parseTeacherDoc(d = {}) {
+        const fName = String(d.firstName || d.nameAr || "").trim();
+        const lName = String(d.lastName || d.familyName || d.surname || "").trim();
+        const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
+        let firstName = fName;
+        let lastName = lName;
+        if (!firstName && !lastName && full) {
+          const parts = full.split(/\s+/);
+          firstName = parts[0] || "";
+          lastName = parts.slice(1).join(" ");
+        } else if (!firstName && full) {
+          firstName = full;
+        }
+        const phone = String(d.phone || d.tel || d.teacherPhone || d.mobile || "").trim();
+        const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
+        const email = String(d.email || d.teacherEmail || d.mail || "").trim();
+        return {
+          firstName,
+          lastName,
+          phone,
+          whatsapp,
+          email,
+          found: Boolean(firstName || lastName || email || phone)
+        };
+      }
+
       async function fetchTeacherDetailsFromDb(docData = {}) {
         const schoolNum = toPositiveInt(docData.schoolNum);
         const pins = [toPositiveInt(docData.teacherPin), toPositiveInt(docData.teacherPin2)].filter((v) => v !== null);
-        const result = { firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
-        if (!db || !schoolNum || !pins.length) return result;
+        const result = { firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false, reason: "" };
+        if (!db || !schoolNum || !pins.length) {
+          result.reason = "أدخل رقم المدرسة وPIN المعلم الأول لجلب بيانات المعلم.";
+          return result;
+        }
 
-        for (const colName of TEACHERS_COLLECTIONS) {
-          const queries = [];
-          for (const pin of pins) {
-            queries.push(
-              db.collection(colName).doc(`${schoolNum}__${pin}`).get().catch(() => null),
-              db.collection(colName).doc(`${schoolNum}_${pin}`).get().catch(() => null),
-              db.collection(colName).doc(String(pin)).get().catch(() => null)
-            );
-            for (const field of ["pin", "PIN", "teacherPin", "code"]) {
-              queries.push(
-                db.collection(colName).where("schoolNum", "==", schoolNum).where(field, "==", pin).limit(1).get().catch(() => null)
-              );
-            }
-          }
+        const col = db.collection(TEACHERS_COLLECTION);
+        const docQueries = [];
+        for (const pin of pins) {
+          docQueries.push(
+            col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
+            col.doc(`${schoolNum}_${pin}`).get().catch(() => null),
+            col.doc(String(pin)).get().catch(() => null)
+          );
+        }
 
-          const snaps = await Promise.all(queries);
-          for (const snap of snaps) {
-            if (!snap) continue;
-            let d = null;
-            if (typeof snap.exists === "boolean" && snap.exists) d = snap.data();
-            else if (snap.docs && snap.docs.length) d = snap.docs[0].data();
-            if (!d) continue;
-
-            const fName = String(d.firstName || d.nameAr || "").trim();
-            const lName = String(d.lastName || d.familyName || d.surname || "").trim();
-            const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
-
-            if (fName || lName) {
-              result.firstName = fName || full;
-              result.lastName = lName;
-            } else if (full) {
-              const parts = full.split(/\s+/);
-              result.firstName = parts[0] || "";
-              result.lastName = parts.slice(1).join(" ");
-            }
-            result.phone = String(d.phone || d.tel || d.teacherPhone || "").trim();
-            result.whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || result.phone || "").trim();
-            result.email = String(d.email || d.teacherEmail || d.mail || "").trim();
-            result.found = Boolean(result.firstName || result.lastName || result.email || result.phone);
-            if (result.found) return result;
+        const docSnaps = await Promise.all(docQueries);
+        for (const snap of docSnaps) {
+          if (snap && snap.exists) {
+            const parsed = parseTeacherDoc(snap.data() || {});
+            if (parsed.found) return { ...parsed, reason: "" };
           }
         }
+
+        const schoolValues = [schoolNum, String(schoolNum)];
+        const fields = ["pin", "PIN", "teacherPin", "code"];
+        const queryPromises = [];
+        for (const sVal of schoolValues) {
+          for (const pin of pins) {
+            const pinValues = [pin, String(pin)];
+            for (const field of fields) {
+              for (const pVal of pinValues) {
+                queryPromises.push(
+                  col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
+                );
+              }
+            }
+          }
+        }
+
+        const querySnaps = await Promise.all(queryPromises);
+        for (const snap of querySnaps) {
+          if (snap && snap.docs && snap.docs.length) {
+            const parsed = parseTeacherDoc(snap.docs[0].data() || {});
+            if (parsed.found) return { ...parsed, reason: "" };
+          }
+        }
+
+        result.reason = "لم يتم العثور على معلم مطابق لرقم المدرسة وPIN المدخلين.";
         return result;
       }
 
       function renderTeacherCard(teacher, profile = {}) {
         if (el("teacher-first-name-view")) el("teacher-first-name-view").value = teacher.firstName || "—";
         if (el("teacher-last-name-view")) el("teacher-last-name-view").value = teacher.lastName || "—";
+        if (el("teacher-lookup-status")) {
+          el("teacher-lookup-status").textContent = teacher.found
+            ? `تم جلب بيانات المعلم${teacher.email ? " • " + teacher.email : ""}`
+            : (teacher.reason || "لا توجد بيانات معلم مسجلة حالياً.");
+        }
 
         const msgObj = buildParentMessageObject(profile, teacher);
         const cleanPhone = msgObj.teacherPhone.replace(/[^+\d]/g, "");
@@ -1330,15 +1368,17 @@
           const schoolNum = toPositiveInt(schoolEl.value);
           const teacherPin = toPositiveInt(pinEl.value);
           const teacherPin2 = toPositiveInt(pin2El?.value);
-          if (!schoolNum || !teacherPin) return;
+          if (!schoolNum || !teacherPin) {
+            renderTeacherCard({ found: false, reason: "أدخل رقم المدرسة وPIN المعلم الأول." }, currentProfile || {});
+            return;
+          }
 
           const currentSeq = ++reqSeq;
+          if (el("teacher-lookup-status")) el("teacher-lookup-status").textContent = "جاري جلب بيانات المعلم...";
           timer = setTimeout(async () => {
             const teacher = await fetchTeacherDetailsFromDb({ schoolNum, teacherPin, teacherPin2 });
             if (currentSeq !== reqSeq) return;
-            if (teacher.found) {
-              renderTeacherCard(teacher, currentProfile || {});
-            }
+            renderTeacherCard(teacher, currentProfile || {});
           }, 300);
         };
 
@@ -1348,9 +1388,6 @@
           node.addEventListener("change", trigger);
         });
       }
-
-      bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "parent-signup-pin-2");
-      bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "parent-teacher-pin-2");
 
       function buildStatusPill(rec) {
         const rawStatus = String(rec?.status || rec?.state || "").trim();
@@ -1368,8 +1405,20 @@
         const daysCount = getDaysInMonth(safeYm);
         const maxDay = getProgressiveMaxDay(safeYm);
         const todayIso = getTodayIsoDate();
+        const noun = getStudentNoun(profile);
         const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
 
+        const reportTitle = `تقرير الحضور والغياب الشهري ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`.replace("للتلميذ", `ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`);
+        const dynamicTitle = `تقرير الحضور والغياب الشهري ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`;
+        const finalTitle = noun === "التلميذة"
+          ? "تقرير الحضور والغياب الشهري للتلميذة"
+          : "تقرير الحضور والغياب الشهري للتلميذ";
+        void reportTitle;
+        void dynamicTitle;
+
+        if (el("monthly-report-title")) el("monthly-report-title").textContent = finalTitle;
+        if (el("monthly-report-table")) el("monthly-report-table").setAttribute("aria-label", finalTitle);
+        if (el("report-student-label")) el("report-student-label").textContent = `${noun}:`;
         if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
         if (el("month-cycle-badge")) {
           el("month-cycle-badge").textContent = maxDay > 0 ? `1 - ${maxDay} / ${daysCount}` : `0 / ${daysCount}`;
@@ -1434,8 +1483,8 @@
         if (el("report-status-note")) {
           el("report-status-note").textContent =
             maxDay === daysCount
-              ? `اكتملت لائحة ${safeYm} (${daysCount} يوماً)، وستبدأ من اليوم 1 في الشهر التالي.`
-              : `اللائحة التدريجية لشهر ${safeYm}: من اليوم 1 إلى اليوم ${maxDay} (تزيد تلقائياً كل يوم).`;
+              ? `اكتملت لائحة ${noun} لشهر ${safeYm} (${daysCount} يوماً)، وستبدأ من اليوم 1 في الشهر التالي.`
+              : `اللائحة التدريجية ل${noun} لشهر ${safeYm}: من اليوم 1 إلى اليوم ${maxDay} (تزيد تلقائياً كل يوم).`;
         }
       }
 
@@ -1476,6 +1525,14 @@
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
       let lastTeacherCacheKey = "";
+
+      bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "parent-signup-pin-2");
+      bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "parent-teacher-pin-2");
+
+      el("gear-gender")?.addEventListener("change", () => {
+        const nextProfile = { ...(currentProfile || {}), gender: el("gear-gender").value };
+        loadMonthlyAttendanceReport(monthPicker?.value || getCurrentMonthYm(), nextProfile);
+      });
 
       function savePendingDraft(uid, draftObj) {
         pendingDraftMemory = { uid, data: draftObj };
@@ -1779,7 +1836,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) yearEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
@@ -2032,7 +2089,7 @@
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
 
-        const teacherKey = `${data.schoolNum || ""}|${data.teacherPin || ""}|${data.teacherPin2 || ""}|${data.firstName || ""}|${data.lastName || ""}`;
+        const teacherKey = `${data.schoolNum || ""}|${data.teacherPin || ""}|${data.teacherPin2 || ""}|${data.firstName || ""}|${data.lastName || ""}|${data.gender || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
           fetchTeacherDetailsFromDb(data).then((teacher) => {
