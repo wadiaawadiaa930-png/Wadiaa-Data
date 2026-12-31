@@ -148,6 +148,28 @@
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
+    .teachers-switcher-strip {
+      padding: 12px; margin-bottom: 12px; border-radius: var(--radius-md);
+      background: #f0f9ff; border: 1px solid #bae6fd;
+    }
+    .teachers-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px;
+    }
+    .teacher-selector-card {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid #cbd5e1; background: #ffffff; color: var(--navy);
+      font-family: inherit; text-align: start; cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .teacher-selector-card:hover { border-color: var(--teal); }
+    .teacher-selector-card.active {
+      border-color: var(--navy); background: #e6f4f1;
+      box-shadow: 0 6px 14px rgba(11, 45, 77, 0.10);
+    }
+    .teacher-selector-name { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .teacher-selector-pin { font-size: 11px; font-weight: 800; color: #0f766e; direction: ltr; }
+
     .identity-strip,
     .attendance-strip {
       padding: 12px; margin-bottom: 12px; border-radius: var(--radius-md);
@@ -211,29 +233,16 @@
       display: inline-flex; align-items: center; gap: 6px;
     }
     .report-controls-wrap {
-      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .month-nav-btn {
-      height: 34px; padding: 0 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
-      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .month-nav-btn:hover { border-color: var(--teal); background: #f0fdf9; }
-    .report-month-input {
-      height: 34px; padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--teal);
-      background: #f0fdf9; color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 800;
+    .report-day-input {
+      height: 36px; padding: 4px 12px; border-radius: 8px; border: 1.5px solid var(--teal);
+      background: #f0fdf9; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800;
       outline: none; direction: ltr; cursor: pointer;
-    }
-    .month-meta-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
-    }
-    .month-meta-pill.closed {
-      background: #fef3c7; color: #92400e; border-color: #fcd34d;
     }
 
     .daily-report-table-wrap {
-      width: 100%; max-height: 360px; overflow: auto; border-radius: var(--radius-sm);
+      width: 100%; overflow: auto; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff;
     }
     .daily-report-table {
@@ -241,14 +250,12 @@
       font-size: 12px;
     }
     .daily-report-table th {
-      position: sticky; top: 0; z-index: 2;
       background: var(--navy); color: #ffffff; padding: 9px 6px; font-weight: 800; white-space: nowrap;
     }
     .daily-report-table td {
-      padding: 9px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; color: var(--text);
+      padding: 10px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; color: var(--text);
       white-space: nowrap;
     }
-    .daily-report-table tr.is-today td { background: #f0fdf9; }
     .roster-badge {
       display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
       background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe;
@@ -262,9 +269,22 @@
     .status-pill.late { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .status-pill.empty { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-    .report-note {
-      margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center;
+    .pins-dynamic-list {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 8px;
     }
+    .pin-dynamic-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center;
+    }
+    .pin-first-row {
+      display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end;
+    }
+    .add-pin-plus-btn {
+      height: var(--field-h); padding: 0 12px; border-radius: var(--radius-sm);
+      border: 1px solid #0f766e; background: #f0fdf9; color: #0f766e;
+      font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .add-pin-plus-btn:hover { background: #ccfbf1; }
 
     .dob-dmy-wrap {
       display: grid; grid-template-columns: 1fr 1fr 1.35fr auto; gap: 6px; align-items: center; direction: ltr;
@@ -386,7 +406,7 @@
     .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn:disabled, .auth-delete-btn:disabled, .auth-logout-btn:disabled, .auth-close-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
+    .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid > div, .profile-grid > input, .profile-grid-2 > div, .profile-grid-2 > input { min-width: 0; width: 100%; }
 
@@ -502,7 +522,7 @@
           <div class="banner-text">
             <span class="banner-en">WADIAA</span>
             <span class="banner-ar">وديعة</span>
-            <span id="card-role-subtitle" class="banner-sub">معلومات المعلم والتقرير الشهري</span>
+            <span id="card-role-subtitle" class="banner-sub">معلومات المعلم والتقرير اليومي</span>
           </div>
           <div class="banner-right">
             <span id="main-status-led" class="state-led-dot verified" aria-hidden="true"></span>
@@ -514,6 +534,11 @@
             </button>
           </div>
         </header>
+
+        <section id="teachers-switcher-strip" class="teachers-switcher-strip hidden-view">
+          <span class="card-section-title">قائمة المعلمين (اختر معلم لفتح واجهته)</span>
+          <div id="teachers-cards-grid" class="teachers-cards-grid"></div>
+        </section>
 
         <section class="identity-strip">
           <span class="card-section-title">بيانات المعلم</span>
@@ -548,22 +573,19 @@
         <hr class="section-divider" />
 
         <section class="attendance-strip">
-          <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب الشهري للتلميذ</span>
+          <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب اليومي</span>
           <div class="report-header-bar">
             <div class="report-student-chip">
-              <span id="report-student-label">التلميذ:</span>
               <span id="report-student-fullname">—</span>
             </div>
             <div class="report-controls-wrap">
-              <button id="prev-month-btn" class="month-nav-btn" type="button" title="الشهر السابق">السابق</button>
-              <input id="attendance-month-picker" class="report-month-input" type="month" dir="ltr" />
-              <button id="next-month-btn" class="month-nav-btn" type="button" title="الشهر التالي">التالي</button>
-              <span id="month-cycle-badge" class="month-meta-pill">1 - 31</span>
+              <label for="attendance-day-picker" style="font-size:12px; font-weight:800; color:var(--navy);">التاريخ:</label>
+              <input id="attendance-day-picker" class="report-day-input" type="date" dir="ltr" />
             </div>
           </div>
 
           <div class="daily-report-table-wrap">
-            <table id="monthly-report-table" class="daily-report-table" aria-label="تقرير الحضور والغياب الشهري للتلميذ">
+            <table id="monthly-report-table" class="daily-report-table" aria-label="تقرير الحضور والغياب اليومي">
               <thead>
                 <tr>
                   <th>التاريخ</th>
@@ -578,18 +600,16 @@
               </thead>
               <tbody id="monthly-report-tbody">
                 <tr>
-                  <td colspan="8">جاري تحميل اللائحة الشهرية...</td>
+                  <td colspan="8">جاري تحميل السجل...</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div id="report-status-note" class="report-note">تبدأ اللائحة من اليوم 1 وتُغلق عند آخر يوم في الشهر (28/29/30/31) لتبدأ من جديد في الشهر التالي.</div>
         </section>
       </div>
     </main>
   </div>
 
-  <!-- باقي النوافذ والإعدادات كما هي -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
@@ -639,9 +659,15 @@
             <div class="settings-repo-head">الربط والحساب</div>
             <div class="profile-grid">
               <div><label for="parent-school-num">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin">PIN المعلم الأول (إجباري)</label><input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin-2">PIN المعلم الثاني (اختياري)</label><input id="parent-teacher-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
+              <div>
+                <label for="parent-teacher-pin">PIN المعلم الأول (إجباري)</label>
+                <div class="pin-first-row">
+                  <input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" />
+                  <button type="button" class="add-pin-plus-btn" data-add-pin-container="gear-extra-pins-list" title="إضافة رقم PIN لمعلم آخر">+</button>
+                </div>
+              </div>
             </div>
+            <div id="gear-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
               <div>
@@ -691,7 +717,7 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
-            <div class="profile-grid">
+            <div class="profile-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
               <div><label for="gear-father-name">اسم الأب</label><input id="gear-father-name" type="text" /></div>
               <div><label for="gear-mother-first">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
               <div><label for="gear-mother-last">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
@@ -882,7 +908,7 @@
               <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل بيانات الحساب والبريد الإلكتروني وكلمة المرور.</li>
-                <li>أدخل رقم المدرسة وPIN المعلم الأول كأرقام (يتم جلب بيانات المعلم تلقائياً).</li>
+                <li>أدخل رقم المدرسة وPIN المعلم الأول (ويمكنك إضافة أرقام PIN أخرى بزر +).</li>
                 <li>أدخل معلومات التلميذ والوالدين وإمضاء ولي الأمر بالرسم المباشر.</li>
                 <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
@@ -907,9 +933,15 @@
             <div class="settings-repo-head">بيانات التمدرس</div>
             <div class="profile-grid">
               <div><label for="parent-signup-school">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
-              <div><label for="parent-signup-pin">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" required /></div>
-              <div><label for="parent-signup-pin-2">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="number" min="1" step="1" inputmode="numeric" placeholder="اختياري" dir="ltr" /></div>
+              <div>
+                <label for="parent-signup-pin">PIN المعلم الأول (إجباري)</label>
+                <div class="pin-first-row">
+                  <input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" required />
+                  <button type="button" class="add-pin-plus-btn" data-add-pin-container="signup-extra-pins-list" title="إضافة رقم PIN لمعلم آخر">+</button>
+                </div>
+              </div>
             </div>
+            <div id="signup-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
               <div>
@@ -953,7 +985,7 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الوالدين</div>
-            <div class="profile-grid">
+            <div class="profile-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
               <div><label for="signup-father-name">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
               <div><label for="signup-mother-first">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
               <div><label for="signup-mother-last">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
@@ -1191,72 +1223,95 @@
         return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
       }
 
-      function getStudentNoun(profile = {}) {
-        return profile?.gender === "female" ? "التلميذة" : "التلميذ";
-      }
-
-      function getCurrentMonthYm() {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      }
-
       function getTodayIsoDate() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
-      function shiftMonthYm(ym, delta) {
-        const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
-        const base = m ? new Date(Number(m[1]), Number(m[2]) - 1 + delta, 1) : new Date();
-        return `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}`;
+      function collectPinsFromForm(firstPinInputId, extraListId) {
+        const pins = [];
+        const first = toPositiveInt(el(firstPinInputId)?.value);
+        if (first) pins.push(first);
+        el(extraListId)?.querySelectorAll("input[data-extra-pin]").forEach((inp) => {
+          const p = toPositiveInt(inp.value);
+          if (p && !pins.includes(p)) pins.push(p);
+        });
+        return pins;
       }
 
-      function getDaysInMonth(ym) {
-        const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
-        if (!m) return 30;
-        return new Date(Number(m[1]), Number(m[2]), 0).getDate();
+      function addExtraPinRow(containerId, value = "", indexLabel = null) {
+        const container = el(containerId);
+        if (!container) return;
+        const count = container.querySelectorAll(".pin-dynamic-row").length + 2;
+        const row = document.createElement("div");
+        row.className = "pin-dynamic-row";
+
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.min = "1";
+        inp.step = "1";
+        inp.inputMode = "numeric";
+        inp.dir = "ltr";
+        inp.dataset.extraPin = "1";
+        inp.placeholder = `PIN المعلم ${indexLabel || count}`;
+        if (value) inp.value = String(value);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "remove-slot-btn";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          row.remove();
+          triggerPinsLookupFromContainer(containerId);
+        });
+
+        row.append(inp, delBtn);
+        container.appendChild(row);
+        return inp;
       }
 
-      function getProgressiveMaxDay(ym) {
-        const nowYm = getCurrentMonthYm();
-        const todayDay = new Date().getDate();
-        const daysInMonth = getDaysInMonth(ym);
-        if (ym < nowYm) return daysInMonth;
-        if (ym > nowYm) return 0;
-        return Math.min(todayDay, daysInMonth);
+      function populateExtraPins(containerId, pinsList = []) {
+        const container = el(containerId);
+        if (!container) return;
+        container.innerHTML = "";
+        (pinsList || []).slice(1).forEach((pin, idx) => {
+          const p = toPositiveInt(pin);
+          if (p) addExtraPinRow(containerId, p, idx + 2);
+        });
       }
+
+      document.querySelectorAll("[data-add-pin-container]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const containerId = btn.dataset.addPinContainer;
+          const inp = addExtraPinRow(containerId);
+          inp?.focus();
+          triggerPinsLookupFromContainer(containerId);
+        });
+      });
 
       function buildParentMessageObject(profile = {}, teacher = {}) {
-        const noun = getStudentNoun(profile);
-        const studentFirstName = String(profile.firstName || profile.fullName || "").trim();
-        const studentLastName = String(profile.lastName || "").trim();
+        const firstName = String(profile.firstName || profile.fullName || "").trim();
+        const lastName = String(profile.lastName || "").trim();
         const sender = "ولي الأمر";
 
-        const messageObj = {
+        const subject = `${sender} — ${firstName} ${lastName}`.trim();
+        const body = "";
+
+        const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
+        const cleanMail = String(teacher.email || "").trim();
+
+        return {
           sender,
-          studentFirstName,
-          studentLastName,
-          teacherEmail: String(teacher.email || "").trim(),
-          teacherPhone: String(teacher.phone || "").trim(),
-          teacherWhatsapp: String(teacher.whatsapp || teacher.phone || "").trim(),
-          subject: `رسالة من ${sender} — ${noun}: ${studentFirstName} ${studentLastName}`.trim(),
-          body: `المرسل: ${sender}\nاسم ${noun}: ${studentFirstName || "—"}\nلقب ${noun}: ${studentLastName || "—"}\n\nالرسالة:\n`
+          firstName,
+          lastName,
+          subject,
+          body,
+          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
+          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
         };
-
-        const cleanWa = messageObj.teacherWhatsapp.replace(/\D/g, "");
-        const cleanMail = messageObj.teacherEmail;
-
-        messageObj.whatsappUrl = cleanWa
-          ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(messageObj.body)}`
-          : "";
-        messageObj.mailtoUrl = cleanMail
-          ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(messageObj.subject)}&body=${encodeURIComponent(messageObj.body)}`
-          : "";
-
-        return messageObj;
       }
 
-      function parseTeacherDoc(d = {}) {
+      function parseTeacherDoc(d = {}, pinFallback = null) {
         const fName = String(d.firstName || d.nameAr || "").trim();
         const lName = String(d.lastName || d.familyName || d.surname || "").trim();
         const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
@@ -1272,7 +1327,9 @@
         const phone = String(d.phone || d.tel || d.teacherPhone || d.mobile || "").trim();
         const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
         const email = String(d.email || d.teacherEmail || d.mail || "").trim();
+        const pin = toPositiveInt(d.pin || d.PIN || d.teacherPin || pinFallback);
         return {
+          pin,
           firstName,
           lastName,
           phone,
@@ -1282,30 +1339,20 @@
         };
       }
 
-      async function fetchTeacherDetailsFromDb(docData = {}) {
-        const schoolNum = toPositiveInt(docData.schoolNum);
-        const pins = [toPositiveInt(docData.teacherPin), toPositiveInt(docData.teacherPin2)].filter((v) => v !== null);
-        const result = { firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false, reason: "" };
-        if (!db || !schoolNum || !pins.length) {
-          result.reason = "أدخل رقم المدرسة وPIN المعلم الأول لجلب بيانات المعلم.";
-          return result;
-        }
+      async function fetchSingleTeacherByPin(schoolNum, pin) {
+        const fallback = { pin, firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
+        if (!db || !schoolNum || !pin) return fallback;
 
         const col = db.collection(TEACHERS_COLLECTION);
-        const docQueries = [];
-        for (const pin of pins) {
-          docQueries.push(
-            col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
-            col.doc(`${schoolNum}_${pin}`).get().catch(() => null),
-            col.doc(String(pin)).get().catch(() => null)
-          );
-        }
-
-        const docSnaps = await Promise.all(docQueries);
+        const docSnaps = await Promise.all([
+          col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
+          col.doc(`${schoolNum}_${pin}`).get().catch(() => null),
+          col.doc(String(pin)).get().catch(() => null)
+        ]);
         for (const snap of docSnaps) {
           if (snap && snap.exists) {
-            const parsed = parseTeacherDoc(snap.data() || {});
-            if (parsed.found) return { ...parsed, reason: "" };
+            const parsed = parseTeacherDoc(snap.data() || {}, pin);
+            if (parsed.found) return parsed;
           }
         }
 
@@ -1313,81 +1360,141 @@
         const fields = ["pin", "PIN", "teacherPin", "code"];
         const queryPromises = [];
         for (const sVal of schoolValues) {
-          for (const pin of pins) {
-            const pinValues = [pin, String(pin)];
-            for (const field of fields) {
-              for (const pVal of pinValues) {
-                queryPromises.push(
-                  col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
-                );
-              }
+          for (const field of fields) {
+            for (const pVal of [pin, String(pin)]) {
+              queryPromises.push(
+                col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
+              );
             }
           }
         }
-
         const querySnaps = await Promise.all(queryPromises);
         for (const snap of querySnaps) {
           if (snap && snap.docs && snap.docs.length) {
-            const parsed = parseTeacherDoc(snap.docs[0].data() || {});
-            if (parsed.found) return { ...parsed, reason: "" };
+            const parsed = parseTeacherDoc(snap.docs[0].data() || {}, pin);
+            if (parsed.found) return parsed;
           }
         }
+        return fallback;
+      }
 
-        result.reason = "لم يتم العثور على معلم مطابق لرقم المدرسة وPIN المدخلين.";
-        return result;
+      async function fetchTeachersListFromDb(docData = {}) {
+        const schoolNum = toPositiveInt(docData.schoolNum);
+        const rawPins = Array.isArray(docData.teacherPins) && docData.teacherPins.length
+          ? docData.teacherPins
+          : [docData.teacherPin, docData.teacherPin2];
+        const pins = [...new Set(rawPins.map(toPositiveInt).filter((v) => v !== null))];
+        if (!schoolNum || !pins.length) return [];
+        const list = await Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
+        return list;
+      }
+
+      let loadedTeachers = [];
+      let selectedTeacherPin = null;
+
+      function renderTeachersSwitcher(teachers = []) {
+        const strip = el("teachers-switcher-strip");
+        const grid = el("teachers-cards-grid");
+        if (!strip || !grid) return;
+
+        if (teachers.length <= 1) {
+          strip.classList.add("hidden-view");
+          grid.innerHTML = "";
+          return;
+        }
+
+        strip.classList.remove("hidden-view");
+        grid.innerHTML = teachers.map((t) => {
+          const isActive = t.pin === selectedTeacherPin;
+          const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
+          return `
+            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}">
+              <span class="teacher-selector-name">${displayName}</span>
+              <span class="teacher-selector-pin">PIN: ${t.pin}</span>
+            </button>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-select-pin]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedTeacherPin = Number(btn.dataset.selectPin);
+            renderTeachersSwitcher(loadedTeachers);
+            const activeTeacher = loadedTeachers.find((x) => x.pin === selectedTeacherPin) || loadedTeachers[0];
+            renderTeacherCard(activeTeacher, currentProfile || {});
+            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+            loadDailyAttendanceRecord(dayVal, currentProfile || {}, activeTeacher);
+          });
+        });
       }
 
       function renderTeacherCard(teacher, profile = {}) {
-        if (el("teacher-first-name-view")) el("teacher-first-name-view").value = teacher.firstName || "—";
-        if (el("teacher-last-name-view")) el("teacher-last-name-view").value = teacher.lastName || "—";
+        const safeTeacher = teacher || { found: false };
+        if (el("teacher-first-name-view")) el("teacher-first-name-view").value = safeTeacher.firstName || "—";
+        if (el("teacher-last-name-view")) el("teacher-last-name-view").value = safeTeacher.lastName || "—";
         if (el("teacher-lookup-status")) {
-          el("teacher-lookup-status").textContent = teacher.found
-            ? `تم جلب بيانات المعلم${teacher.email ? " • " + teacher.email : ""}`
-            : (teacher.reason || "لا توجد بيانات معلم مسجلة حالياً.");
+          el("teacher-lookup-status").textContent = safeTeacher.found
+            ? "تم جلب بيانات المعلم"
+            : "لا توجد بيانات معلم مسجلة حالياً.";
         }
 
-        const msgObj = buildParentMessageObject(profile, teacher);
-        const cleanPhone = msgObj.teacherPhone.replace(/[^+\d]/g, "");
+        const msgObj = buildParentMessageObject(profile, safeTeacher);
+        const cleanPhone = String(safeTeacher.phone || "").replace(/[^+\d]/g, "");
 
         setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
         setContactLink("teacher-wa-link", msgObj.whatsappUrl, Boolean(msgObj.whatsappUrl));
         setContactLink("teacher-mail-link", msgObj.mailtoUrl, Boolean(msgObj.mailtoUrl));
       }
 
-      function bindLiveTeacherLookup(schoolInputId, pinInputId, pin2InputId) {
+      function triggerPinsLookupFromContainer(containerId) {
+        if (containerId === "signup-extra-pins-list") {
+          bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
+        } else {
+          bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
+        }
+      }
+
+      let liveLookupTimer = null;
+      let liveLookupSeq = 0;
+      function bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId) {
+        clearTimeout(liveLookupTimer);
+        const schoolNum = toPositiveInt(el(schoolInputId)?.value);
+        const pins = collectPinsFromForm(pinInputId, extraListId);
+        if (!schoolNum || !pins.length) {
+          loadedTeachers = [];
+          selectedTeacherPin = null;
+          renderTeachersSwitcher([]);
+          renderTeacherCard({ found: false }, currentProfile || {});
+          return;
+        }
+        const seq = ++liveLookupSeq;
+        if (el("teacher-lookup-status")) el("teacher-lookup-status").textContent = "جاري جلب بيانات المعلم...";
+        liveLookupTimer = setTimeout(async () => {
+          const list = await fetchTeachersListFromDb({ schoolNum, teacherPins: pins });
+          if (seq !== liveLookupSeq) return;
+          loadedTeachers = list;
+          if (!list.some((t) => t.pin === selectedTeacherPin)) {
+            selectedTeacherPin = list[0]?.pin || null;
+          }
+          renderTeachersSwitcher(loadedTeachers);
+          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0];
+          renderTeacherCard(active, currentProfile || {});
+        }, 300);
+      }
+
+      function bindLiveTeacherLookup(schoolInputId, pinInputId, extraListId) {
         const schoolEl = el(schoolInputId);
         const pinEl = el(pinInputId);
-        const pin2El = el(pin2InputId);
         if (!schoolEl || !pinEl) return;
-
-        let timer = null;
-        let reqSeq = 0;
-
-        const trigger = () => {
-          clearTimeout(timer);
-          const schoolNum = toPositiveInt(schoolEl.value);
-          const teacherPin = toPositiveInt(pinEl.value);
-          const teacherPin2 = toPositiveInt(pin2El?.value);
-          if (!schoolNum || !teacherPin) {
-            renderTeacherCard({ found: false, reason: "أدخل رقم المدرسة وPIN المعلم الأول." }, currentProfile || {});
-            return;
-          }
-
-          const currentSeq = ++reqSeq;
-          if (el("teacher-lookup-status")) el("teacher-lookup-status").textContent = "جاري جلب بيانات المعلم...";
-          timer = setTimeout(async () => {
-            const teacher = await fetchTeacherDetailsFromDb({ schoolNum, teacherPin, teacherPin2 });
-            if (currentSeq !== reqSeq) return;
-            renderTeacherCard(teacher, currentProfile || {});
-          }, 300);
-        };
-
-        [schoolEl, pinEl, pin2El].forEach((node) => {
-          if (!node) return;
-          node.addEventListener("input", trigger);
-          node.addEventListener("change", trigger);
-        });
+        const handler = () => bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId);
+        schoolEl.addEventListener("input", handler);
+        schoolEl.addEventListener("change", handler);
+        pinEl.addEventListener("input", handler);
+        pinEl.addEventListener("change", handler);
+        el(extraListId)?.addEventListener("input", handler);
       }
+
+      bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
+      bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
 
       function buildStatusPill(rec) {
         const rawStatus = String(rec?.status || rec?.state || "").trim();
@@ -1400,111 +1507,62 @@
         return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
       }
 
-      async function loadMonthlyAttendanceReport(ym, profile = {}) {
-        const safeYm = /^\d{4}-\d{2}$/.test(ym) ? ym : getCurrentMonthYm();
-        const daysCount = getDaysInMonth(safeYm);
-        const maxDay = getProgressiveMaxDay(safeYm);
-        const todayIso = getTodayIsoDate();
-        const noun = getStudentNoun(profile);
+      async function loadDailyAttendanceRecord(isoDate, profile = {}, activeTeacher = null) {
+        const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getTodayIsoDate();
         const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
-
-        const reportTitle = `تقرير الحضور والغياب الشهري ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`.replace("للتلميذ", `ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`);
-        const dynamicTitle = `تقرير الحضور والغياب الشهري ل${noun === "التلميذة" ? "لتلميذة" : "لتلميذ"}`;
-        const finalTitle = noun === "التلميذة"
-          ? "تقرير الحضور والغياب الشهري للتلميذة"
-          : "تقرير الحضور والغياب الشهري للتلميذ";
-        void reportTitle;
-        void dynamicTitle;
-
-        if (el("monthly-report-title")) el("monthly-report-title").textContent = finalTitle;
-        if (el("monthly-report-table")) el("monthly-report-table").setAttribute("aria-label", finalTitle);
-        if (el("report-student-label")) el("report-student-label").textContent = `${noun}:`;
         if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
-        if (el("month-cycle-badge")) {
-          el("month-cycle-badge").textContent = maxDay > 0 ? `1 - ${maxDay} / ${daysCount}` : `0 / ${daysCount}`;
-          el("month-cycle-badge").classList.toggle("closed", daysCount < 31);
-        }
 
         const recordsByDate = {};
         if (profile.attendance && typeof profile.attendance === "object") Object.assign(recordsByDate, profile.attendance);
         if (profile.dailyReports && typeof profile.dailyReports === "object") Object.assign(recordsByDate, profile.dailyReports);
 
-        if (db && currentUser?.uid && maxDay > 0) {
+        if (db && currentUser?.uid) {
           try {
-            const startKey = `${safeYm}-01`;
-            const endKey = `${safeYm}-${String(maxDay).padStart(2, "0")}`;
-            const subSnap = await db
+            const snap = await db
               .collection(STUDENTS_COLLECTION)
               .doc(currentUser.uid)
               .collection("attendance")
-              .where(firebase.firestore.FieldPath.documentId(), ">=", startKey)
-              .where(firebase.firestore.FieldPath.documentId(), "<=", endKey)
+              .doc(safeDate)
               .get();
-            subSnap.forEach((doc) => { recordsByDate[doc.id] = doc.data(); });
+            if (snap.exists) recordsByDate[safeDate] = snap.data();
           } catch (_) {}
         }
 
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
 
-        if (maxDay === 0) {
-          tbody.innerHTML = '<tr><td colspan="8">لم تبدأ لائحة هذا الشهر بعد؛ تبدأ تلقائياً من اليوم 1.</td></tr>';
-          return;
-        }
-
+        const dayNum = Number(safeDate.split("-")[2] || 1);
         const rosterCyclesCount = Math.max(1, Number(profile.rosterCyclesCount) || 3);
-        const rowsHtml = [];
-        for (let day = 1; day <= maxDay; day += 1) {
-          const dayStr = String(day).padStart(2, "0");
-          const dateKey = `${safeYm}-${dayStr}`;
-          const rosterIndex = ((day - 1) % rosterCyclesCount) + 1;
-          const rec = recordsByDate[dateKey] || null;
-          const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "—";
-          const outAm = rec?.morningOut || rec?.outMorning || rec?.checkOutMorning || rec?.amOut || "—";
-          const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "—";
-          const outPm = rec?.eveningOut || rec?.outEvening || rec?.afternoonOut || rec?.pmOut || "—";
-          const isTodayClass = dateKey === todayIso ? ' class="is-today"' : "";
+        const rosterIndex = ((dayNum - 1) % rosterCyclesCount) + 1;
+        const rec = recordsByDate[safeDate] || null;
+        const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "—";
+        const outAm = rec?.morningOut || rec?.outMorning || rec?.checkOutMorning || rec?.amOut || "—";
+        const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "—";
+        const outPm = rec?.eveningOut || rec?.outEvening || rec?.afternoonOut || rec?.pmOut || "—";
 
-          rowsHtml.push(`
-            <tr${isTodayClass}>
-              <td>${dateKey}</td>
-              <td>${fullName}</td>
-              <td><span class="roster-badge">اللائحة ${rosterIndex}</span></td>
-              <td>${inAm || "—"}</td>
-              <td>${outAm || "—"}</td>
-              <td>${inPm || "—"}</td>
-              <td>${outPm || "—"}</td>
-              <td>${buildStatusPill(rec)}</td>
-            </tr>
-          `);
-        }
-
-        tbody.innerHTML = rowsHtml.join("");
-        if (el("report-status-note")) {
-          el("report-status-note").textContent =
-            maxDay === daysCount
-              ? `اكتملت لائحة ${noun} لشهر ${safeYm} (${daysCount} يوماً)، وستبدأ من اليوم 1 في الشهر التالي.`
-              : `اللائحة التدريجية ل${noun} لشهر ${safeYm}: من اليوم 1 إلى اليوم ${maxDay} (تزيد تلقائياً كل يوم).`;
-        }
+        const teacherLabel = activeTeacher?.pin ? ` (PIN ${activeTeacher.pin})` : "";
+        tbody.innerHTML = `
+          <tr>
+            <td>${safeDate}</td>
+            <td>${fullName}</td>
+            <td><span class="roster-badge">اللائحة ${rosterIndex}${teacherLabel}</span></td>
+            <td>${inAm || "—"}</td>
+            <td>${outAm || "—"}</td>
+            <td>${inPm || "—"}</td>
+            <td>${outPm || "—"}</td>
+            <td>${buildStatusPill(rec)}</td>
+          </tr>
+        `;
       }
 
-      const monthPicker = el("attendance-month-picker");
-      if (monthPicker) {
-        monthPicker.value = getCurrentMonthYm();
-        monthPicker.addEventListener("change", () => {
-          loadMonthlyAttendanceReport(monthPicker.value || getCurrentMonthYm(), currentProfile || {});
+      const dayPicker = el("attendance-day-picker");
+      if (dayPicker) {
+        dayPicker.value = getTodayIsoDate();
+        dayPicker.addEventListener("change", () => {
+          const activeTeacher = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
         });
       }
-      el("prev-month-btn")?.addEventListener("click", () => {
-        const nextYm = shiftMonthYm(monthPicker?.value || getCurrentMonthYm(), -1);
-        if (monthPicker) monthPicker.value = nextYm;
-        loadMonthlyAttendanceReport(nextYm, currentProfile || {});
-      });
-      el("next-month-btn")?.addEventListener("click", () => {
-        const nextYm = shiftMonthYm(monthPicker?.value || getCurrentMonthYm(), 1);
-        if (monthPicker) monthPicker.value = nextYm;
-        loadMonthlyAttendanceReport(nextYm, currentProfile || {});
-      });
 
       const modal = el("parent-auth-modal");
       const settingsPanel = el("parent-gear-settings-panel");
@@ -1525,14 +1583,6 @@
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
       let lastTeacherCacheKey = "";
-
-      bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "parent-signup-pin-2");
-      bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "parent-teacher-pin-2");
-
-      el("gear-gender")?.addEventListener("change", () => {
-        const nextProfile = { ...(currentProfile || {}), gender: el("gear-gender").value };
-        loadMonthlyAttendanceReport(monthPicker?.value || getCurrentMonthYm(), nextProfile);
-      });
 
       function savePendingDraft(uid, draftObj) {
         pendingDraftMemory = { uid, data: draftObj };
@@ -2089,16 +2139,28 @@
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
 
-        const teacherKey = `${data.schoolNum || ""}|${data.teacherPin || ""}|${data.teacherPin2 || ""}|${data.firstName || ""}|${data.lastName || ""}|${data.gender || ""}`;
+        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
+          ? data.teacherPins
+          : [data.teacherPin, data.teacherPin2].filter(Boolean);
+        const teacherKey = `${data.schoolNum || ""}|${pinsList.join(",")}|${data.firstName || ""}|${data.lastName || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
-          fetchTeacherDetailsFromDb(data).then((teacher) => {
-            renderTeacherCard(teacher, data);
+          fetchTeachersListFromDb(data).then((list) => {
+            loadedTeachers = list;
+            if (!list.some((t) => t.pin === selectedTeacherPin)) {
+              selectedTeacherPin = list[0]?.pin || null;
+            }
+            renderTeachersSwitcher(loadedTeachers);
+            const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+            renderTeacherCard(active, data);
+            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+            loadDailyAttendanceRecord(dayVal, data, active);
           });
+        } else {
+          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+          loadDailyAttendanceRecord(dayVal, data, active);
         }
-
-        const selectedYm = el("attendance-month-picker")?.value || getCurrentMonthYm();
-        loadMonthlyAttendanceReport(selectedYm, data);
 
         const fullName = data.fullName || data.firstName || "";
         const lastName = data.lastName || "";
@@ -2113,8 +2175,8 @@
 
         if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
-        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = data.teacherPin || "";
-        if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
+        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pinsList[0] || data.teacherPin || "";
+        populateExtraPins("gear-extra-pins-list", pinsList);
         if (el("gear-student-num")) el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
@@ -2151,14 +2213,17 @@
         const nowIso = new Date().toISOString();
         const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
         const schoolNum = toPositiveInt(draft.schoolNum);
-        const teacherPin = toPositiveInt(draft.teacherPin);
-        const teacherPin2 = toPositiveInt(draft.teacherPin2);
+        const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
+          ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
+          : [toPositiveInt(draft.teacherPin), toPositiveInt(draft.teacherPin2)].filter(Boolean);
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
         let studentSeq = 1;
         if (schoolNum && teacherPin) {
           try { studentSeq = (await allocateStudentNumber(schoolNum, teacherPin)).seq; } catch (_) {}
         }
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
-          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin, teacherPin2,
+          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin, teacherPin2, teacherPins,
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
           rosterCyclesCount: 3,
           activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
@@ -2203,7 +2268,7 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = "";
+          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
@@ -2294,8 +2359,9 @@
         if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = toPositiveInt(el("parent-signup-school").value);
-        const teacherPin = toPositiveInt(el("parent-signup-pin").value);
-        const teacherPin2 = toPositiveInt(el("parent-signup-pin-2")?.value);
+        const teacherPins = collectPinsFromForm("parent-signup-pin", "signup-extra-pins-list");
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
         const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
@@ -2305,7 +2371,7 @@
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const fullName = el("signup-first-name").value.trim();
           savePendingDraft(cred.user.uid, {
-            uid: cred.user.uid, schoolNum, teacherPin, teacherPin2, classNum: el("signup-class-num").value,
+            uid: cred.user.uid, schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("signup-class-num").value,
             email: cred.user.email || email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
             gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
@@ -2332,8 +2398,9 @@
         if (!currentUser || !db) return;
         dobSyncHandlers.gear?.(true);
         const schoolNum = toPositiveInt(el("parent-school-num").value);
-        const teacherPin = toPositiveInt(el("parent-teacher-pin").value);
-        const teacherPin2 = toPositiveInt(el("parent-teacher-pin-2")?.value);
+        const teacherPins = collectPinsFromForm("parent-teacher-pin", "gear-extra-pins-list");
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
@@ -2342,7 +2409,7 @@
           const fullName = el("gear-first-name").value.trim();
           const profileUpdate = {
             uid: currentUser.uid, email: currentUser.email || prev.email || "",
-            schoolNum, teacherPin, teacherPin2, classNum: el("gear-class-num").value,
+            schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("gear-class-num").value,
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || currentUser.email || "").trim(),
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
