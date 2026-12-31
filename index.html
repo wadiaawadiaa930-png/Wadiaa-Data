@@ -54,17 +54,15 @@
       padding: 11px 12px; margin-bottom: 12px; border-radius: var(--radius-md);
       background: #f8fbfe; border: 1px solid var(--border);
     }
-    .signup-help-copy { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .signup-help-title { font-size: 13px; font-weight: 800; color: var(--navy); }
     .signup-help-steps {
       margin: 0; padding-inline-start: 18px;
       font-size: 11.8px; font-weight: 700; color: #334155; line-height: 1.65;
     }
-    .signup-help-actions { display: grid; grid-template-columns: 1fr; gap: 8px; width: 100%; }
     .signup-wa-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       padding: 9px 12px; border-radius: 10px; color: #ffffff; text-decoration: none;
-      font-size: 12.5px; font-weight: 800; background: #16a34a; box-shadow: 0 4px 10px rgba(22, 163, 74, 0.24);
+      font-size: 12.5px; font-weight: 800; background: #16a34a; width: 100%;
     }
 
     .toast {
@@ -72,8 +70,7 @@
       transform: translateX(-50%) translateY(-16px); z-index: 20000;
       background: var(--navy); color: #ffffff; border: 1.5px solid var(--teal);
       border-radius: 12px; padding: 10px 18px; font-size: 13.5px; font-weight: 800;
-      box-shadow: 0 12px 28px rgba(7, 31, 54, 0.25); opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease; white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -84,57 +81,31 @@
       color: #ffffff; text-align: center;
     }
     .welcome-card {
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.10); border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 24px; padding: 28px 34px; max-width: 420px; width: 100%;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.28);
     }
-    .welcome-card h1 { margin: 0 0 6px; font-size: 28px; font-weight: 800; }
-    .welcome-card p { margin: 0; font-size: 15px; opacity: 0.9; font-weight: 700; }
 
     .app-screen { min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 16px; }
     .app-card {
-      width: 100%; max-width: 600px; background-color: var(--card);
+      width: 100%; max-width: 640px; background-color: var(--card);
       border: 1px solid var(--border); border-radius: var(--radius-lg);
-      padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10);
-      min-width: 0;
+      padding: 18px; box-shadow: 0 18px 42px rgba(11, 45, 77, 0.10); min-width: 0;
     }
-
-    .suspension-box {
-      padding: 20px; text-align: center; border: 1px solid #fecaca;
-      background: #fef2f2; border-radius: 16px; margin-bottom: 12px;
-    }
-    .suspension-banner-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      width: 100%; padding: 10px 16px; border-radius: 999px; background: #ffffff;
-      border: 1px solid #fca5a5; margin-bottom: 14px; font-weight: 800; color: var(--navy);
-    }
-    .suspension-banner-brand { font-size: 15px; font-weight: 800; color: var(--navy); flex-shrink: 0; }
-    .suspension-banner-amount {
-      padding: 4px 14px; border-radius: 999px; background: #fee2e2;
-      color: #991b1b; font-size: 14.5px; font-family: system-ui, sans-serif;
-      margin: 0 auto; text-align: center;
-    }
-    .suspension-box h2 { margin: 0; color: #991b1b; font-size: 16.5px; line-height: 1.65; }
 
     .top-banner {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 14px; position: relative;
+      padding: 12px 14px; margin-bottom: 14px;
     }
-    .banner-text {
-      display: flex; flex-direction: column; align-items: flex-start; text-align: left;
-      gap: 1px; min-width: 0; margin-inline-end: auto;
-    }
-    .banner-en { font-family: system-ui, sans-serif; font-size: 17px; font-weight: 800; color: var(--navy); letter-spacing: 0.4px; line-height: 1.1; }
-    .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); line-height: 1.2; }
+    .banner-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin-inline-end: auto; }
+    .banner-en { font-size: 17px; font-weight: 800; color: var(--navy); }
+    .banner-ar { font-size: 17px; font-weight: 800; color: var(--navy); }
     .banner-sub { font-size: 12px; font-weight: 700; color: #0f766e; }
+    .banner-right { display: flex; align-items: center; gap: 6px; }
 
-    .banner-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .state-led-dot {
       width: 14px; height: 14px; border-radius: 999px;
       background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
-      margin-inline-end: 4px; flex-shrink: 0; transition: background-color 0.2s ease, box-shadow 0.2s ease;
     }
     .state-led-dot.verified { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); }
     .state-led-dot.pending { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.24); }
@@ -142,59 +113,40 @@
     .gear-btn {
       width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
       background: #ffffff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
-      cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
+      cursor: pointer; padding: 0;
     }
-    .gear-btn.active { background: var(--navy); color: #ffffff; }
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
 
-    .identity-strip,
-    .attendance-strip {
-      padding: 12px; margin-bottom: 12px; border-radius: var(--radius-md);
-      border: 1px solid var(--border);
+    .identity-strip, .attendance-strip {
+      padding: 12px; margin-bottom: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);
     }
     .identity-strip { background: #f8fafc; }
     .attendance-strip { background: #f4f8fc; border-color: #cbd8e6; }
 
     .card-section-title {
       display: block; font-size: 12.5px; font-weight: 800; color: var(--navy);
-      margin: 0 0 8px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start;
+      margin: 0 0 8px var(--label-lead); text-align: start;
     }
 
-    .identity-grid-2 {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: stretch;
+    .identity-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .identity-field { display: flex; flex-direction: column; min-width: 0; }
+    .identity-field > label {
+      font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px var(--label-lead);
     }
-    .identity-field {
-      min-width: 0;
-      display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch;
-    }
-    .identity-field > label,
-    .identity-field > .dob-outside-label {
-      display: block; width: fit-content; max-width: 100%; text-align: start; direction: rtl;
-      margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0;
-      font-size: 11.5px; font-weight: 800; color: var(--navy); line-height: 1.25;
-    }
-    .identity-field input[type="text"],
-    .identity-field input[type="date"],
-    .identity-field select {
-      width: 100%; min-width: 0; height: var(--field-h); padding: 8px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: inherit; font-size: 13px; font-weight: 800; outline: none;
+    .identity-field input {
+      width: 100%; height: var(--field-h); padding: 8px 10px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: #ffffff; color: var(--text); font-size: 13px; font-weight: 800;
     }
 
-    .teacher-contacts-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
-    }
+    .teacher-contacts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .social-icon-btn {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800;
-      text-decoration: none; cursor: pointer; min-width: 0;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      background: #ffffff; color: var(--navy); font-size: 12px; font-weight: 800; text-decoration: none;
     }
-    .social-icon-btn:hover:not(.disabled) { transform: translateY(-1px); border-color: var(--teal); box-shadow: 0 6px 14px rgba(11, 45, 77, 0.08); }
-    .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; cursor: default; background: #f8fafc; }
-    .social-icon-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+    .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
+    .social-icon-btn svg { width: 22px; height: 22px; }
 
     .live-teacher-preview {
       margin-top: 8px; padding: 10px; border-radius: var(--radius-sm);
@@ -211,264 +163,95 @@
     .live-teacher-badge.found { background: #dcfce7; border-color: #86efac; color: #166534; }
     .live-teacher-badge.missing { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
 
-    /* التقرير الشهري من اليوم 1 إلى نهاية الشهر */
     .report-header-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
       margin-bottom: 10px; padding: 8px 10px; border-radius: var(--radius-sm);
       background: #ffffff; border: 1px solid var(--border);
     }
-    .report-student-chip {
-      font-size: 13px; font-weight: 800; color: var(--navy);
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .report-controls-wrap {
-      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
+    .report-student-chip { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .report-controls-wrap { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .month-nav-btn {
-      height: 34px; padding: 0 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: #f8fafc; color: var(--navy);
-      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #f8fafc; color: var(--navy); font-size: 12px; font-weight: 800; cursor: pointer;
     }
-    .month-nav-btn:hover { border-color: var(--teal); background: #f0fdf9; }
     .report-month-input {
       height: 34px; padding: 4px 10px; border-radius: 8px; border: 1.5px solid var(--teal);
-      background: #f0fdf9; color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 800;
-      outline: none; direction: ltr; cursor: pointer;
+      background: #f0fdf9; color: var(--navy); font-size: 12.5px; font-weight: 800; direction: ltr;
     }
     .month-meta-pill {
       padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
       background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
     }
-    .month-meta-pill.closed {
-      background: #fef3c7; color: #92400e; border-color: #fcd34d;
-    }
+    .month-meta-pill.closed { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
 
     .daily-report-table-wrap {
-      width: 100%; max-height: 360px; overflow: auto; border-radius: var(--radius-sm);
+      width: 100%; max-height: 380px; overflow: auto; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff;
     }
-    .daily-report-table {
-      width: 100%; border-collapse: collapse; min-width: 520px; text-align: center;
-      font-size: 12px;
-    }
+    .daily-report-table { width: 100%; border-collapse: collapse; min-width: 560px; text-align: center; font-size: 12px; }
     .daily-report-table th {
-      position: sticky; top: 0; z-index: 2;
-      background: var(--navy); color: #ffffff; padding: 9px 6px; font-weight: 800; white-space: nowrap;
+      position: sticky; top: 0; z-index: 2; background: var(--navy); color: #ffffff; padding: 9px 6px; font-weight: 800;
     }
-    .daily-report-table td {
-      padding: 9px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; color: var(--text);
-      white-space: nowrap;
+    .daily-report-table td { padding: 9px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; white-space: nowrap; }
+    .daily-report-table tr.is-today td { background: #f0fdf9; }
+    .roster-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe;
     }
-    .daily-report-table tr.is-today td {
-      background: #f0fdf9;
-    }
-    .status-pill {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 800; white-space: nowrap;
-    }
+    .status-pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .status-pill.present { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .status-pill.absent { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .status-pill.late { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .status-pill.empty { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-
-    .report-note {
-      margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center;
-    }
-
-    .dob-dmy-wrap {
-      display: grid; grid-template-columns: 1fr 1fr 1.35fr auto; gap: 6px; align-items: center; direction: ltr;
-    }
-    .dob-dmy-input {
-      width: 100%; min-width: 0; height: var(--field-h); padding: 6px 8px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; text-align: center; outline: none;
-    }
-    .age-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7;
-      white-space: nowrap; text-align: center; line-height: 1.3; flex-shrink: 0;
-    }
-
-    .relation-picker-wrap { position: relative; display: flex; align-items: center; gap: 4px; width: 100%; }
-    .relation-picker-wrap input { flex: 1 1 auto; min-width: 0; }
-    .relation-picker-btn {
-      flex-shrink: 0; height: var(--field-h); padding: 0 9px; border-radius: 8px;
-      border: 1px solid #5eead4; background: #f0fdf9; color: #0f766e;
-      font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .relation-picker-menu {
-      position: fixed; z-index: 25000; width: 220px; max-height: 220px; overflow-y: auto;
-      background: #ffffff; border: 1px solid #5eead4; border-radius: 10px;
-      box-shadow: 0 14px 30px rgba(11, 45, 77, 0.22); padding: 4px; display: none;
-    }
-    .relation-picker-menu.open { display: block; }
-    .relation-picker-item {
-      width: 100%; text-align: start; background: transparent; border: 0; border-radius: 7px;
-      padding: 7px 10px; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--navy); cursor: pointer;
-    }
-    .relation-picker-item:hover { background: #e6fffa; color: #0f766e; }
-
-    .signature-pad-card {
-      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 10px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .signature-pad-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .signature-pad-title-wrap { display: inline-flex; align-items: center; gap: 6px; }
-    .signature-pad-title { font-size: 12px; font-weight: 800; color: var(--navy); }
-    .signature-status-pill {
-      font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
-    }
-    .signature-status-pill.signed { background: #dcfce7; color: #166534; border-color: #86efac; }
-    .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .signature-owner-select {
-      padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border);
-      background: #f4f8fc; color: var(--navy); font-size: 11.5px; font-weight: 800; height: auto !important;
-    }
-    .signature-undo-btn {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: var(--navy);
-      border-radius: 7px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .signature-clear-btn {
-      border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626;
-      border-radius: 7px; padding: 4px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .signature-canvas-wrap {
-      position: relative; width: 100%; height: 156px;
-      border: 1.5px solid #cbd5e1; border-radius: 10px;
-      background: #ffffff; overflow: hidden;
-      box-shadow: inset 0 1px 3px rgba(15, 34, 53, 0.06);
-    }
-    .signature-canvas {
-      position: relative; z-index: 2; width: 100%; height: 100%; display: block;
-      background: transparent; touch-action: none; -ms-touch-action: none;
-      overscroll-behavior: contain; cursor: crosshair;
-    }
-    .signature-baseline {
-      position: absolute; left: 10%; right: 10%; bottom: 26px; height: 1px;
-      background: rgba(11, 45, 77, 0.18); z-index: 1; pointer-events: none;
-    }
-    .signature-guide-overlay {
-      position: absolute; inset: 0; z-index: 1;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px; pointer-events: none; user-select: none;
-      color: rgba(11, 45, 77, 0.34); transition: opacity 0.2s ease;
-    }
-    .signature-guide-overlay.signed { opacity: 0; }
-    .signature-guide-hint { font-size: 13px; font-weight: 800; }
+    .report-note { margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--muted); text-align: center; }
 
     .auth-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 10000;
-      background: rgba(7, 31, 54, 0.58); backdrop-filter: blur(3px);
-      align-items: center; justify-content: center; padding: 14px;
+      background: rgba(7, 31, 54, 0.58); align-items: center; justify-content: center; padding: 14px;
     }
     .auth-modal-backdrop.open { display: flex; }
     .auth-modal-card {
       width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
-      max-height: 92vh; overflow-y: auto; min-width: 0;
+      border-radius: var(--radius-lg); padding: 18px; max-height: 92vh; overflow-y: auto;
     }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
     .auth-close-btn {
       border: 1px solid var(--border); background: #f4f7fa; color: var(--navy);
-      border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+      border-radius: 8px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
-    .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-size: 13px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #ffffff; }
-    .auth-field { margin-bottom: 10px; min-width: 0; }
-    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); padding: 0; text-align: start; }
-    .auth-field input, .auth-field select, .auth-field textarea {
-      width: 100%; min-width: 0; padding: 9px 11px; border-radius: 10px;
-      border: 1px solid var(--border); font-family: inherit; font-size: 13px; outline: none; background: #fff;
+    .auth-field { margin-bottom: 10px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .auth-field input, .auth-field select {
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; background: #fff;
     }
-    .password-input-wrap { position: relative; display: flex; align-items: center; width: 100%; min-width: 0; }
-    .password-input-wrap input { width: 100%; min-width: 0; height: var(--field-h); padding-left: 68px; }
-    .toggle-pass-btn {
-      position: absolute; left: 8px; border: 1px solid var(--border); background: #f4f7fa;
-      color: var(--navy); border-radius: 7px; padding: 4px 8px; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .auth-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 10px; background: var(--navy); color: #ffffff; font-size: 14px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn.green { background: var(--green); }
-    .auth-delete-btn { width: 100%; padding: 11px; border: 1px solid #991b1b; border-radius: 10px; background: #dc2626; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
-    .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
-    .auth-submit-btn:disabled, .auth-delete-btn:disabled, .auth-logout-btn:disabled, .auth-close-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
-    .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
-    .profile-grid > div, .profile-grid > input, .profile-grid-2 > div, .profile-grid-2 > input { min-width: 0; width: 100%; }
-
-    .photo-upload-box { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 10px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px dashed #94a3b8; }
-    .photo-preview-frame { width: 68px; height: 68px; border-radius: 14px; border: 1px solid var(--border); background: #ffffff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; color: var(--muted); font-size: 11px; font-weight: 800; }
-    .photo-preview-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .photo-upload-actions { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
-    .photo-upload-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .photo-clear-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11.5px; font-weight: 800; cursor: pointer; }
-
-    .settings-repo-group { background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; margin-bottom: 11px; min-width: 0; max-width: 100%; }
-    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding: 0 0 7px 0; margin: 0 0 9px 0; margin-inline-start: var(--label-lead); border-bottom: 1px solid #dce6f0; text-align: start; }
-    .settings-repo-group label { margin-inline-start: var(--label-lead); }
-    .settings-repo-group input, .settings-repo-group select, .settings-repo-group textarea {
-      width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
+    .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .settings-repo-group { background: #f8fbfe; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 13px; margin-bottom: 11px; }
+    .settings-repo-head { font-size: 12.5px; font-weight: 800; color: var(--navy); padding-bottom: 7px; margin-bottom: 9px; border-bottom: 1px solid #dce6f0; }
+    .profile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .profile-grid input, .profile-grid-2 input, .settings-repo-group input, .settings-repo-group select {
+      width: 100%; height: var(--field-h); padding: 8px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #fff; font-size: 12.5px; font-weight: 700;
     }
-    .settings-repo-group input, .settings-repo-group select { height: var(--field-h); }
-    .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
-    .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
-    .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
-    .settings-repo-group.authorized { background: #f3faf8; border-color: #99f6e4; }
-    .settings-repo-group.authorized .settings-repo-head { color: #0f766e; border-bottom-color: #5eead4; }
-    .settings-repo-group.danger { background: #fef2f2; border-color: #fca5a5; }
-    .settings-repo-group.danger .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
-    .settings-row-inline { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; min-width: 0; }
-    .auth-persons-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .auth-person-card { background: #ffffff; border: 1px solid #99f6e4; border-radius: var(--radius-sm); padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .auth-person-card-title { font-size: 11.5px; font-weight: 800; color: #0f766e; }
-    .four-contacts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
-    .contact-slot-card { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 9px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .contact-slot-card.maps-full-card { grid-column: 1 / -1; }
-    .contact-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .contact-slot-label-wrap { display: inline-flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: wrap; }
-    .contact-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; flex-shrink: 0; }
-    .contact-slot-icon svg { width: 16px; height: 16px; }
-    .contact-slot-label { font-family: inherit; font-size: 11.5px; font-weight: 800; color: var(--navy); }
-    .contact-slot-owner-sel { padding: 3px 6px; border-radius: 7px; border: 1px solid var(--border); background: #f4f8fc; color: var(--navy); font-family: inherit; font-size: 11px; font-weight: 800; height: auto !important; }
-    .add-contact-btn { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 7px; border: 1px solid #99f6e4; background: #f0fdf9; color: #0f766e; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
-    .extra-slots-wrap { display: flex; flex-direction: column; gap: 6px; }
-    .extra-slot-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 4px; align-items: center; }
-    .extra-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
-    .extra-slot-icon svg { width: 16px; height: 16px; }
-    .extra-slot-row input { width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 11.5px; font-weight: 700; height: 34px !important; }
-    .remove-slot-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
-    .contact-slot-card input { width: 100%; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 12px; font-weight: 700; }
-    .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; height: var(--field-h); padding: 7px 6px !important; text-align: center; }
-    .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: var(--field-h); line-height: 1.45; }
-    .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
-    .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
-
-    @media (max-width: 600px) {
-      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
-      .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
-      .blood-compact { width: 100% !important; max-width: 110px; }
-      .dob-dmy-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .dob-dmy-wrap .age-pill { grid-column: 1 / -1; justify-self: start; }
-    }
-
-    .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
+    #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; }
     #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
     #parent-modal-msg.success, #gate-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
     .hidden-view { display: none !important; }
+    @media (max-width: 600px) { .identity-grid-2, .profile-grid, .profile-grid-2 { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div id="relation-picker-menu" class="relation-picker-menu" role="listbox" aria-label="اختيارات صفة المخول"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <div id="welcome-overlay" class="welcome-overlay hidden-view" aria-live="polite">
     <div class="welcome-card">
       <h1>وديعة ترحب بكم</h1>
-      <p>مرحباً بك في حسابك</p>
+      <p>تم تأكيد حسابك وجلب بيانات المعلم تلقائياً</p>
     </div>
   </div>
 
@@ -476,14 +259,14 @@
     <div class="auth-gate-card">
       <div id="auth-gate-brand" class="auth-gate-brand">
         <div><strong>وديعة | WADIAA</strong></div>
-        <div class="banner-right"><span id="gate-status-led" class="state-led-dot" aria-hidden="true"></span></div>
+        <div class="banner-right"><span id="gate-status-led" class="state-led-dot"></span></div>
       </div>
 
       <div id="auth-gate-slot"></div>
 
       <div id="gate-verify-box" class="hidden-view" style="margin-top:12px; padding:14px; border-radius:14px; background:#fffbeb; border:1px solid #fcd34d; color:#92400e; font-size:13px; font-weight:700; line-height:1.65;">
         <div style="font-size:14px; font-weight:800; color:#78350f; margin-bottom:6px;">تأكيد الحساب عبر البريد الإلكتروني</div>
-        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. يتم التحقق تلقائياً كما يمكنك الضغط على «تحقق من التفعيل الآن» للدخول مباشرة إلى الواجهة.
+        تم إرسال رابط التفعيل إلى بريدك الإلكتروني. بمجرد التفعيل سيتم جلب بيانات المعلم تلقائياً وعرضها في الواجهة.
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button id="gate-check-now-btn" type="button" class="auth-submit-btn green" style="width:auto; padding:8px 14px; font-size:12.5px;">تحقق من التفعيل الآن</button>
           <button id="gate-resend-btn" type="button" class="auth-close-btn" style="padding:8px 12px;">إعادة إرسال الرابط</button>
@@ -497,388 +280,101 @@
 
   <div id="app-main-screen" class="app-screen hidden-view">
     <main class="app-card">
-      <div id="public-suspension-box" class="suspension-box hidden-view">
-        <div class="suspension-banner-bar" aria-label="حالة التوقيف">
-          <span class="suspension-banner-brand">وديعة</span>
-          <span id="suspension-banner-amount" class="suspension-banner-amount">0 دج</span>
-          <span id="suspension-red-dot" class="state-led-dot" aria-hidden="true"></span>
+      <header class="top-banner">
+        <div class="banner-text">
+          <span class="banner-en">WADIAA</span>
+          <span class="banner-ar">وديعة</span>
+          <span class="banner-sub">بيانات المعلم والتقرير الشهري الدوري</span>
         </div>
-        <h2 id="suspension-title">هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.</h2>
-      </div>
+        <div class="banner-right">
+          <span id="main-status-led" class="state-led-dot verified"></span>
+          <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">⚙</button>
+        </div>
+      </header>
 
-      <div id="card-content-wrap">
-        <header class="top-banner">
-          <div class="banner-text">
-            <span class="banner-en">WADIAA</span>
-            <span class="banner-ar">وديعة</span>
-            <span id="card-role-subtitle" class="banner-sub">معلومات المعلم والتقرير الشهري</span>
+      <section class="identity-strip">
+        <span class="card-section-title">معلومات المعلم (من school_teachers)</span>
+        <div class="identity-grid-2">
+          <div class="identity-field">
+            <label for="teacher-first-name-view">الاسم</label>
+            <input id="teacher-first-name-view" type="text" readonly placeholder="—" />
           </div>
-          <div class="banner-right">
-            <span id="main-status-led" class="state-led-dot verified" aria-hidden="true"></span>
-            <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
-            </button>
+          <div class="identity-field">
+            <label for="teacher-last-name-view">اللقب</label>
+            <input id="teacher-last-name-view" type="text" readonly placeholder="—" />
           </div>
-        </header>
+        </div>
 
-        <!-- واجهة المعلم فقط لولي الأمر (مجلوبة من school_teachers) -->
-        <section class="identity-strip">
-          <span class="card-section-title">بيانات المعلم</span>
-          <div class="identity-grid-2">
-            <div class="identity-field">
-              <label for="teacher-first-name-view">الاسم</label>
-              <input id="teacher-first-name-view" type="text" readonly tabindex="-1" placeholder="—" />
-            </div>
-            <div class="identity-field">
-              <label for="teacher-last-name-view">اللقب</label>
-              <input id="teacher-last-name-view" type="text" readonly tabindex="-1" placeholder="—" />
-            </div>
-          </div>
+        <div class="teacher-contacts-grid">
+          <a id="teacher-phone-link" class="social-icon-btn disabled" href="tel:" rel="nofollow"><span>الهاتف</span></a>
+          <a id="teacher-wa-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><span>واتساب</span></a>
+          <a id="teacher-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow"><span>البريد</span></a>
+        </div>
+      </section>
 
-          <div class="teacher-contacts-grid">
-            <a id="teacher-phone-link" class="social-icon-btn disabled" href="tel:" rel="nofollow" tabindex="-1" aria-disabled="true">
-              <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
-              <span>الهاتف</span>
-            </a>
-            <a id="teacher-wa-link" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-disabled="true">
-              <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-              <span>واتساب</span>
-            </a>
-            <a id="teacher-mail-link" class="social-icon-btn disabled" href="mailto:" rel="nofollow" tabindex="-1" aria-disabled="true">
-              <svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
-              <span>البريد</span>
-            </a>
-          </div>
-        </section>
+      <hr class="section-divider" />
 
-        <hr class="section-divider" />
-
-        <!-- التقرير الشهري للتلميذ (من اليوم 1 إلى نهاية الشهر، ثم ينتقل للشهر التالي) -->
-        <section class="attendance-strip">
-          <span class="card-section-title">التقرير الشهري للتلميذ</span>
-          <div class="report-header-bar">
-            <div class="report-student-chip">
-              <span>التلميذ:</span>
-              <span id="report-student-fullname">—</span>
-            </div>
-            <div class="report-controls-wrap">
-              <button id="prev-month-btn" class="month-nav-btn" type="button" title="الشهر السابق">السابق</button>
-              <input id="attendance-month-picker" class="report-month-input" type="month" dir="ltr" />
-              <button id="next-month-btn" class="month-nav-btn" type="button" title="الشهر التالي">التالي</button>
-              <span id="month-cycle-badge" class="month-meta-pill">1 - 31</span>
-            </div>
+      <section class="attendance-strip">
+        <span class="card-section-title">اللائحة الشهرية الدورية للتلميذ</span>
+        <div class="report-header-bar">
+          <div class="report-student-chip">
+            <span>التلميذ:</span>
+            <span id="report-student-fullname">—</span>
           </div>
-
-          <div class="daily-report-table-wrap">
-            <table class="daily-report-table" aria-label="جدول التقرير الشهري">
-              <thead>
-                <tr>
-                  <th>التاريخ</th>
-                  <th>الاسم واللقب</th>
-                  <th>دخول صباح</th>
-                  <th>خروج صباح</th>
-                  <th>دخول مساء</th>
-                  <th>خروج مساء</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody id="monthly-report-tbody">
-                <tr>
-                  <td colspan="7">جاري تحميل اللائحة الشهرية...</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="report-controls-wrap">
+            <button id="prev-month-btn" class="month-nav-btn" type="button">السابق</button>
+            <input id="attendance-month-picker" class="report-month-input" type="month" dir="ltr" />
+            <button id="next-month-btn" class="month-nav-btn" type="button">التالي</button>
+            <span id="month-cycle-badge" class="month-meta-pill">1 - 31</span>
           </div>
-          <div id="report-status-note" class="report-note">تبدأ اللائحة من اليوم 1 وتُغلق عند آخر يوم في الشهر (28/29/30/31) لتبدأ من جديد في الشهر التالي.</div>
-        </section>
-      </div>
+        </div>
+
+        <div class="daily-report-table-wrap">
+          <table class="daily-report-table" aria-label="جدول اللائحة الشهرية">
+            <thead>
+              <tr>
+                <th>الاسم واللقب</th>
+                <th>التاريخ</th>
+                <th>اللائحة</th>
+                <th>دخول صباح</th>
+                <th>خروج صباح</th>
+                <th>دخول مساء</th>
+                <th>خروج مساء</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="monthly-report-tbody">
+              <tr><td colspan="8">جاري تحميل اللائحة الشهرية...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="report-status-note" class="report-note"></div>
+      </section>
     </main>
   </div>
 
-  <!-- نافذة الإعدادات والدخول وإنشاء الحساب -->
   <div id="parent-auth-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true">
     <div class="auth-modal-card">
       <div class="auth-modal-head">
-        <h2 id="parent-auth-modal-title" class="auth-modal-title">الإعدادات</h2>
+        <h2 class="auth-modal-title">الإعدادات والحساب</h2>
         <button id="close-parent-auth-modal-btn" class="auth-close-btn" type="button">خروج</button>
       </div>
 
       <div id="parent-session-box" class="hidden-view">
-        <div id="gear-unlock-box" class="settings-repo-group">
-          <div class="settings-repo-head">تأكيد الدخول إلى الإعدادات</div>
-          <div class="auth-field">
-            <label for="gear-unlock-password">أدخل كلمة السر لفتح الإعدادات</label>
-            <div class="password-input-wrap">
-              <input id="gear-unlock-password" type="password" autocomplete="current-password" />
-              <button type="button" class="toggle-pass-btn" data-target="gear-unlock-password">إظهار</button>
-            </div>
+        <div class="settings-repo-group">
+          <div class="settings-repo-head">الربط الرقمي</div>
+          <div class="profile-grid">
+            <div><label for="parent-school-num">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
+            <div><label for="parent-teacher-pin">PIN المعلم (رقم)</label><input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
+            <div><label for="parent-teacher-pin-2">PIN الثاني (اختياري)</label><input id="parent-teacher-pin-2" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
           </div>
-          <button id="gear-unlock-btn" type="button" class="auth-submit-btn">فتح الإعدادات</button>
-        </div>
-
-        <div id="parent-gear-settings-panel" class="hidden-view">
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات الحساب</div>
-            <div class="auth-field" style="margin-bottom:8px;">
-              <label for="gear-account-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني الحالي</label>
-              <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
-            </div>
-            <div class="profile-grid-2" style="margin-bottom:0;">
-              <div>
-                <label for="gear-new-password" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة السر الجديدة</label>
-                <div class="password-input-wrap">
-                  <input id="gear-new-password" type="password" minlength="6" autocomplete="new-password" placeholder="اتركه فارغاً لعدم التغيير" />
-                  <button type="button" class="toggle-pass-btn" data-target="gear-new-password">إظهار</button>
-                </div>
-              </div>
-              <div>
-                <label for="gear-new-password-confirm" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة السر الجديدة</label>
-                <div class="password-input-wrap">
-                  <input id="gear-new-password-confirm" type="password" minlength="6" autocomplete="new-password" placeholder="أعد كتابة كلمة السر" />
-                  <button type="button" class="toggle-pass-btn" data-target="gear-new-password-confirm">إظهار</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">الربط والحساب</div>
-            <div class="profile-grid">
-              <div><label for="parent-school-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-school-num" type="text" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-teacher-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" /></div>
-              <div><label for="parent-teacher-pin-2" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-teacher-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
-            </div>
-            <div class="live-teacher-preview">
-              <div class="live-teacher-preview-head">
-                <span>معاينة المعلم التلقائية من school_teachers</span>
-                <span id="gear-teacher-live-badge" class="live-teacher-badge">بانتظار الرقم والـ PIN</span>
-              </div>
-              <div class="profile-grid-2" style="margin-bottom:0;">
-                <input id="gear-teacher-preview-first" type="text" readonly placeholder="اسم المعلم" />
-                <input id="gear-teacher-preview-last" type="text" readonly placeholder="لقب المعلم" />
-              </div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-student-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
-              <div>
-                <label for="gear-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
-                <select id="gear-class-num">
-                  <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
-                  <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
-                  <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="photo-upload-box">
-            <div id="gear-photo-preview" class="photo-preview-frame">صورة</div>
-            <div class="photo-upload-actions">
-              <label for="gear-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
-              <div class="photo-upload-row">
-                <input id="gear-photo-file" type="file" accept="image/*" style="font-size:11.5px;" />
-                <button id="gear-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">هوية التلميذ</div>
-            <div class="identity-grid-2">
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <label for="gear-gender">الصفة (تلميذ أو تلميذة)</label>
-                <select id="gear-gender"><option value="male">تلميذ</option><option value="female">تلميذة</option></select>
-              </div>
-              <div class="identity-field"><label for="gear-first-name">الاسم</label><input id="gear-first-name" type="text" placeholder="الاسم" /></div>
-              <div class="identity-field"><label for="gear-last-name">اللقب</label><input id="gear-last-name" type="text" placeholder="اللقب" /></div>
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
-                <div class="dob-dmy-wrap">
-                  <input id="gear-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" />
-                  <input id="gear-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" />
-                  <input id="gear-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" />
-                  <span id="gear-age-preview" class="age-pill">—</span>
-                </div>
-                <input id="gear-dob" type="hidden" />
-              </div>
-              <div class="identity-field" style="grid-column: 1 / -1;"><label for="gear-birth-place">مكان الولادة</label><input id="gear-birth-place" type="text" placeholder="مكان الولادة" /></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات الوالدين</div>
-            <div class="profile-grid">
-              <div><label for="gear-father-name" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="gear-father-name" type="text" /></div>
-              <div><label for="gear-mother-first" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="gear-mother-first" type="text" /></div>
-              <div><label for="gear-mother-last" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="gear-mother-last" type="text" /></div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label for="gear-father-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="gear-father-job" type="text" /></div>
-              <div><label for="gear-mother-job" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="gear-mother-job" type="text" /></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group medical">
-            <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
-            <div class="settings-row-inline">
-              <div>
-                <label for="gear-blood-type" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
-                <select id="gear-blood-type" class="blood-compact" dir="ltr">
-                  <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
-                  <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
-                  <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
-                </select>
-              </div>
-              <div><label for="gear-allergy" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="gear-diseases" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-psych-notes" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label for="gear-sensory-abilities" style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group authorized">
-            <div class="settings-repo-head">الأشخاص المخولون</div>
-            <div class="auth-persons-form-grid">
-              <div class="auth-person-card">
-                <span class="auth-person-card-title">الشخص المخول 1</span>
-                <div class="relation-picker-wrap">
-                  <input id="gear-auth1-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
-                  <button type="button" class="relation-picker-btn" data-picker-target="gear-auth1-relation">قائمة</button>
-                </div>
-                <input id="gear-auth1-name" type="text" placeholder="الاسم واللقب" />
-                <input id="gear-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
-                <input id="gear-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
-              </div>
-              <div class="auth-person-card">
-                <span class="auth-person-card-title">الشخص المخول 2</span>
-                <div class="relation-picker-wrap">
-                  <input id="gear-auth2-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
-                  <button type="button" class="relation-picker-btn" data-picker-target="gear-auth2-relation">قائمة</button>
-                </div>
-                <input id="gear-auth2-name" type="text" placeholder="الاسم واللقب" />
-                <input id="gear-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
-                <input id="gear-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">صفحة التواصل والإمضاء</div>
-            <div class="four-contacts-grid">
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="phone"></span>
-                    <span class="contact-slot-label">الهاتف</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="gear-phone-owner" data-target="gear-phone-extras">+ هاتف</button>
-                  </div>
-                  <select id="gear-phone-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="gear-phone-input" type="tel" dir="ltr" placeholder="رقم الهاتف الأساسي" />
-                <div id="gear-phone-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="whatsapp"></span>
-                    <span class="contact-slot-label">واتساب</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="gear-whatsapp-owner" data-target="gear-whatsapp-extras">+ واتساب</button>
-                  </div>
-                  <select id="gear-whatsapp-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="gear-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب الأساسي" />
-                <div id="gear-whatsapp-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="email"></span>
-                    <span class="contact-slot-label">البريد الإلكتروني</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="gear-email-owner" data-target="gear-email-extras">+ بريد</button>
-                  </div>
-                  <select id="gear-email-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="gear-email-input" type="email" dir="ltr" placeholder="البريد الإلكتروني" />
-                <div id="gear-email-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
-                <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
-                <label for="gear-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
-                <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
-              </div>
-
-              <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head">
-                  <span class="contact-slot-label">إمضاء ولي الأمر (بالرسم المباشر)</span>
-                  <button type="button" id="gear-add-second-sig-btn" class="add-contact-btn">+ إضافة إمضاء ولي أمر ثاني (اختياري)</button>
-                </div>
-                <div class="signature-pad-card">
-                  <div class="signature-pad-head">
-                    <div class="signature-pad-title-wrap">
-                      <span class="signature-pad-title">الإمضاء الأول</span>
-                      <span id="gear-sig1-status" class="signature-status-pill">فارغ</span>
-                    </div>
-                    <div class="signature-pad-controls">
-                      <select id="gear-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
-                      <button type="button" id="gear-sig1-undo" class="signature-undo-btn">تراجع</button>
-                      <button type="button" id="gear-sig1-clear" class="signature-clear-btn">مسح</button>
-                    </div>
-                  </div>
-                  <div class="signature-canvas-wrap">
-                    <div class="signature-baseline"></div>
-                    <div id="gear-sig1-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
-                    <canvas id="gear-sig1-canvas" class="signature-canvas"></canvas>
-                  </div>
-                </div>
-                <div id="gear-sig2-wrap" class="signature-pad-card hidden-view">
-                  <div class="signature-pad-head">
-                    <div class="signature-pad-title-wrap">
-                      <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
-                      <span id="gear-sig2-status" class="signature-status-pill">فارغ</span>
-                    </div>
-                    <div class="signature-pad-controls">
-                      <select id="gear-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
-                      <button type="button" id="gear-sig2-undo" class="signature-undo-btn">تراجع</button>
-                      <button type="button" id="gear-sig2-clear" class="signature-clear-btn">مسح</button>
-                      <button type="button" id="gear-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
-                    </div>
-                  </div>
-                  <div class="signature-canvas-wrap">
-                    <div class="signature-baseline"></div>
-                    <div id="gear-sig2-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
-                    <canvas id="gear-sig2-canvas" class="signature-canvas"></canvas>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green">تأكيد الإعدادات</button>
-
-          <div class="settings-repo-group danger" style="margin-top:10px; margin-bottom:0;">
-            <div class="settings-repo-head">حذف الحساب نهائياً ومسح كل معلوماته</div>
-            <div class="auth-field" style="margin-bottom:8px;">
-              <label for="delete-account-password">أدخل كلمة سر الحساب لتأكيد الحذف</label>
-              <div class="password-input-wrap">
-                <input id="delete-account-password" type="password" autocomplete="current-password" placeholder="كلمة سر الحساب" />
-                <button type="button" class="toggle-pass-btn" data-target="delete-account-password">إظهار</button>
-              </div>
-            </div>
-            <button id="parent-delete-account-btn" type="button" class="auth-delete-btn">حذف الحساب نهائياً ومسح كل معلوماته</button>
+          <div class="profile-grid-2">
+            <div><label for="gear-first-name">اسم التلميذ</label><input id="gear-first-name" type="text" /></div>
+            <div><label for="gear-last-name">لقب التلميذ</label><input id="gear-last-name" type="text" /></div>
           </div>
         </div>
-
-        <button id="parent-logout-btn" class="auth-logout-btn" type="button">تسجيل الخروج</button>
+        <button id="parent-save-cloud-btn" type="button" class="auth-submit-btn green">حفظ وتحديث المعلم</button>
+        <button id="parent-logout-btn" type="button" class="auth-logout-btn">تسجيل الخروج</button>
       </div>
 
       <div id="parent-auth-forms-wrapper">
@@ -888,255 +384,55 @@
         </div>
 
         <form id="parent-login-form">
-          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني</label><input id="parent-login-email" type="email" required autocomplete="email" /></div>
-          <div class="auth-field">
-            <label for="parent-login-password">كلمة المرور</label>
-            <div class="password-input-wrap"><input id="parent-login-password" type="password" required autocomplete="current-password" /><button type="button" class="toggle-pass-btn" data-target="parent-login-password">إظهار</button></div>
-          </div>
-          <button id="parent-login-submit" class="auth-submit-btn" type="submit">دخول</button>
-
-          <div class="recovery-box">
-            <button id="send-reset-btn" type="button" class="auth-submit-btn" style="padding:9px; font-size:12.5px;">نسيت كلمة المرور</button>
-          </div>
+          <div class="auth-field"><label for="parent-login-email">البريد الإلكتروني</label><input id="parent-login-email" type="email" required /></div>
+          <div class="auth-field"><label for="parent-login-password">كلمة المرور</label><input id="parent-login-password" type="password" required /></div>
+          <button class="auth-submit-btn" type="submit">دخول</button>
         </form>
 
         <form id="parent-signup-form" class="hidden-view">
           <div class="signup-help-banner">
-            <div class="signup-help-copy">
-              <span class="signup-help-title">طريقة التسجيل</span>
-              <ol class="signup-help-steps">
-                <li>أدخل بيانات الحساب والبريد الإلكتروني وكلمة المرور.</li>
-                <li>أدخل رقم المدرسة وPIN المعلم الأول (يتم جلب بيانات المعلم تلقائياً).</li>
-                <li>أدخل معلومات التلميذ والوالدين وإمضاء ولي الأمر بالرسم المباشر.</li>
-                <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
-              </ol>
-            </div>
-            <div class="signup-help-actions">
-              <a class="signup-wa-btn" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer"><span>واتساب</span></a>
-            </div>
+            <span class="signup-help-title">إنشاء حساب ولي الأمر</span>
+            <ol class="signup-help-steps">
+              <li>أدخل البريد الإلكتروني وكلمة المرور.</li>
+              <li>أدخل رقم المدرسة وPIN المعلم كأرقام صحيحة.</li>
+              <li>بعد تأكيد البريد الإلكتروني تظهر معلومات المعلم تلقائياً في الواجهة.</li>
+            </ol>
+            <a class="signup-wa-btn" href="https://wa.me/213564566015" target="_blank" rel="noopener noreferrer">واتساب الدعم</a>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
-            <div class="profile-grid" style="grid-template-columns:1fr;">
-              <div><label for="parent-signup-email" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required autocomplete="email" /></div>
-            </div>
-            <div class="profile-grid" style="grid-template-columns:1fr 1fr; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password">إظهار</button></div></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">تأكيد كلمة المرور</label><div class="password-input-wrap"><input id="parent-signup-password-confirm" type="password" required minlength="6" /><button type="button" class="toggle-pass-btn" data-target="parent-signup-password-confirm">إظهار</button></div></div>
+            <div class="auth-field"><label for="parent-signup-email">البريد الإلكتروني</label><input id="parent-signup-email" type="email" required /></div>
+            <div class="profile-grid-2">
+              <div class="auth-field"><label for="parent-signup-password">كلمة المرور</label><input id="parent-signup-password" type="password" required minlength="6" /></div>
+              <div class="auth-field"><label for="parent-signup-password-confirm">تأكيد كلمة المرور</label><input id="parent-signup-password-confirm" type="password" required minlength="6" /></div>
             </div>
           </div>
 
           <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات التمدرس</div>
+            <div class="settings-repo-head">أرقام المدرسة والـ PIN</div>
             <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم المدرسة</label><input id="parent-signup-school" type="text" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الأول (إجباري)</label><input id="parent-signup-pin" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="1" dir="ltr" required /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">PIN المعلم الثاني (اختياري)</label><input id="parent-signup-pin-2" type="text" inputmode="numeric" pattern="[1-9][0-9]*" placeholder="اختياري" dir="ltr" /></div>
+              <div><label for="parent-signup-school">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
+              <div><label for="parent-signup-pin">PIN المعلم</label><input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
+              <div><label for="parent-signup-pin-2">PIN الثاني</label><input id="parent-signup-pin-2" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
             </div>
             <div class="live-teacher-preview">
               <div class="live-teacher-preview-head">
-                <span>بيانات المعلم المجلوبة تلقائياً</span>
-                <span id="signup-teacher-live-badge" class="live-teacher-badge">بانتظار الرقم والـ PIN</span>
+                <span>معاينة المعلم من school_teachers</span>
+                <span id="signup-teacher-live-badge" class="live-teacher-badge">بانتظار الأرقام</span>
               </div>
-              <div class="profile-grid-2" style="margin-bottom:0;">
+              <div class="profile-grid-2">
                 <input id="signup-teacher-preview-first" type="text" readonly placeholder="اسم المعلم" />
                 <input id="signup-teacher-preview-last" type="text" readonly placeholder="لقب المعلم" />
               </div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
-              <div>
-                <label for="signup-class-num" style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">المستوى الدراسي</label>
-                <select id="signup-class-num">
-                  <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
-                  <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
-                  <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="photo-upload-box">
-            <div id="signup-photo-preview" class="photo-preview-frame">صورة</div>
-            <div class="photo-upload-actions">
-              <label for="signup-photo-file" style="font-size:12px;font-weight:800;color:var(--navy);margin:0;padding:0;text-align:start;">صورة التلميذ</label>
-              <div class="photo-upload-row"><input id="signup-photo-file" type="file" accept="image/*" style="font-size:11.5px;" /><button id="signup-photo-clear-btn" type="button" class="photo-clear-btn">إزالة</button></div>
             </div>
           </div>
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">هوية التلميذ</div>
-            <div class="identity-grid-2">
-              <div class="identity-field" style="grid-column: 1 / -1;"><label for="signup-gender">الصفة (تلميذ أو تلميذة)</label><select id="signup-gender"><option value="male">تلميذ</option><option value="female">تلميذة</option></select></div>
-              <div class="identity-field"><label for="signup-first-name">الاسم</label><input id="signup-first-name" type="text" placeholder="الاسم" /></div>
-              <div class="identity-field"><label for="signup-last-name">اللقب</label><input id="signup-last-name" type="text" placeholder="اللقب" /></div>
-              <div class="identity-field" style="grid-column: 1 / -1;">
-                <span class="dob-outside-label">تاريخ الميلاد (يوم / شهر / سنة)</span>
-                <div class="dob-dmy-wrap">
-                  <input id="signup-dob-day" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="يوم (1-31)" />
-                  <input id="signup-dob-month" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="2" placeholder="شهر (1-12)" />
-                  <input id="signup-dob-year" class="dob-dmy-input" type="text" inputmode="numeric" maxlength="4" placeholder="سنة (4 أرقام)" />
-                  <span id="signup-age-preview" class="age-pill">—</span>
-                </div>
-                <input id="signup-dob" type="hidden" />
-              </div>
-              <div class="identity-field" style="grid-column: 1 / -1;"><label for="signup-birth-place">مكان الولادة</label><input id="signup-birth-place" type="text" placeholder="مكان الولادة" /></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">بيانات الوالدين</div>
-            <div class="profile-grid">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأب</label><input id="signup-father-name" type="text" placeholder="اسم الأب" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">اسم الأم</label><input id="signup-mother-first" type="text" placeholder="اسم الأم" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">لقب الأم</label><input id="signup-mother-last" type="text" placeholder="لقب الأم" /></div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:6px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأب</label><input id="signup-father-job" type="text" /></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">وظيفة الأم</label><input id="signup-mother-job" type="text" /></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group medical">
-            <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
-            <div class="settings-row-inline">
-              <div>
-                <label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">فصيلة الدم</label>
-                <select id="signup-blood-type" class="blood-compact" dir="ltr">
-                  <option value="">—</option><option value="O+">O+</option><option value="O-">O-</option>
-                  <option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option>
-                  <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
-                </select>
-              </div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label style="font-size:11.5px;font-weight:800;display:block;margin:0 0 3px 0;padding:0;text-align:start;">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-            </div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label style="font-size:11.5px;font-weight:800;color:var(--danger);display:block;margin:0 0 3px 0;padding:0;text-align:start;">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group authorized">
-            <div class="settings-repo-head">الأشخاص المخولون</div>
-            <div class="auth-persons-form-grid">
-              <div class="auth-person-card">
-                <span class="auth-person-card-title">الشخص المخول 1</span>
-                <div class="relation-picker-wrap">
-                  <input id="signup-auth1-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
-                  <button type="button" class="relation-picker-btn" data-picker-target="signup-auth1-relation">قائمة</button>
-                </div>
-                <input id="signup-auth1-name" type="text" placeholder="الاسم واللقب" />
-                <input id="signup-auth1-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
-                <input id="signup-auth1-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
-              </div>
-              <div class="auth-person-card">
-                <span class="auth-person-card-title">الشخص المخول 2</span>
-                <div class="relation-picker-wrap">
-                  <input id="signup-auth2-relation" class="auth-relation-input" type="text" placeholder="اكتب الصفة يدوياً أو اختر" />
-                  <button type="button" class="relation-picker-btn" data-picker-target="signup-auth2-relation">قائمة</button>
-                </div>
-                <input id="signup-auth2-name" type="text" placeholder="الاسم واللقب" />
-                <input id="signup-auth2-nid" type="text" inputmode="numeric" maxlength="4" dir="ltr" placeholder="آخر 4 أرقام من بطاقة التعريف" />
-                <input id="signup-auth2-phone" type="tel" dir="ltr" placeholder="رقم الهاتف (اختياري)" />
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
-            <div class="settings-repo-head">صفحة التواصل والإمضاء</div>
-            <div class="four-contacts-grid">
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="phone"></span>
-                    <span class="contact-slot-label">الهاتف</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="phone" data-owner-select="signup-phone-owner" data-target="signup-phone-extras">+ هاتف</button>
-                  </div>
-                  <select id="signup-phone-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="signup-phone-input" type="tel" dir="ltr" placeholder="رقم الهاتف الأساسي" />
-                <div id="signup-phone-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="whatsapp"></span>
-                    <span class="contact-slot-label">واتساب</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="whatsapp" data-owner-select="signup-whatsapp-owner" data-target="signup-whatsapp-extras">+ واتساب</button>
-                  </div>
-                  <select id="signup-whatsapp-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="signup-whatsapp-input" type="text" dir="ltr" placeholder="رقم واتساب الأساسي" />
-                <div id="signup-whatsapp-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card">
-                <div class="contact-slot-head">
-                  <div class="contact-slot-label-wrap">
-                    <span class="contact-slot-icon" data-icon="email"></span>
-                    <span class="contact-slot-label">البريد الإلكتروني</span>
-                    <button type="button" class="add-contact-btn" data-add-contact="email" data-owner-select="signup-email-owner" data-target="signup-email-extras">+ بريد</button>
-                  </div>
-                  <select id="signup-email-owner" class="contact-slot-owner-sel"><option value="father">أب</option><option value="mother">أم</option></select>
-                </div>
-                <input id="signup-email-input" type="email" dir="ltr" placeholder="البريد الإلكتروني" />
-                <div id="signup-email-extras" class="extra-slots-wrap"></div>
-              </div>
-              <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
-                <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
-                <label for="signup-manual-address" style="font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 0 0;padding:0;text-align:start;">عنوان المنزل (يدوي)</label>
-                <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
-              </div>
-
-              <div class="contact-slot-card maps-full-card">
-                <div class="contact-slot-head">
-                  <span class="contact-slot-label">إمضاء ولي الأمر (بالرسم المباشر)</span>
-                  <button type="button" id="signup-add-second-sig-btn" class="add-contact-btn">+ إضافة إمضاء ولي أمر ثاني (اختياري)</button>
-                </div>
-                <div class="signature-pad-card">
-                  <div class="signature-pad-head">
-                    <div class="signature-pad-title-wrap">
-                      <span class="signature-pad-title">الإمضاء الأول</span>
-                      <span id="signup-sig1-status" class="signature-status-pill">فارغ</span>
-                    </div>
-                    <div class="signature-pad-controls">
-                      <select id="signup-sig1-owner" class="signature-owner-select"><option value="father">الأب</option><option value="mother">الأم</option></select>
-                      <button type="button" id="signup-sig1-undo" class="signature-undo-btn">تراجع</button>
-                      <button type="button" id="signup-sig1-clear" class="signature-clear-btn">مسح</button>
-                    </div>
-                  </div>
-                  <div class="signature-canvas-wrap">
-                    <div class="signature-baseline"></div>
-                    <div id="signup-sig1-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
-                    <canvas id="signup-sig1-canvas" class="signature-canvas"></canvas>
-                  </div>
-                </div>
-                <div id="signup-sig2-wrap" class="signature-pad-card hidden-view">
-                  <div class="signature-pad-head">
-                    <div class="signature-pad-title-wrap">
-                      <span class="signature-pad-title">الإمضاء الثاني (اختياري)</span>
-                      <span id="signup-sig2-status" class="signature-status-pill">فارغ</span>
-                    </div>
-                    <div class="signature-pad-controls">
-                      <select id="signup-sig2-owner" class="signature-owner-select"><option value="mother">الأم</option><option value="father">الأب</option></select>
-                      <button type="button" id="signup-sig2-undo" class="signature-undo-btn">تراجع</button>
-                      <button type="button" id="signup-sig2-clear" class="signature-clear-btn">مسح</button>
-                      <button type="button" id="signup-remove-second-sig-btn" class="signature-clear-btn">إزالة</button>
-                    </div>
-                  </div>
-                  <div class="signature-canvas-wrap">
-                    <div class="signature-baseline"></div>
-                    <div id="signup-sig2-guide" class="signature-guide-overlay">
-                      <span class="signature-guide-hint">إمضي هنا بإصبعك</span>
-                    </div>
-                    <canvas id="signup-sig2-canvas" class="signature-canvas"></canvas>
-                  </div>
-                </div>
-              </div>
+            <div class="profile-grid-2">
+              <div><label for="signup-first-name">الاسم</label><input id="signup-first-name" type="text" required /></div>
+              <div><label for="signup-last-name">اللقب</label><input id="signup-last-name" type="text" required /></div>
             </div>
           </div>
 
@@ -1155,28 +451,9 @@
   <script>
     (function () {
       const el = (id) => document.getElementById(id);
-      const authGateSlot = el("auth-gate-slot");
-      const authFormsWrapper = el("parent-auth-forms-wrapper");
-
       const STUDENTS_COLLECTION = "students";
       const TEACHERS_COLLECTIONS = ["school_teachers", "school teacher"];
-      const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
-
-      function showFatalGateMessage(msg) {
-        if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
-          authGateSlot.appendChild(authFormsWrapper);
-        }
-        if (authFormsWrapper) authFormsWrapper.classList.remove("hidden-view");
-        [el("gate-modal-msg"), el("parent-modal-msg")].forEach((box) => {
-          if (!box) return;
-          box.textContent = msg;
-          box.className = "error";
-        });
-      }
-
-      window.addEventListener("error", (ev) => {
-        if (ev && ev.message) showFatalGateMessage("خطأ في تشغيل الصفحة: " + ev.message);
-      });
+      const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v2";
 
       const firebaseConfig = {
         apiKey: "AIzaSyC7no9G8E9uhrmeRTc7_iI5MlV6dq16gBI",
@@ -1188,42 +465,27 @@
         measurementId: "G-8KH30YTMGS"
       };
 
-      let auth = null, db = null, firebaseReady = false;
-      try {
-        if (typeof firebase !== "undefined") {
-          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
-          auth = firebase.auth();
-          db = firebase.firestore();
-          firebaseReady = true;
-        }
-      } catch (err) {
-        showFatalGateMessage("تعذر تهيئة الخدمة: " + (err?.message || ""));
-      }
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+      const auth = firebase.auth();
+      const db = firebase.firestore();
 
-      const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
-      const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
-      const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
-      const MAX_PHOTO_DATA_URL_CHARS = 750000;
-      const DAILY_RATE_DZD = 5;
-      const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
-      const RELATION_OPTIONS = [
-        "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
-        "الأخ الأكبر", "الأخت الكبرى", "زوج الخالة", "زوج العمة",
-        "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال",
-        "قريب عائلة", "مرافق معتمد"
-      ];
+      const authGateSlot = el("auth-gate-slot");
+      const authFormsWrapper = el("parent-auth-forms-wrapper");
+      const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
+      const modal = el("parent-auth-modal");
 
-      function slugPart(val = "", fallback = "student") {
-        const cleaned = String(val || "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "");
-        return cleaned || fallback;
-      }
+      let currentUser = null;
+      let currentProfile = null;
+      let unsubscribeProfile = null;
+      let verifyPollTimer = null;
+      let welcomeShownThisSession = false;
+      let lastTeacherCacheKey = "";
 
-      function buildRosterDocId(schoolNum, teacherPin) {
-        return `${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`;
-      }
-
-      function normalizePinCandidate(val) {
-        return String(val ?? "").trim();
+      function toPositiveInt(val) {
+        const digits = String(val ?? "").replace(/\D/g, "");
+        if (!digits) return null;
+        const n = Number(digits);
+        return Number.isSafeInteger(n) && n > 0 ? n : null;
       }
 
       function getCurrentMonthYm() {
@@ -1248,618 +510,26 @@
         return new Date(Number(m[1]), Number(m[2]), 0).getDate();
       }
 
-      /* جلب بيانات المعلم من school_teachers */
-      async function fetchTeacherDetailsFromDb(docData = {}) {
-        const schoolRaw = normalizePinCandidate(docData.schoolNum);
-        const schoolNumInt = schoolRaw !== "" && Number.isFinite(Number(schoolRaw)) ? Number(schoolRaw) : null;
-        const pins = [normalizePinCandidate(docData.teacherPin), normalizePinCandidate(docData.teacherPin2)].filter(Boolean);
-        const result = { firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
-        if (!db || !schoolRaw || !pins.length) return result;
-
-        for (const colName of TEACHERS_COLLECTIONS) {
-          const queries = [];
-          for (const pin of pins) {
-            queries.push(
-              db.collection(colName).doc(`${slugPart(schoolRaw, "school")}__${slugPart(pin, "pin")}`).get().catch(() => null)
-            );
-            for (const field of ["pin", "PIN", "teacherPin", "code"]) {
-              queries.push(
-                db.collection(colName).where("schoolNum", "==", schoolRaw).where(field, "==", pin).limit(1).get().catch(() => null)
-              );
-              if (schoolNumInt !== null) {
-                queries.push(
-                  db.collection(colName).where("schoolNum", "==", schoolNumInt).where(field, "==", pin).limit(1).get().catch(() => null)
-                );
-              }
-            }
-          }
-
-          const snaps = await Promise.all(queries);
-          for (const snap of snaps) {
-            if (!snap) continue;
-            let d = null;
-            if (typeof snap.exists === "boolean" && snap.exists) d = snap.data();
-            else if (snap.docs && snap.docs.length) d = snap.docs[0].data();
-            if (!d) continue;
-
-            const fName = String(d.firstName || d.nameAr || "").trim();
-            const lName = String(d.lastName || d.familyName || d.surname || "").trim();
-            const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
-
-            if (fName || lName) {
-              result.firstName = fName || full;
-              result.lastName = lName;
-            } else if (full) {
-              const parts = full.split(/\s+/);
-              result.firstName = parts[0] || "";
-              result.lastName = parts.slice(1).join(" ");
-            }
-            result.phone = String(d.phone || d.tel || d.teacherPhone || "").trim();
-            result.whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || result.phone || "").trim();
-            result.email = String(d.email || d.teacherEmail || d.mail || "").trim();
-            result.found = Boolean(result.firstName || result.lastName || result.email || result.phone);
-            if (result.found) return result;
-          }
-        }
-        return result;
-      }
-
-      function renderTeacherCard(teacher) {
-        if (el("teacher-first-name-view")) el("teacher-first-name-view").value = teacher.firstName || "—";
-        if (el("teacher-last-name-view")) el("teacher-last-name-view").value = teacher.lastName || "—";
-
-        const cleanPhone = String(teacher.phone || "").replace(/[^+\d]/g, "");
-        const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
-        const cleanMail = String(teacher.email || "").trim();
-
-        setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
-        setContactLink("teacher-wa-link", cleanWa ? `https://wa.me/${cleanWa}` : "", Boolean(cleanWa));
-        setContactLink("teacher-mail-link", cleanMail ? `mailto:${encodeURIComponent(cleanMail)}` : "", Boolean(cleanMail));
-      }
-
-      function bindLiveTeacherLookup(schoolInputId, pinInputId, pin2InputId, firstPreviewId, lastPreviewId, badgeId) {
-        const schoolEl = el(schoolInputId);
-        const pinEl = el(pinInputId);
-        const pin2El = el(pin2InputId);
-        const firstEl = el(firstPreviewId);
-        const lastEl = el(lastPreviewId);
-        const badgeEl = el(badgeId);
-        if (!schoolEl || !pinEl) return;
-
-        let timer = null;
-        let reqSeq = 0;
-
-        const trigger = () => {
-          clearTimeout(timer);
-          const schoolNum = normalizePinCandidate(schoolEl.value);
-          const teacherPin = normalizePinCandidate(pinEl.value);
-          const teacherPin2 = normalizePinCandidate(pin2El?.value);
-
-          if (!schoolNum || !teacherPin) {
-            if (firstEl) firstEl.value = "";
-            if (lastEl) lastEl.value = "";
-            if (badgeEl) {
-              badgeEl.textContent = "بانتظار الرقم والـ PIN";
-              badgeEl.className = "live-teacher-badge";
-            }
-            return;
-          }
-
-          if (badgeEl) {
-            badgeEl.textContent = "جاري الجلب...";
-            badgeEl.className = "live-teacher-badge";
-          }
-
-          const currentSeq = ++reqSeq;
-          timer = setTimeout(async () => {
-            const teacher = await fetchTeacherDetailsFromDb({ schoolNum, teacherPin, teacherPin2 });
-            if (currentSeq !== reqSeq) return;
-
-            if (firstEl) firstEl.value = teacher.firstName || "";
-            if (lastEl) lastEl.value = teacher.lastName || "";
-
-            if (teacher.found) {
-              if (badgeEl) {
-                badgeEl.textContent = "تم الجلب تلقائياً";
-                badgeEl.className = "live-teacher-badge found";
-              }
-              renderTeacherCard(teacher);
-            } else if (badgeEl) {
-              badgeEl.textContent = "لم يُعثر على معلم";
-              badgeEl.className = "live-teacher-badge missing";
-            }
-          }, 300);
-        };
-
-        [schoolEl, pinEl, pin2El].forEach((node) => {
-          if (!node) return;
-          node.addEventListener("input", trigger);
-          node.addEventListener("change", trigger);
-        });
-      }
-
-      bindLiveTeacherLookup(
-        "parent-signup-school", "parent-signup-pin", "parent-signup-pin-2",
-        "signup-teacher-preview-first", "signup-teacher-preview-last", "signup-teacher-live-badge"
-      );
-      bindLiveTeacherLookup(
-        "parent-school-num", "parent-teacher-pin", "parent-teacher-pin-2",
-        "gear-teacher-preview-first", "gear-teacher-preview-last", "gear-teacher-live-badge"
-      );
-
-      /* بناء اللائحة الشهرية من اليوم 1 إلى نهاية الشهر (28/29/30/31) */
-      function buildStatusPill(rec) {
-        const rawStatus = String(rec?.status || rec?.state || "").trim();
-        const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "";
-        const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "";
-        if (!rec) return '<span class="status-pill empty">لا يوجد سجل</span>';
-        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${rawStatus || "غائب"}</span>`;
-        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${rawStatus || "متأخر"}</span>`;
-        if (/حاضر|present/i.test(rawStatus) || inAm || inPm) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
-        return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
-      }
-
-      async function loadMonthlyAttendanceReport(ym, profile = {}) {
-        const safeYm = /^\d{4}-\d{2}$/.test(ym) ? ym : getCurrentMonthYm();
-        const daysCount = getDaysInMonth(safeYm);
-        const todayIso = getTodayIsoDate();
-        const fullName = [profile.fullName || profile.firstName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
-
-        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
-        if (el("month-cycle-badge")) {
-          el("month-cycle-badge").textContent = `1 - ${daysCount}`;
-          el("month-cycle-badge").classList.toggle("closed", daysCount < 31);
-        }
-
-        const recordsByDate = {};
-        if (profile.attendance && typeof profile.attendance === "object") {
-          Object.assign(recordsByDate, profile.attendance);
-        }
-        if (profile.dailyReports && typeof profile.dailyReports === "object") {
-          Object.assign(recordsByDate, profile.dailyReports);
-        }
-
-        if (db && currentUser?.uid) {
-          try {
-            const startKey = `${safeYm}-01`;
-            const endKey = `${safeYm}-${String(daysCount).padStart(2, "0")}`;
-            const subSnap = await db
-              .collection(STUDENTS_COLLECTION)
-              .doc(currentUser.uid)
-              .collection("attendance")
-              .where(firebase.firestore.FieldPath.documentId(), ">=", startKey)
-              .where(firebase.firestore.FieldPath.documentId(), "<=", endKey)
-              .get();
-            subSnap.forEach((doc) => {
-              recordsByDate[doc.id] = doc.data();
-            });
-          } catch (_) {}
-        }
-
-        const tbody = el("monthly-report-tbody");
-        if (!tbody) return;
-
-        const rowsHtml = [];
-        for (let day = 1; day <= daysCount; day += 1) {
-          const dayStr = String(day).padStart(2, "0");
-          const dateKey = `${safeYm}-${dayStr}`;
-          const rec = recordsByDate[dateKey] || null;
-          const inAm = rec?.morningIn || rec?.inMorning || rec?.checkInMorning || rec?.amIn || "—";
-          const outAm = rec?.morningOut || rec?.outMorning || rec?.checkOutMorning || rec?.amOut || "—";
-          const inPm = rec?.eveningIn || rec?.inEvening || rec?.afternoonIn || rec?.pmIn || "—";
-          const outPm = rec?.eveningOut || rec?.outEvening || rec?.afternoonOut || rec?.pmOut || "—";
-          const isTodayClass = dateKey === todayIso ? ' class="is-today"' : "";
-
-          rowsHtml.push(`
-            <tr${isTodayClass}>
-              <td>${dateKey}</td>
-              <td>${fullName}</td>
-              <td>${inAm || "—"}</td>
-              <td>${outAm || "—"}</td>
-              <td>${inPm || "—"}</td>
-              <td>${outPm || "—"}</td>
-              <td>${buildStatusPill(rec)}</td>
-            </tr>
-          `);
-        }
-
-        tbody.innerHTML = rowsHtml.join("");
-        if (el("report-status-note")) {
-          el("report-status-note").textContent =
-            daysCount < 31
-              ? `شهر ${safeYm} ينتهي في اليوم ${daysCount} ويُغلق تلقائياً؛ اضغط «التالي» للبدء من اليوم 1 في الشهر القادم.`
-              : `شهر ${safeYm} يمتد من اليوم 1 إلى اليوم ${daysCount}.`;
-        }
-      }
-
-      const monthPicker = el("attendance-month-picker");
-      if (monthPicker) {
-        monthPicker.value = getCurrentMonthYm();
-        monthPicker.addEventListener("change", () => {
-          loadMonthlyAttendanceReport(monthPicker.value || getCurrentMonthYm(), currentProfile || {});
-        });
-      }
-      el("prev-month-btn")?.addEventListener("click", () => {
-        const nextYm = shiftMonthYm(monthPicker?.value || getCurrentMonthYm(), -1);
-        if (monthPicker) monthPicker.value = nextYm;
-        loadMonthlyAttendanceReport(nextYm, currentProfile || {});
-      });
-      el("next-month-btn")?.addEventListener("click", () => {
-        const nextYm = shiftMonthYm(monthPicker?.value || getCurrentMonthYm(), 1);
-        if (monthPicker) monthPicker.value = nextYm;
-        loadMonthlyAttendanceReport(nextYm, currentProfile || {});
-      });
-
-      const modal = el("parent-auth-modal");
-      const settingsPanel = el("parent-gear-settings-panel");
-      const unlockBox = el("gear-unlock-box");
-      const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
-
-      let gearUnlockedForSession = false;
-      let currentStudentPhotoDataUrl = "";
-      let currentDailyRate = DAILY_RATE_DZD;
-      let currentDueAmountDzd = 0;
-      let globalCounterConfig = { dailyRate: DAILY_RATE_DZD, counterRunning: true, version: 0 };
-      let currentUser = null;
-      let currentProfile = null;
-      let unsubscribeProfile = null;
-      let verifyPollTimer = null;
-      let authResolvedOnce = false;
-      let isAuthBusy = false;
-      let pendingDraftMemory = null;
-      let welcomeShownThisSession = false;
-      let lastTeacherCacheKey = "";
-
-      function savePendingDraft(uid, draftObj) {
-        pendingDraftMemory = { uid, data: draftObj };
-        try { sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ uid, data: draftObj })); } catch (_) {}
-      }
-      function loadPendingDraft(uid) {
-        if (pendingDraftMemory && pendingDraftMemory.uid === uid) return pendingDraftMemory.data;
-        try {
-          const raw = sessionStorage.getItem(PENDING_DRAFT_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.uid === uid) return parsed.data || null;
-        } catch (_) {}
-        return null;
-      }
-      function clearPendingDraft() {
-        pendingDraftMemory = null;
-        try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
-      }
-      function stopVerifyPolling() {
-        if (verifyPollTimer) { clearInterval(verifyPollTimer); verifyPollTimer = null; }
-      }
-      function showWelcomeOnceIfFirstTime(uid, docData = {}) {
-        if (welcomeShownThisSession || !uid) return;
-        const localKey = `wadiaa_welcome_shown_${uid}`;
-        if (docData.welcomeShown === true || localStorage.getItem(localKey) === "1") return;
-        welcomeShownThisSession = true;
-        localStorage.setItem(localKey, "1");
-        const overlay = el("welcome-overlay");
-        if (!overlay) return;
-        overlay.classList.remove("hidden-view");
-        setTimeout(() => overlay.classList.add("hidden-view"), 4000);
-        if (db) db.collection(STUDENTS_COLLECTION).doc(uid).set({ welcomeShown: true }, { merge: true }).catch(() => {});
-      }
-
-      const pickerMenu = el("relation-picker-menu");
-      let activePickerInputId = null;
-      function closeRelationPicker() { pickerMenu?.classList.remove("open"); activePickerInputId = null; }
-      if (pickerMenu) pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`).join("");
-      document.querySelectorAll(".relation-picker-btn").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const targetId = btn.dataset.pickerTarget;
-          if (!targetId || !pickerMenu) return;
-          if (activePickerInputId === targetId && pickerMenu.classList.contains("open")) { closeRelationPicker(); return; }
-          activePickerInputId = targetId;
-          const rect = btn.getBoundingClientRect();
-          pickerMenu.style.left = `${Math.max(10, Math.min(window.innerWidth - 230, rect.right - 220))}px`;
-          pickerMenu.style.top = `${Math.min(window.innerHeight - 236, Math.max(10, rect.bottom + 4))}px`;
-          pickerMenu.classList.add("open");
-        });
-      });
-      pickerMenu?.addEventListener("click", (e) => {
-        const item = e.target.closest(".relation-picker-item");
-        if (!item || !activePickerInputId) return;
-        const inp = el(activePickerInputId);
-        if (inp) { inp.value = item.dataset.relVal || ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
-        closeRelationPicker();
-      });
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
-      });
-
-      const activeSignaturePads = [];
-      function createSignaturePad(canvasId, guideId, statusId) {
-        const canvas = el(canvasId);
-        const guideEl = guideId ? el(guideId) : null;
-        const statusEl = statusId ? el(statusId) : null;
-        if (!canvas) return null;
-        const ctx = canvas.getContext("2d");
-        let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingImageUrl = "", activePointerId = null;
-
-        function syncGuideState() {
-          const signed = Boolean(hasInk || pendingImageUrl);
-          if (guideEl) guideEl.classList.toggle("signed", signed);
-          if (statusEl) {
-            statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
-            statusEl.classList.toggle("signed", signed);
-          }
-        }
-        function getLogicalSize() {
-          const rect = canvas.getBoundingClientRect();
-          return { width: Math.max(240, Math.round(rect.width || 320)), height: Math.max(120, Math.round(rect.height || 156)) };
-        }
-        function drawImageUrlOnCanvas(dataUrl) {
-          const img = new Image();
-          img.onload = () => {
-            const { width: w, height: h } = getLogicalSize();
-            const dprNow = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
-            ctx.clearRect(0, 0, w, h);
-            const ratio = Math.min(w / (img.width || 1), h / (img.height || 1));
-            const dw = (img.width || 1) * ratio;
-            const dh = (img.height || 1) * ratio;
-            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-            hasInk = true; syncGuideState();
-          };
-          img.src = dataUrl;
-        }
-        function resizeCanvas(preserveExisting = true) {
-          const { width, height } = getLogicalSize();
-          const dpr = Math.min(window.devicePixelRatio || 1, 3);
-          let snapshot = null;
-          if (preserveExisting && hasInk && !pendingImageUrl) {
-            snapshot = document.createElement("canvas");
-            snapshot.width = canvas.width; snapshot.height = canvas.height;
-            snapshot.getContext("2d").drawImage(canvas, 0, 0);
-          }
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
-          if (pendingImageUrl) drawImageUrlOnCanvas(pendingImageUrl);
-          else if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
-        }
-        function pushUndoSnapshot() {
-          const snap = document.createElement("canvas");
-          snap.width = canvas.width; snap.height = canvas.height;
-          snap.getContext("2d").drawImage(canvas, 0, 0);
-          undoStack.push(snap);
-          if (undoStack.length > 20) undoStack.shift();
-        }
-        function getPoint(e) {
-          const rect = canvas.getBoundingClientRect();
-          return { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55 };
-        }
-        function drawSmoothCurve() {
-          const len = points.length;
-          if (!len) return;
-          ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b"; ctx.lineCap = "round"; ctx.lineJoin = "round";
-          if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 1.35, 0, Math.PI * 2); ctx.fill(); return; }
-          if (len === 2) {
-            const p0 = points[0], p1 = points[1];
-            const velocity = Math.hypot(p1.x - p0.x, p1.y - p0.y) / Math.max(1, p1.t - p0.t);
-            ctx.lineWidth = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
-            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); return;
-          }
-          const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
-          const velocity = Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.max(1, p2.t - p1.t);
-          ctx.lineWidth = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
-          ctx.beginPath();
-          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-          ctx.stroke();
-        }
-        function endStroke(e) {
-          if (!isDrawing) return;
-          if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) return;
-          isDrawing = false; points = []; pendingImageUrl = "";
-          if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
-          syncGuideState();
-        }
-
-        canvas.addEventListener("pointerdown", (e) => {
-          if (e.pointerType === "mouse" && e.buttons !== 1) return;
-          e.preventDefault(); resizeCanvas(true); pushUndoSnapshot();
-          activePointerId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch {}
-          isDrawing = true; hasInk = true; pendingImageUrl = ""; syncGuideState();
-          points = [getPoint(e)]; drawSmoothCurve();
-        }, { passive: false });
-        canvas.addEventListener("pointermove", (e) => {
-          if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
-          e.preventDefault();
-          const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
-          for (const ev of coalesced) {
-            const nextPt = getPoint(ev);
-            const prevPt = points[points.length - 1];
-            if (prevPt && Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y) < 0.25) continue;
-            points.push(nextPt); drawSmoothCurve();
-          }
-        }, { passive: false });
-        canvas.addEventListener("pointerup", endStroke);
-        canvas.addEventListener("pointercancel", endStroke);
-        canvas.addEventListener("lostpointercapture", endStroke);
-
-        const padApi = {
-          clear() {
-            isDrawing = false; activePointerId = null;
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-            hasInk = false; points = []; undoStack = []; pendingImageUrl = ""; syncGuideState();
-          },
-          undo() {
-            if (!undoStack.length) { this.clear(); return; }
-            const prevSnap = undoStack.pop();
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(prevSnap, 0, 0, width, height);
-            pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState();
-          },
-          setFromDataUrl(dataUrl) {
-            const clean = String(dataUrl || "").trim();
-            if (!clean) { this.clear(); return; }
-            resizeCanvas(false); pushUndoSnapshot(); pendingImageUrl = clean; hasInk = true; drawImageUrlOnCanvas(clean); syncGuideState();
-          },
-          toDataUrl() {
-            if (pendingImageUrl) return pendingImageUrl;
-            if (!hasInk || !canvas.width || !canvas.height) return "";
-            return canvas.toDataURL("image/png");
-          },
-          resize: resizeCanvas
-        };
-        activeSignaturePads.push(padApi);
-        return padApi;
-      }
-
-      const sigPads = {
-        signup1: createSignaturePad("signup-sig1-canvas", "signup-sig1-guide", "signup-sig1-status"),
-        signup2: createSignaturePad("signup-sig2-canvas", "signup-sig2-guide", "signup-sig2-status"),
-        gear1: createSignaturePad("gear-sig1-canvas", "gear-sig1-guide", "gear-sig1-status"),
-        gear2: createSignaturePad("gear-sig2-canvas", "gear-sig2-guide", "gear-sig2-status")
-      };
-
-      function bindSignatureControls(prefix, pad1, pad2) {
-        el(`${prefix}-sig1-undo`)?.addEventListener("click", () => pad1?.undo());
-        el(`${prefix}-sig2-undo`)?.addEventListener("click", () => pad2?.undo());
-        el(`${prefix}-sig1-clear`)?.addEventListener("click", () => pad1?.clear());
-        el(`${prefix}-sig2-clear`)?.addEventListener("click", () => pad2?.clear());
-        el(`${prefix}-add-second-sig-btn`)?.addEventListener("click", () => {
-          el(`${prefix}-sig2-wrap`)?.classList.remove("hidden-view");
-          setTimeout(() => pad2?.resize(true), 40);
-        });
-        el(`${prefix}-remove-second-sig-btn`)?.addEventListener("click", () => {
-          pad2?.clear(); el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view");
-        });
-      }
-      bindSignatureControls("signup", sigPads.signup1, sigPads.signup2);
-      bindSignatureControls("gear", sigPads.gear1, sigPads.gear2);
-
-      function collectSignatures(prefix, pad1, pad2) {
-        const list = [];
-        const s1 = pad1?.toDataUrl() || "";
-        if (s1) list.push({ owner: el(`${prefix}-sig1-owner`)?.value === "mother" ? "mother" : "father", image: s1 });
-        const wrap2Visible = !el(`${prefix}-sig2-wrap`)?.classList.contains("hidden-view");
-        const s2 = wrap2Visible ? (pad2?.toDataUrl() || "") : "";
-        if (s2) list.push({ owner: el(`${prefix}-sig2-owner`)?.value === "mother" ? "mother" : "father", image: s2 });
-        return list.slice(0, 2);
-      }
-
-      function populateGearSignatures(signatures = []) {
-        const safe = Array.isArray(signatures) ? signatures.slice(0, 2) : [];
-        sigPads.gear1?.clear(); sigPads.gear2?.clear();
-        el("gear-sig2-wrap")?.classList.add("hidden-view");
-        if (safe[0]?.image) {
-          if (el("gear-sig1-owner")) el("gear-sig1-owner").value = safe[0].owner === "mother" ? "mother" : "father";
-          sigPads.gear1?.setFromDataUrl(safe[0].image);
-        }
-        if (safe[1]?.image) {
-          el("gear-sig2-wrap")?.classList.remove("hidden-view");
-          if (el("gear-sig2-owner")) el("gear-sig2-owner").value = safe[1].owner === "father" ? "father" : "mother";
-          sigPads.gear2?.setFromDataUrl(safe[1].image);
-        }
-      }
-
-      function sanitizeRangeDigits(raw, maxLen, minVal, maxVal, clampOnBlur = false) {
-        let digits = String(raw || "").replace(/\D/g, "").slice(0, maxLen);
-        if (!digits) return "";
-        let num = Number(digits);
-        if (clampOnBlur) {
-          if (num < minVal) num = minVal;
-          if (num > maxVal) num = maxVal;
-          return String(num);
-        }
-        if (num > maxVal) digits = String(maxVal);
-        return digits;
-      }
-
-      const dobSyncHandlers = {};
-      function bindDobDmyGroup(prefix) {
-        const dayEl = el(`${prefix}-dob-day`), monthEl = el(`${prefix}-dob-month`), yearEl = el(`${prefix}-dob-year`), hiddenEl = el(`${prefix}-dob`);
-        if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
-        function syncHiddenFromDmy(normalizeInputs = false) {
-          const rawD = String(dayEl.value || "").replace(/\D/g, "").slice(0, 2);
-          const rawM = String(monthEl.value || "").replace(/\D/g, "").slice(0, 2);
-          const rawY = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
-          if (!rawD && !rawM && !rawY) { hiddenEl.value = ""; syncAgeBadges(); return; }
-          const dn = Number(rawD), mn = Number(rawM), yn = Number(rawY);
-          const validDay = dn >= 1 && dn <= 31, validMonth = mn >= 1 && mn <= 12, validYear = rawY.length === 4 && yn >= 1900 && yn <= 2100;
-          if (normalizeInputs) {
-            if (rawD && validDay) dayEl.value = String(dn).padStart(2, "0");
-            if (rawM && validMonth) monthEl.value = String(mn).padStart(2, "0");
-          }
-          if (validDay && validMonth && validYear) {
-            const safeD = Math.min(dn, new Date(yn, mn, 0).getDate());
-            hiddenEl.value = `${rawY}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
-          } else hiddenEl.value = "";
-          syncAgeBadges();
-        }
-        dobSyncHandlers[prefix] = syncHiddenFromDmy;
-        dayEl.addEventListener("input", () => { dayEl.value = sanitizeRangeDigits(dayEl.value, 2, 1, 31, false); syncHiddenFromDmy(false); });
-        dayEl.addEventListener("blur", () => syncHiddenFromDmy(true));
-        monthEl.addEventListener("input", () => { monthEl.value = sanitizeRangeDigits(monthEl.value, 2, 1, 12, false); syncHiddenFromDmy(false); });
-        monthEl.addEventListener("blur", () => syncHiddenFromDmy(true));
-        yearEl.addEventListener("input", () => { yearEl.value = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4); syncHiddenFromDmy(false); });
-        yearEl.addEventListener("blur", () => syncHiddenFromDmy(true));
-      }
-      function setDobDmyFromIso(prefix, isoDate) {
-        const dayEl = el(`${prefix}-dob-day`), monthEl = el(`${prefix}-dob-month`), yearEl = el(`${prefix}-dob-year`), hiddenEl = el(`${prefix}-dob`);
-        if (hiddenEl) hiddenEl.value = isoDate || "";
-        const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
-      }
-      bindDobDmyGroup("gear");
-      bindDobDmyGroup("signup");
-
-      function calculateAgeText(dobStr) {
-        if (!dobStr) return "—";
-        const match = String(dobStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        if (!match) return "—";
-        const birthYear = Number(match[1]), birthMonth = Number(match[2]), birthDay = Number(match[3]);
-        const now = new Date();
-        let years = now.getFullYear() - birthYear, months = now.getMonth() - (birthMonth - 1), days = now.getDate() - birthDay;
-        if (days < 0) { months -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
-        if (months < 0) { years -= 1; months += 12; }
-        return years < 0 ? "—" : `${years} سنة، ${months} شهر، ${days} يوم`;
-      }
-      function syncAgeBadges() {
-        if (el("gear-age-preview")) el("gear-age-preview").textContent = calculateAgeText(el("gear-dob")?.value || "");
-        if (el("signup-age-preview")) el("signup-age-preview").textContent = calculateAgeText(el("signup-dob")?.value || "");
-      }
-
-      const CONTACT_ICONS = {
-        phone: '<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>',
-        whatsapp: '<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>',
-        email: '<svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>'
-      };
-      const CONTACT_FR_LABELS = { phone: "الهاتف", whatsapp: "واتساب", email: "البريد" };
-      document.querySelectorAll(".contact-slot-icon[data-icon]").forEach((node) => {
-        if (CONTACT_ICONS[node.dataset.icon]) node.innerHTML = CONTACT_ICONS[node.dataset.icon];
-      });
-
-      function setContactLink(id, href, enabled) {
-        const link = el(id);
-        if (!link) return;
-        if (enabled && href) { link.href = href; link.classList.remove("disabled"); link.removeAttribute("aria-disabled"); link.removeAttribute("tabindex"); }
-        else { link.href = "#"; link.classList.add("disabled"); link.setAttribute("aria-disabled", "true"); link.setAttribute("tabindex", "-1"); }
-      }
-
       function showToast(msg) {
         const t = el("toast");
         if (!t) return;
-        t.textContent = msg; t.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function setMsg(msg, isError = false) {
+        [el("gate-modal-msg"), el("parent-modal-msg")].forEach((box) => {
+          if (!box) return;
+          if (!msg) { box.textContent = ""; box.className = ""; return; }
+          box.textContent = msg;
+          box.className = isError ? "error" : "success";
+        });
       }
 
       function setLedState(state) {
-        ["gate-status-led", "main-status-led", "suspension-red-dot"].forEach((id) => {
+        ["gate-status-led", "main-status-led"].forEach((id) => {
           const dot = el(id);
           if (!dot) return;
           dot.classList.remove("verified", "pending");
@@ -1868,511 +538,411 @@
         });
       }
 
-      function setMsg(msg, isError = false) {
-        [el("gate-modal-msg"), el("parent-modal-msg")].forEach((box) => {
-          if (!box) return;
-          if (!msg) { box.textContent = ""; box.className = ""; return; }
-          box.textContent = msg; box.className = isError ? "error" : "success";
-        });
+      function savePendingDraft(uid, draft) {
+        try { sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ uid, draft })); } catch (_) {}
+      }
+      function loadPendingDraft(uid) {
+        try {
+          const raw = sessionStorage.getItem(PENDING_DRAFT_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && parsed.uid === uid ? parsed.draft : null;
+        } catch (_) { return null; }
+      }
+      function clearPendingDraft() {
+        try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
       }
 
-      function mapAuthErrorMessage(err, isLogin = false) {
-        const code = err?.code || "";
-        if (code === "auth/invalid-email") return "البريد الإلكتروني خاطئ";
-        if (code === "auth/user-not-found") return "هذا البريد غير مسجل من قبل";
-        if (code === "auth/wrong-password") return "كلمة المرور خاطئة";
-        if (code === "auth/invalid-credential") return isLogin ? "البريد الإلكتروني أو كلمة المرور خاطئة" : "كلمة المرور خاطئة";
-        if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
-        if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
-        if (code === "permission-denied") return "تم رفض الصلاحية في قاعدة البيانات.";
-        return err?.message ? `تعذر إتمام العملية: ${err.message}` : "تعذر إتمام العملية";
+      function setContactLink(id, href, enabled) {
+        const link = el(id);
+        if (!link) return;
+        if (enabled && href) { link.href = href; link.classList.remove("disabled"); }
+        else { link.href = "#"; link.classList.add("disabled"); }
       }
 
-      function formatDzdAmount(amount) {
-        const num = Number(amount);
-        return `${(Number.isFinite(num) && num >= 0 ? Math.round(num) : 0).toLocaleString("en-US")} دج`;
-      }
-      function isAccountSuspendedDoc(d) {
-        return Boolean(d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true));
-      }
-      function getBaseCounterValue(docData = {}) {
-        const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0);
-        return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
-      }
-      function showAnnualSuspensionScreen(docData = {}) {
-        stopVerifyPolling();
-        setLedState("unverified");
-        el("auth-gate-screen").classList.add("hidden-view");
-        el("app-main-screen").classList.remove("hidden-view");
-        el("card-content-wrap")?.classList.add("hidden-view");
-        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(getBaseCounterValue(docData) || currentDueAmountDzd);
-        if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
-        el("public-suspension-box")?.classList.remove("hidden-view");
+      function renderTeacherCard(teacher) {
+        el("teacher-first-name-view").value = teacher.firstName || "—";
+        el("teacher-last-name-view").value = teacher.lastName || "—";
+        const phone = String(teacher.phone || "").replace(/[^+\d]/g, "");
+        const wa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
+        const mail = String(teacher.email || "").trim();
+        setContactLink("teacher-phone-link", phone ? `tel:${phone}` : "", Boolean(phone));
+        setContactLink("teacher-wa-link", wa ? `https://wa.me/${wa}` : "", Boolean(wa));
+        setContactLink("teacher-mail-link", mail ? `mailto:${encodeURIComponent(mail)}` : "", Boolean(mail));
       }
 
-      function renderImgSafe(file, maxSize, quality, resolve, reject) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject; img.src = String(reader.result || "");
+      async function fetchTeacherDetailsFromDb(params = {}) {
+        const schoolNum = toPositiveInt(params.schoolNum);
+        const pins = [toPositiveInt(params.teacherPin), toPositiveInt(params.teacherPin2)].filter((v) => v !== null);
+        const result = { firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
+        if (!schoolNum || !pins.length) return result;
+
+        for (const colName of TEACHERS_COLLECTIONS) {
+          for (const pin of pins) {
+            const docCandidates = [
+              `${schoolNum}__${pin}`,
+              `${schoolNum}_${pin}`,
+              String(pin)
+            ];
+            for (const docId of docCandidates) {
+              const snap = await db.collection(colName).doc(docId).get().catch(() => null);
+              if (snap && snap.exists) {
+                const d = snap.data() || {};
+                const full = String(d.fullName || d.teacherName || d.name || "").trim();
+                const parts = full.split(/\s+/);
+                result.firstName = String(d.firstName || d.nameAr || parts[0] || "").trim();
+                result.lastName = String(d.lastName || d.familyName || parts.slice(1).join(" ") || "").trim();
+                result.phone = String(d.phone || d.tel || d.teacherPhone || "").trim();
+                result.whatsapp = String(d.whatsapp || d.wa || result.phone || "").trim();
+                result.email = String(d.email || d.teacherEmail || "").trim();
+                result.found = Boolean(result.firstName || result.lastName || result.email || result.phone);
+                if (result.found) return result;
+              }
+            }
+
+            for (const field of ["pin", "PIN", "teacherPin", "code"]) {
+              const qSnap = await db.collection(colName)
+                .where("schoolNum", "==", schoolNum)
+                .where(field, "==", pin)
+                .limit(1)
+                .get()
+                .catch(() => null);
+              if (qSnap && !qSnap.empty) {
+                const d = qSnap.docs[0].data() || {};
+                const full = String(d.fullName || d.teacherName || d.name || "").trim();
+                const parts = full.split(/\s+/);
+                result.firstName = String(d.firstName || d.nameAr || parts[0] || "").trim();
+                result.lastName = String(d.lastName || d.familyName || parts.slice(1).join(" ") || "").trim();
+                result.phone = String(d.phone || d.tel || d.teacherPhone || "").trim();
+                result.whatsapp = String(d.whatsapp || d.wa || result.phone || "").trim();
+                result.email = String(d.email || d.teacherEmail || "").trim();
+                result.found = Boolean(result.firstName || result.lastName || result.email || result.phone);
+                if (result.found) return result;
+              }
+            }
+          }
+        }
+        return result;
+      }
+
+      function bindLiveTeacherLookup(schoolId, pinId, pin2Id, firstId, lastId, badgeId) {
+        const sEl = el(schoolId), pEl = el(pinId), p2El = el(pin2Id);
+        const fEl = el(firstId), lEl = el(lastId), bEl = el(badgeId);
+        if (!sEl || !pEl) return;
+
+        let timer = null, seq = 0;
+        const run = () => {
+          clearTimeout(timer);
+          const schoolNum = toPositiveInt(sEl.value);
+          const teacherPin = toPositiveInt(pEl.value);
+          const teacherPin2 = toPositiveInt(p2El?.value);
+          if (!schoolNum || !teacherPin) {
+            if (fEl) fEl.value = "";
+            if (lEl) lEl.value = "";
+            if (bEl) { bEl.textContent = "بانتظار الأرقام"; bEl.className = "live-teacher-badge"; }
+            return;
+          }
+          if (bEl) { bEl.textContent = "جاري الجلب..."; bEl.className = "live-teacher-badge"; }
+          const curSeq = ++seq;
+          timer = setTimeout(async () => {
+            const teacher = await fetchTeacherDetailsFromDb({ schoolNum, teacherPin, teacherPin2 });
+            if (curSeq !== seq) return;
+            if (fEl) fEl.value = teacher.firstName || "";
+            if (lEl) lEl.value = teacher.lastName || "";
+            if (bEl) {
+              bEl.textContent = teacher.found ? "تم الجلب" : "غير موجود";
+              bEl.className = `live-teacher-badge ${teacher.found ? "found" : "missing"}`;
+            }
+            if (teacher.found) renderTeacherCard(teacher);
+          }, 250);
         };
-        reader.onerror = reject; reader.readAsDataURL(file);
+        [sEl, pEl, p2El].forEach((n) => n && n.addEventListener("input", run));
       }
-      async function compressImageToDataUrl(file) {
-        for (const [maxSize, quality] of [[480, 0.76], [360, 0.65], [280, 0.55]]) {
-          const url = await new Promise((res, rej) => renderImgSafe(file, maxSize, quality, res, rej));
-          if (url.length <= MAX_PHOTO_DATA_URL_CHARS) return url;
-        }
-        throw new Error("PHOTO_TOO_LARGE");
+      bindLiveTeacherLookup(
+        "parent-signup-school", "parent-signup-pin", "parent-signup-pin-2",
+        "signup-teacher-preview-first", "signup-teacher-preview-last", "signup-teacher-live-badge"
+      );
+
+      function buildStatusPill(rec) {
+        if (!rec) return '<span class="status-pill empty">لا يوجد سجل</span>';
+        const s = String(rec.status || rec.state || "").trim();
+        if (/غائب|غياب|absent/i.test(s)) return `<span class="status-pill absent">${s || "غائب"}</span>`;
+        if (/متأخر|late/i.test(s)) return `<span class="status-pill late">${s || "متأخر"}</span>`;
+        return `<span class="status-pill present">${s || "حاضر"}</span>`;
       }
-      function setPhotoPreview(previewId, dataUrl) {
-        const box = el(previewId);
-        if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
-      }
-      function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
-        const inp = el(fileInputId), clr = el(clearBtnId);
-        inp?.addEventListener("change", async () => {
-          const file = inp.files?.[0]; if (!file) return;
+
+      async function loadMonthlyAttendanceReport(ym, profile = {}) {
+        const safeYm = /^\d{4}-\d{2}$/.test(ym) ? ym : getCurrentMonthYm();
+        const daysCount = getDaysInMonth(safeYm);
+        const todayIso = getTodayIsoDate();
+        const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
+
+        el("report-student-fullname").textContent = fullName;
+        const badge = el("month-cycle-badge");
+        badge.textContent = `1 - ${daysCount}`;
+        badge.classList.toggle("closed", daysCount < 31);
+
+        const recordsByDate = {};
+        if (profile.attendance && typeof profile.attendance === "object") Object.assign(recordsByDate, profile.attendance);
+        if (currentUser?.uid) {
           try {
-            currentStudentPhotoDataUrl = await compressImageToDataUrl(file);
-            setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
-            setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
-            showToast("تم تجهيز صورة التلميذ");
-          } catch { inp.value = ""; showToast("تعذر معالجة الصورة"); }
-        });
-        clr?.addEventListener("click", () => {
-          currentStudentPhotoDataUrl = "";
-          if (el("signup-photo-file")) el("signup-photo-file").value = "";
-          if (el("gear-photo-file")) el("gear-photo-file").value = "";
-          setPhotoPreview("signup-photo-preview", "");
-          setPhotoPreview("gear-photo-preview", "");
-        });
-      }
-      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn", "signup-photo-preview");
-      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn", "gear-photo-preview");
-
-      function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
-      document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
-      function collectAuthorizedPersons(prefix) {
-        const list = [];
-        for (let i = 1; i <= 2; i += 1) {
-          const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim();
-          const fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim();
-          const nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || "");
-          const phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
-          if (relation || fullName || nationalIdLast4 || phone) list.push({ relation, fullName, nationalIdLast4, phone });
+            const subSnap = await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid)
+              .collection("attendance")
+              .where(firebase.firestore.FieldPath.documentId(), ">=", `${safeYm}-01`)
+              .where(firebase.firestore.FieldPath.documentId(), "<=", `${safeYm}-${String(daysCount).padStart(2, "0")}`)
+              .get();
+            subSnap.forEach((doc) => { recordsByDate[doc.id] = doc.data(); });
+          } catch (_) {}
         }
-        return list.slice(0, 2);
-      }
-      function populateAuthorizedPersons(prefix, list = []) {
-        const safe = Array.isArray(list) ? list.slice(0, 2) : [];
-        for (let i = 1; i <= 2; i += 1) {
-          const item = safe[i - 1] || {};
-          if (el(`${prefix}-auth${i}-relation`)) el(`${prefix}-auth${i}-relation`).value = item.relation || "";
-          if (el(`${prefix}-auth${i}-name`)) el(`${prefix}-auth${i}-name`).value = item.fullName || "";
-          if (el(`${prefix}-auth${i}-nid`)) el(`${prefix}-auth${i}-nid`).value = cleanNationalId4(item.nationalIdLast4 || "");
-          if (el(`${prefix}-auth${i}-phone`)) el(`${prefix}-auth${i}-phone`).value = item.phone || "";
+
+        const rosterCount = Math.max(1, Number(profile.rosterCyclesCount) || 3);
+        const rows = [];
+        for (let day = 1; day <= daysCount; day += 1) {
+          const dayStr = String(day).padStart(2, "0");
+          const dateKey = `${safeYm}-${dayStr}`;
+          const rosterIndex = ((day - 1) % rosterCount) + 1;
+          const rec = recordsByDate[dateKey] || null;
+          const isToday = dateKey === todayIso ? ' class="is-today"' : "";
+
+          rows.push(`
+            <tr${isToday}>
+              <td>${fullName}</td>
+              <td>${dateKey}</td>
+              <td><span class="roster-badge">اللائحة ${rosterIndex}</span></td>
+              <td>${rec?.morningIn || "—"}</td>
+              <td>${rec?.morningOut || "—"}</td>
+              <td>${rec?.eveningIn || "—"}</td>
+              <td>${rec?.eveningOut || "—"}</td>
+              <td>${buildStatusPill(rec)}</td>
+            </tr>
+          `);
         }
+
+        el("monthly-report-tbody").innerHTML = rows.join("");
+        el("report-status-note").textContent =
+          daysCount < 31
+            ? `الشهر ${safeYm} يُغلق في اليوم ${daysCount}، وعند الانتقال للشهر التالي يبدأ من اليوم 1 (اللائحة 1) من جديد.`
+            : `الشهر ${safeYm} يمتد من اليوم 1 إلى 31 بدوران تلقائي للوائح (1، 2، 3...).`;
       }
 
-      function createExtraContactRow(type, value = "", owner = "father") {
-        const row = document.createElement("div"); row.className = "extra-slot-row"; row.dataset.type = type;
-        const iconWrap = document.createElement("span"); iconWrap.className = "extra-slot-icon"; iconWrap.innerHTML = CONTACT_ICONS[type] || CONTACT_ICONS.phone;
-        const inp = document.createElement("input"); inp.type = type === "email" ? "email" : "text"; inp.dir = "ltr"; inp.value = value; inp.placeholder = `${CONTACT_FR_LABELS[type] || type} إضافي`;
-        const sel = document.createElement("select"); sel.className = "contact-slot-owner-sel"; sel.innerHTML = '<option value="father">أب</option><option value="mother">أم</option>'; sel.value = owner === "mother" ? "mother" : "father";
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "remove-slot-btn"; delBtn.textContent = "×"; delBtn.addEventListener("click", () => row.remove());
-        row.append(iconWrap, inp, sel, delBtn); return row;
-      }
-      function collectExtraContacts(containerIds = []) {
-        const list = [];
-        containerIds.forEach((id) => {
-          el(id)?.querySelectorAll(".extra-slot-row").forEach((row) => {
-            const type = row.dataset.type || "phone", value = (row.querySelector("input")?.value || "").trim(), owner = row.querySelector("select")?.value === "mother" ? "mother" : "father";
-            if (value) list.push({ type, value, owner });
-          });
-        });
-        return list;
-      }
-      function populateGearExtraContacts(extras = []) {
-        ["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"].forEach((id) => { if (el(id)) el(id).innerHTML = ""; });
-        (extras || []).forEach((item) => {
-          if (!item?.value) return;
-          const targetId = item.type === "whatsapp" ? "gear-whatsapp-extras" : item.type === "email" ? "gear-email-extras" : "gear-phone-extras";
-          el(targetId)?.appendChild(createExtraContactRow(item.type, item.value, item.owner));
-        });
-      }
-      document.querySelectorAll("[data-add-contact]").forEach((btn) => btn.addEventListener("click", () => {
-        el(btn.dataset.target)?.appendChild(createExtraContactRow(btn.dataset.addContact, "", "father"));
-      }));
-      document.querySelectorAll(".toggle-pass-btn").forEach((btn) => btn.addEventListener("click", () => {
-        const input = el(btn.dataset.target); if (!input) return;
-        const isPass = input.type === "password";
-        input.type = isPass ? "text" : "password"; btn.textContent = isPass ? "إخفاء" : "إظهار";
-      }));
-
-      function switchAuthTab(mode) {
-        const isLogin = mode === "login";
-        const isGateMounted = Boolean(authGateSlot && authFormsWrapper && authFormsWrapper.parentElement === authGateSlot);
-        el("tab-parent-login")?.classList.toggle("active", isLogin); el("tab-parent-signup")?.classList.toggle("active", !isLogin);
-        el("parent-login-form")?.classList.toggle("hidden-view", !isLogin); el("parent-signup-form")?.classList.toggle("hidden-view", isLogin);
-        if (isGateMounted) { el("auth-gate-brand")?.classList.toggle("hidden-view", !isLogin); el("auth-tabs-bar")?.classList.toggle("hidden-view", !isLogin); }
-        else el("auth-tabs-bar")?.classList.remove("hidden-view");
-        setMsg("");
-      }
-      el("tab-parent-login")?.addEventListener("click", () => switchAuthTab("login"));
-      el("tab-parent-signup")?.addEventListener("click", () => {
-        switchAuthTab("signup");
-        setTimeout(() => { sigPads.signup1?.resize(true); sigPads.signup2?.resize(true); }, 40);
+      const monthPicker = el("attendance-month-picker");
+      monthPicker.value = getCurrentMonthYm();
+      monthPicker.addEventListener("change", () => loadMonthlyAttendanceReport(monthPicker.value, currentProfile || {}));
+      el("prev-month-btn").addEventListener("click", () => {
+        monthPicker.value = shiftMonthYm(monthPicker.value || getCurrentMonthYm(), -1);
+        loadMonthlyAttendanceReport(monthPicker.value, currentProfile || {});
+      });
+      el("next-month-btn").addEventListener("click", () => {
+        monthPicker.value = shiftMonthYm(monthPicker.value || getCurrentMonthYm(), 1);
+        loadMonthlyAttendanceReport(monthPicker.value, currentProfile || {});
       });
 
       function mountAuthFormsInGate() {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) authGateSlot.appendChild(authFormsWrapper);
-        authFormsWrapper?.classList.remove("hidden-view");
-        const isSignupActive = !el("parent-signup-form")?.classList.contains("hidden-view");
-        el("auth-gate-brand")?.classList.toggle("hidden-view", isSignupActive); el("auth-tabs-bar")?.classList.toggle("hidden-view", isSignupActive);
+        authFormsWrapper.classList.remove("hidden-view");
       }
       function restoreAuthFormsToModal() {
         if (modalDefaultParent && authFormsWrapper && authFormsWrapper.parentElement !== modalDefaultParent) modalDefaultParent.appendChild(authFormsWrapper);
-        el("auth-tabs-bar")?.classList.remove("hidden-view");
-      }
-      function autoGrowTextareas() {
-        document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; });
       }
 
-      async function allocateStudentNumber(schoolNum, teacherPin) {
-        if (!db) return { seq: 1, formatted: "1" };
-        const rosterRef = db.collection("rosters").doc(buildRosterDocId(schoolNum, teacherPin));
-        return db.runTransaction(async (tx) => {
-          const snap = await tx.get(rosterRef);
-          const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers)
-            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
-          tx.set(rosterRef, { schoolNum, teacherPin, lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq), recycledNumbers: recycled, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-          return { seq: assignedSeq, formatted: String(assignedSeq) };
-        });
+      function switchAuthTab(mode) {
+        const isLogin = mode === "login";
+        el("tab-parent-login").classList.toggle("active", isLogin);
+        el("tab-parent-signup").classList.toggle("active", !isLogin);
+        el("parent-login-form").classList.toggle("hidden-view", !isLogin);
+        el("parent-signup-form").classList.toggle("hidden-view", isLogin);
+        setMsg("");
       }
+      el("tab-parent-login").addEventListener("click", () => switchAuthTab("login"));
+      el("tab-parent-signup").addEventListener("click", () => switchAuthTab("signup"));
 
-      function applyCardDataToUI(data = {}) {
-        el("public-suspension-box")?.classList.add("hidden-view");
-        el("card-content-wrap")?.classList.remove("hidden-view");
-
-        const teacherKey = `${data.schoolNum || ""}|${data.teacherPin || ""}|${data.teacherPin2 || ""}`;
-        if (teacherKey !== lastTeacherCacheKey) {
-          lastTeacherCacheKey = teacherKey;
-          fetchTeacherDetailsFromDb(data).then((teacher) => {
-            renderTeacherCard(teacher);
-            if (el("gear-teacher-preview-first")) el("gear-teacher-preview-first").value = teacher.firstName || "";
-            if (el("gear-teacher-preview-last")) el("gear-teacher-preview-last").value = teacher.lastName || "";
-            if (el("gear-teacher-live-badge")) {
-              el("gear-teacher-live-badge").textContent = teacher.found ? "تم الجلب تلقائياً" : "بانتظار الرقم والـ PIN";
-              el("gear-teacher-live-badge").className = teacher.found ? "live-teacher-badge found" : "live-teacher-badge";
-            }
-          });
+      async function applyProfileAndTeacher(profile = {}) {
+        const key = `${profile.schoolNum || ""}|${profile.teacherPin || ""}|${profile.teacherPin2 || ""}`;
+        if (key !== lastTeacherCacheKey) {
+          lastTeacherCacheKey = key;
+          const teacher = await fetchTeacherDetailsFromDb(profile);
+          renderTeacherCard(teacher);
         }
-
-        const selectedYm = el("attendance-month-picker")?.value || getCurrentMonthYm();
-        loadMonthlyAttendanceReport(selectedYm, data);
-
-        const fullName = data.fullName || data.firstName || "";
-        const lastName = data.lastName || "";
-        const dob = data.dob || "";
-        setDobDmyFromIso("gear", dob);
-        setDobDmyFromIso("signup", dob);
-        populateAuthorizedPersons("gear", Array.isArray(data.authorizedPersons) ? data.authorizedPersons : []);
-        populateGearSignatures(Array.isArray(data.guardianSignatures) ? data.guardianSignatures : []);
-        currentStudentPhotoDataUrl = data.studentPhoto || "";
-        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
-        setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
-
-        if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
-        if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
-        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = data.teacherPin || "";
-        if (el("parent-teacher-pin-2")) el("parent-teacher-pin-2").value = data.teacherPin2 || "";
-        if (el("gear-student-num")) el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
-        if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
-        if (el("gear-first-name")) el("gear-first-name").value = fullName;
-        if (el("gear-last-name")) el("gear-last-name").value = lastName;
-        if (el("gear-gender")) el("gear-gender").value = data.gender === "female" ? "female" : "male";
-        if (el("gear-birth-place")) el("gear-birth-place").value = data.birthPlace || "";
-        if (el("gear-father-name")) el("gear-father-name").value = data.fatherName || "";
-        if (el("gear-mother-first")) el("gear-mother-first").value = data.motherFirstName || "";
-        if (el("gear-mother-last")) el("gear-mother-last").value = data.motherLastName || "";
-        if (el("gear-father-job")) el("gear-father-job").value = data.fatherJob || "";
-        if (el("gear-mother-job")) el("gear-mother-job").value = data.motherJob || "";
-        if (el("gear-blood-type")) el("gear-blood-type").value = data.bloodType || "";
-        if (el("gear-allergy")) el("gear-allergy").value = data.allergy || DEFAULT_MEDICAL_TEXT;
-        if (el("gear-diseases")) el("gear-diseases").value = data.diseases || DEFAULT_MEDICAL_TEXT;
-        if (el("gear-psych-notes")) el("gear-psych-notes").value = data.psychNotes || "";
-        if (el("gear-sensory-abilities")) el("gear-sensory-abilities").value = data.sensoryAbilities || "";
-        if (el("gear-phone-owner")) el("gear-phone-owner").value = data.phoneOwner === "mother" ? "mother" : "father";
-        if (el("gear-phone-input")) el("gear-phone-input").value = data.phone || "";
-        if (el("gear-whatsapp-owner")) el("gear-whatsapp-owner").value = data.whatsappOwner === "mother" ? "mother" : "father";
-        if (el("gear-whatsapp-input")) el("gear-whatsapp-input").value = data.whatsapp || "";
-        if (el("gear-email-owner")) el("gear-email-owner").value = data.emailOwner === "mother" ? "mother" : "father";
-        if (el("gear-email-input")) el("gear-email-input").value = data.guardianEmail || currentUser?.email || data.email || "";
-        if (el("gear-home-maps")) el("gear-home-maps").value = data.homeMaps || "";
-        if (el("gear-manual-address")) el("gear-manual-address").value = data.manualAddress || "";
-        populateGearExtraContacts(data.extraContacts || []);
-        syncAgeBadges(); autoGrowTextareas();
+        el("parent-school-num").value = profile.schoolNum || "";
+        el("parent-teacher-pin").value = profile.teacherPin || "";
+        el("parent-teacher-pin-2").value = profile.teacherPin2 || "";
+        el("gear-first-name").value = profile.firstName || "";
+        el("gear-last-name").value = profile.lastName || "";
+        await loadMonthlyAttendanceReport(monthPicker.value || getCurrentMonthYm(), profile);
       }
 
       async function commitPendingDraftIfVerified(user) {
-        if (!user || !user.emailVerified || !db) return false;
+        if (!user || !user.emailVerified) return;
         const draft = loadPendingDraft(user.uid);
-        if (!draft) return false;
+        if (!draft) return;
         await user.getIdToken(true);
-        const nowIso = new Date().toISOString();
-        const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
-        const schoolNum = String(draft.schoolNum || "").trim();
-        const teacherPin = String(draft.teacherPin || "").trim();
-        let studentSeq = 1;
-        if (schoolNum && teacherPin) {
-          try { studentSeq = (await allocateStudentNumber(schoolNum, teacherPin)).seq; } catch (_) {}
-        }
+        const teacher = await fetchTeacherDetailsFromDb(draft);
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
-          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin,
-          classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
-          activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-          dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0, counterRunning: true,
-          accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
+          ...draft,
+          uid: user.uid,
+          email: user.email || draft.email || "",
+          teacherSnapshot: teacher,
+          rosterCyclesCount: 3,
           welcomeShown: false,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
         clearPendingDraft();
-        return true;
       }
 
-      function subscribeStudentProfile(uid) {
-        if (!db || !uid) return;
-        if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
-        unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
-          (snap) => { currentProfile = snap.exists ? snap.data() : {}; renderSessionState(); },
-          () => { renderSessionState(); }
-        );
+      function subscribeProfile(uid) {
+        if (typeof unsubscribeProfile === "function") unsubscribeProfile();
+        unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(async (snap) => {
+          currentProfile = snap.exists ? snap.data() : {};
+          await applyProfileAndTeacher(currentProfile);
+          renderSessionState();
+        });
       }
 
       async function checkVerificationAndEnter(user, manual = false) {
-        if (!user || !auth) return false;
-        await user.reload(); currentUser = auth.currentUser;
-        if (!currentUser || !currentUser.emailVerified) {
-          if (manual) setMsg("لم يتم تفعيل البريد الإلكتروني بعد.", true);
-          return false;
+        if (!user) return;
+        await user.reload();
+        currentUser = auth.currentUser;
+        if (!currentUser?.emailVerified) {
+          if (manual) setMsg("لم يتم تأكيد البريد الإلكتروني بعد.", true);
+          return;
         }
-        stopVerifyPolling(); await currentUser.getIdToken(true);
-        try { await commitPendingDraftIfVerified(currentUser); } catch (err) { if (manual) setMsg(mapAuthErrorMessage(err, false), true); }
-        subscribeStudentProfile(currentUser.uid); setMsg(""); renderSessionState(); return true;
-      }
-
-      function startVerifyPolling() {
-        stopVerifyPolling();
-        verifyPollTimer = setInterval(async () => {
-          if (!currentUser || currentUser.emailVerified) { stopVerifyPolling(); return; }
-          try { await checkVerificationAndEnter(currentUser, false); } catch (_) {}
-        }, 5000);
+        clearInterval(verifyPollTimer);
+        await commitPendingDraftIfVerified(currentUser);
+        subscribeProfile(currentUser.uid);
+        const snap = await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).get().catch(() => null);
+        currentProfile = snap?.exists ? snap.data() : (currentProfile || {});
+        await applyProfileAndTeacher(currentProfile);
+        setMsg("");
+        renderSessionState();
+        if (!welcomeShownThisSession) {
+          welcomeShownThisSession = true;
+          const ov = el("welcome-overlay");
+          ov.classList.remove("hidden-view");
+          setTimeout(() => ov.classList.add("hidden-view"), 3000);
+        }
       }
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = "";
+          clearInterval(verifyPollTimer);
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
           el("gate-verify-box").classList.add("hidden-view");
-          mountAuthFormsInGate(); return;
+          mountAuthFormsInGate();
+          return;
         }
-        const profile = currentProfile || {};
-        if (isAccountSuspendedDoc(profile)) { showAnnualSuspensionScreen(profile); return; }
-        applyCardDataToUI(profile);
         if (!currentUser.emailVerified) {
           setLedState("pending");
-          el("auth-gate-brand")?.classList.remove("hidden-view");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
           authFormsWrapper.classList.add("hidden-view");
           el("gate-verify-box").classList.remove("hidden-view");
-          startVerifyPolling(); return;
+          clearInterval(verifyPollTimer);
+          verifyPollTimer = setInterval(() => checkVerificationAndEnter(currentUser, false), 5000);
+          return;
         }
-        stopVerifyPolling(); setLedState("verified");
+        clearInterval(verifyPollTimer);
+        setLedState("verified");
         el("gate-verify-box").classList.add("hidden-view");
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
-        showWelcomeOnceIfFirstTime(currentUser.uid, profile);
       }
 
-      mountAuthFormsInGate();
-      setTimeout(() => { if (!authResolvedOnce) renderSessionState(); }, 2500);
-
-      if (firebaseReady && auth && db) {
-        auth.onAuthStateChanged(async (user) => {
-          authResolvedOnce = true;
-          if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
-          currentUser = user || null;
-          if (!currentUser) { renderSessionState(); return; }
-          if (currentUser.emailVerified) {
-            await currentUser.getIdToken(true).catch(() => {});
-            if (loadPendingDraft(currentUser.uid)) await commitPendingDraftIfVerified(currentUser).catch(() => {});
-          }
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user || null;
+        if (!currentUser) {
+          currentProfile = null;
+          lastTeacherCacheKey = "";
           renderSessionState();
-          if (currentUser.emailVerified) subscribeStudentProfile(currentUser.uid);
-        });
-      }
+          return;
+        }
+        if (currentUser.emailVerified) {
+          await commitPendingDraftIfVerified(currentUser).catch(() => {});
+          subscribeProfile(currentUser.uid);
+        }
+        renderSessionState();
+      });
 
-      el("top-gear-settings-btn")?.addEventListener("click", () => {
+      el("parent-signup-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const schoolNum = toPositiveInt(el("parent-signup-school").value);
+        const teacherPin = toPositiveInt(el("parent-signup-pin").value);
+        const teacherPin2 = toPositiveInt(el("parent-signup-pin-2").value);
+        const email = el("parent-signup-email").value.trim();
+        const pass = el("parent-signup-password").value;
+        const passConfirm = el("parent-signup-password-confirm").value;
+
+        if (!schoolNum || !teacherPin) { setMsg("يجب إدخال رقم المدرسة وPIN المعلم كأرقام صحيحة.", true); return; }
+        if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
+
+        try {
+          const cred = await auth.createUserWithEmailAndPassword(email, pass);
+          savePendingDraft(cred.user.uid, {
+            schoolNum,
+            teacherPin,
+            teacherPin2,
+            firstName: el("signup-first-name").value.trim(),
+            lastName: el("signup-last-name").value.trim(),
+            email
+          });
+          await cred.user.sendEmailVerification();
+          modal.classList.remove("open");
+          setMsg("تم إرسال رابط التفعيل إلى بريدك الإلكتروني.");
+          renderSessionState();
+        } catch (err) {
+          setMsg(err?.message || "تعذر إنشاء الحساب.", true);
+        }
+      });
+
+      el("parent-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await auth.signInWithEmailAndPassword(el("parent-login-email").value.trim(), el("parent-login-password").value);
+          modal.classList.remove("open");
+          setMsg("");
+        } catch (err) {
+          setMsg(err?.message || "تعذر تسجيل الدخول.", true);
+        }
+      });
+
+      el("top-gear-settings-btn").addEventListener("click", () => {
         restoreAuthFormsToModal();
         el("parent-session-box").classList.toggle("hidden-view", !currentUser);
         authFormsWrapper.classList.toggle("hidden-view", Boolean(currentUser));
-        if (currentUser) {
-          unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
-          settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
-          if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
-        }
-        setMsg(""); modal.classList.add("open");
+        modal.classList.add("open");
+      });
+      el("close-parent-auth-modal-btn").addEventListener("click", () => modal.classList.remove("open"));
+
+      el("parent-save-cloud-btn").addEventListener("click", async () => {
+        if (!currentUser) return;
+        const schoolNum = toPositiveInt(el("parent-school-num").value);
+        const teacherPin = toPositiveInt(el("parent-teacher-pin").value);
+        const teacherPin2 = toPositiveInt(el("parent-teacher-pin-2").value);
+        if (!schoolNum || !teacherPin) { setMsg("أدخل رقم المدرسة والـ PIN كأرقام.", true); return; }
+
+        const updated = {
+          schoolNum,
+          teacherPin,
+          teacherPin2,
+          firstName: el("gear-first-name").value.trim(),
+          lastName: el("gear-last-name").value.trim(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(updated, { merge: true });
+        currentProfile = { ...(currentProfile || {}), ...updated };
+        lastTeacherCacheKey = "";
+        await applyProfileAndTeacher(currentProfile);
+        showToast("تم التحديث وجلب بيانات المعلم");
       });
 
-      el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
-        closeRelationPicker();
-        ["gear-unlock-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
-        modal.classList.remove("open"); setMsg("");
+      el("parent-logout-btn").addEventListener("click", async () => {
+        await auth.signOut();
+        modal.classList.remove("open");
       });
-
-      el("gear-unlock-btn")?.addEventListener("click", async () => {
-        const pass = el("gear-unlock-password")?.value || "";
-        if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
-        const btn = el("gear-unlock-btn"); btn.disabled = true;
-        try {
-          await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
-          gearUnlockedForSession = true;
-          unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
-          autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
-          el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
-        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
-        finally { btn.disabled = false; }
-      });
-
-      el("parent-login-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!auth || isAuthBusy) return;
-        const email = el("parent-login-email").value.trim(), pass = el("parent-login-password").value;
-        isAuthBusy = true; setMsg("جاري تسجيل الدخول...", false);
-        try { await auth.signInWithEmailAndPassword(email, pass); modal.classList.remove("open"); setMsg(""); }
-        catch (err) { setMsg(mapAuthErrorMessage(err, true), true); }
-        finally { isAuthBusy = false; }
-      });
-
-      el("parent-signup-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!auth || !db || isAuthBusy) return;
-        dobSyncHandlers.signup?.(true);
-        const schoolNum = el("parent-signup-school").value.trim(), teacherPin = el("parent-signup-pin").value.trim(), teacherPin2 = (el("parent-signup-pin-2")?.value || "").trim();
-        const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
-        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول (إجباري).", true); return; }
-        if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
-
-        isAuthBusy = true; el("parent-signup-submit").disabled = true; setMsg("جاري إنشاء الحساب...", false);
-        try {
-          const cred = await auth.createUserWithEmailAndPassword(email, pass);
-          const fullName = el("signup-first-name").value.trim();
-          savePendingDraft(cred.user.uid, {
-            uid: cred.user.uid, schoolNum, teacherPin, teacherPin2, classNum: el("signup-class-num").value,
-            email: cred.user.email || email, guardianEmail: el("signup-email-input").value.trim() || email,
-            studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
-            gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
-            fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
-            fatherJob: el("signup-father-job").value.trim(), motherJob: el("signup-mother-job").value.trim(),
-            bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-            diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
-            psychNotes: el("signup-psych-notes").value.trim(), sensoryAbilities: el("signup-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("signup"),
-            guardianSignatures: collectSignatures("signup", sigPads.signup1, sigPads.signup2),
-            phoneOwner: el("signup-phone-owner").value, phone: el("signup-phone-input").value.trim(),
-            whatsappOwner: el("signup-whatsapp-owner").value, whatsapp: el("signup-whatsapp-input").value.trim(),
-            emailOwner: el("signup-email-owner").value, homeMaps: (el("signup-home-maps")?.value || "").trim(),
-            manualAddress: (el("signup-manual-address")?.value || "").trim(),
-            extraContacts: collectExtraContacts(["signup-phone-extras", "signup-whatsapp-extras", "signup-email-extras"])
-          });
-          await cred.user.sendEmailVerification().catch(() => {});
-          modal.classList.remove("open"); setMsg("تم إرسال رابط التفعيل.", false); renderSessionState();
-        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
-        finally { isAuthBusy = false; el("parent-signup-submit").disabled = false; }
-      });
-
-      el("parent-save-cloud-btn")?.addEventListener("click", async () => {
-        if (!currentUser || !db) return;
-        dobSyncHandlers.gear?.(true);
-        const schoolNum = el("parent-school-num").value.trim(), teacherPin = el("parent-teacher-pin").value.trim(), teacherPin2 = (el("parent-teacher-pin-2")?.value || "").trim();
-        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول (إجباري).", true); return; }
-        const btn = el("parent-save-cloud-btn"); btn.disabled = true;
-        try {
-          await currentUser.getIdToken(true);
-          const prev = currentProfile || {};
-          const fullName = el("gear-first-name").value.trim();
-          const profileUpdate = {
-            uid: currentUser.uid, email: currentUser.email || prev.email || "",
-            schoolNum, teacherPin, teacherPin2, classNum: el("gear-class-num").value,
-            studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || currentUser.email || "").trim(),
-            fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
-            gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
-            fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
-            fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
-            bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
-            diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
-            psychNotes: el("gear-psych-notes").value.trim(), sensoryAbilities: el("gear-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("gear"),
-            guardianSignatures: collectSignatures("gear", sigPads.gear1, sigPads.gear2),
-            phoneOwner: el("gear-phone-owner").value, phone: el("gear-phone-input").value.trim(),
-            whatsappOwner: el("gear-whatsapp-owner").value, whatsapp: el("gear-whatsapp-input").value.trim(),
-            emailOwner: el("gear-email-owner").value, homeMaps: (el("gear-home-maps")?.value || "").trim(),
-            manualAddress: (el("gear-manual-address")?.value || "").trim(),
-            extraContacts: collectExtraContacts(["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"]),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(profileUpdate, { merge: true });
-          currentProfile = { ...prev, ...profileUpdate };
-          lastTeacherCacheKey = "";
-          applyCardDataToUI(currentProfile);
-          setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
-        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
-        finally { btn.disabled = false; }
-      });
-
-      el("parent-logout-btn")?.addEventListener("click", async () => {
-        if (!auth) return;
-        stopVerifyPolling(); gearUnlockedForSession = false;
-        await auth.signOut(); modal.classList.remove("open");
-      });
-      el("gate-check-now-btn")?.addEventListener("click", () => currentUser && checkVerificationAndEnter(currentUser, true));
-      el("gate-resend-btn")?.addEventListener("click", () => currentUser && currentUser.sendEmailVerification().then(() => setMsg("تمت إعادة إرسال الرابط.")).catch(() => setMsg("تعذر إرسال الرابط.", true)));
-      el("gate-signout-btn")?.addEventListener("click", () => auth && auth.signOut());
-      el("send-reset-btn")?.addEventListener("click", async () => {
-        const email = el("parent-login-email")?.value.trim();
-        if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
-        try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور."); }
-        catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
-      });
-      el("parent-delete-account-btn")?.addEventListener("click", async () => {
-        const pass = el("delete-account-password")?.value || "";
-        if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
-        const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
-        try {
-          await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
-          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
-          await currentUser.delete();
-          clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
-          modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
-        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
-        finally { delBtn.disabled = false; }
-      });
+      el("gate-check-now-btn").addEventListener("click", () => checkVerificationAndEnter(currentUser, true));
+      el("gate-resend-btn").addEventListener("click", () => currentUser?.sendEmailVerification().then(() => setMsg("تمت إعادة إرسال الرابط.")));
+      el("gate-signout-btn").addEventListener("click", () => auth.signOut());
     })();
   </script>
 </body>
