@@ -1221,6 +1221,8 @@
       const authFormsWrapper = el("parent-auth-forms-wrapper");
 
       const STUDENTS_COLLECTION = "students";
+      const SCHOOLS_COLLECTION = "schools";
+      const TEACHERS_COLLECTION = "school teacher";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
       function showFatalGateMessage(msg) {
@@ -1296,14 +1298,120 @@
         const globalCtx = (window.WADIAA_TEACHER_CONTEXT && typeof window.WADIAA_TEACHER_CONTEXT === "object")
           ? window.WADIAA_TEACHER_CONTEXT
           : {};
-        const currentAuthEmail = String(currentUser?.email || "").trim();
         const email = String(
-          params.get("teacherEmail") || params.get("t_email") || globalCtx.email || currentAuthEmail || ""
+          params.get("teacherEmail") || params.get("t_email") || globalCtx.email || ""
         ).trim();
         const name = String(
           params.get("teacherName") || params.get("t_name") || globalCtx.name || ""
         ).trim();
         return { email, name };
+      }
+
+      function extractTeacherFullName(teacherData = {}) {
+        if (!teacherData || typeof teacherData !== "object") return "";
+        const direct = String(
+          teacherData.fullName ||
+          teacherData.teacherName ||
+          teacherData.name ||
+          teacherData.displayName ||
+          ""
+        ).trim();
+        if (direct) return direct;
+        const first = String(teacherData.firstName || teacherData.nameAr || "").trim();
+        const last = String(teacherData.lastName || teacherData.familyName || teacherData.surname || "").trim();
+        return [first, last].filter(Boolean).join(" ").trim();
+      }
+
+      function extractSchoolName(schoolData = {}) {
+        if (!schoolData || typeof schoolData !== "object") return "";
+        return String(
+          schoolData.schoolName ||
+          schoolData.name ||
+          schoolData.school_name ||
+          schoolData.title ||
+          schoolData.label ||
+          ""
+        ).trim();
+      }
+
+      async function fetchSchoolNameFromDb(schoolNum, docData = {}) {
+        const fallback = extractSchoolName(docData) || String(docData.schoolName || "").trim();
+        const cleanSchoolNum = String(schoolNum || docData.schoolNum || "").trim();
+        if (!db || !cleanSchoolNum) return fallback;
+
+        try {
+          const directSnap = await db.collection(SCHOOLS_COLLECTION).doc(cleanSchoolNum).get();
+          if (directSnap.exists) {
+            const name = extractSchoolName(directSnap.data());
+            if (name) return name;
+          }
+        } catch (_) {}
+
+        for (const field of ["schoolNum", "schoolNumber", "code", "id"]) {
+          try {
+            const q = await db.collection(SCHOOLS_COLLECTION).where(field, "==", cleanSchoolNum).limit(1).get();
+            if (!q.empty) {
+              const name = extractSchoolName(q.docs[0].data());
+              if (name) return name;
+            }
+          } catch (_) {}
+        }
+
+        try {
+          const rosterSnap = await db.collection("rosters").doc(buildRosterDocId(cleanSchoolNum, docData.teacherPin || "pin")).get();
+          if (rosterSnap.exists) {
+            const name = extractSchoolName(rosterSnap.data());
+            if (name) return name;
+          }
+        } catch (_) {}
+
+        return fallback;
+      }
+
+      async function fetchTeacherInfoFromDb(docData = {}) {
+        const scanned = getScannedTeacherContext();
+        let teacherName = scanned.name;
+        let teacherEmail = scanned.email;
+
+        const schoolNum = String(docData.schoolNum || "").trim();
+        const teacherPin = String(docData.teacherPin || "").trim();
+
+        if (db) {
+          const candidates = [];
+          if (schoolNum && teacherPin) {
+            candidates.push(db.collection(TEACHERS_COLLECTION).doc(`${slugPart(schoolNum, "school")}__${slugPart(teacherPin, "pin")}`).get().catch(() => null));
+          }
+          if (teacherPin) {
+            candidates.push(db.collection(TEACHERS_COLLECTION).doc(teacherPin).get().catch(() => null));
+            for (const field of ["pin", "teacherPin", "code"]) {
+              candidates.push(db.collection(TEACHERS_COLLECTION).where(field, "==", teacherPin).limit(1).get().catch(() => null));
+            }
+          }
+          if (schoolNum) {
+            for (const field of ["schoolNum", "schoolNumber"]) {
+              candidates.push(db.collection(TEACHERS_COLLECTION).where(field, "==", schoolNum).limit(1).get().catch(() => null));
+            }
+          }
+
+          const results = await Promise.all(candidates);
+          for (const res of results) {
+            if (!res) continue;
+            let data = null;
+            if (typeof res.exists === "boolean" && res.exists) {
+              data = res.data();
+            } else if (res.docs && res.docs.length) {
+              data = res.docs[0].data();
+            }
+            if (!data) continue;
+            const extractedName = extractTeacherFullName(data);
+            const extractedEmail = String(data.email || data.teacherEmail || data.mail || "").trim();
+            if (extractedName && !teacherName) teacherName = extractedName;
+            if (extractedEmail && !teacherEmail) teacherEmail = extractedEmail;
+            if (teacherName && teacherEmail) break;
+          }
+        }
+
+        return { name: teacherName, email: teacherEmail };
       }
 
       const appCardEl = document.querySelector("#app-main-screen .app-card");
@@ -2097,55 +2205,62 @@
         return String(data.guardianEmail || accountEmail || "").trim();
       }
 
-      function buildMailtoUrl(toEmail, subject = "", body = "") {
+      function buildMailtoUrl(toEmail, subject = "", body = "", ccEmail = "") {
         const cleanEmail = String(toEmail || "").trim();
+        const cleanCc = String(ccEmail || "").trim();
         const query = [];
+        if (cleanCc) query.push(`cc=${encodeURIComponent(cleanCc)}`);
         if (subject) query.push(`subject=${encodeURIComponent(subject)}`);
         if (body) query.push(`body=${encodeURIComponent(body)}`);
         return `mailto:${encodeURIComponent(cleanEmail)}${query.length ? `?${query.join("&")}` : ""}`;
       }
 
-      function openGuardianMailDraft(kind, data = {}) {
+      async function openGuardianMailDraft(kind, data = {}) {
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
           showToast("لا يوجد بريد إلكتروني مسجل في الحساب");
           return;
         }
-        const firstName = String(data.fullName || data.firstName || "").trim();
-        const lastName = String(data.lastName || "").trim();
-        const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
-        const teacher = getScannedTeacherContext();
         const classLabel = String(data.classNum || "").trim();
-
         const isRemedial = kind === "remedial";
-        const subject = "مدرسة";
+
+        const [schoolName, teacherInfo] = await Promise.all([
+          fetchSchoolNameFromDb(data.schoolNum, data),
+          fetchTeacherInfoFromDb(data)
+        ]);
+
+        const teacherFullName = teacherInfo.name || "المعلم";
+        const teacherCcEmail = teacherInfo.email || "";
+        const subject = schoolName ? `المدرسة: ${schoolName}` : "المدرسة:";
 
         const body = isRemedial
           ? [
-              `الاسم واللقب: ${studentFullName}`,
+              `الأستاذ: ${teacherFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
               "إشعار استدراك: ابنكم في المدرسة في حصة استدراك"
             ].filter(Boolean).join("\n")
           : [
-              `الاسم واللقب: ${studentFullName}`,
+              `الأستاذ: ${teacherFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
               "تم استلام النتائج"
             ].filter(Boolean).join("\n");
 
-        const mailtoUrl = buildMailtoUrl(parentEmail, subject, body);
+        const mailtoUrl = buildMailtoUrl(parentEmail, subject, body, teacherCcEmail);
         window.location.href = mailtoUrl;
 
         if (db && currentUser?.uid) {
           const updateObj = isRemedial
             ? {
                 remedialDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                lastRemedialTeacherEmail: teacher.email || "",
-                lastRemedialTeacherName: teacher.name || ""
+                lastRemedialTeacherEmail: teacherCcEmail,
+                lastRemedialTeacherName: teacherFullName,
+                lastRemedialSchoolName: schoolName || ""
               }
             : {
                 resultsDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                lastResultsTeacherEmail: teacher.email || "",
-                lastResultsTeacherName: teacher.name || ""
+                lastResultsTeacherEmail: teacherCcEmail,
+                lastResultsTeacherName: teacherFullName,
+                lastResultsSchoolName: schoolName || ""
               };
           db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(updateObj, { merge: true }).catch(() => {});
         }
