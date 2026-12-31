@@ -321,6 +321,7 @@
     .owner-tag:empty { display: none; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
+    .owner-tag.results { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .owner-tag.remedial { background: #ede9fe; color: #5b21b6; border-color: #c4b5fd; }
 
     .manual-address-note {
@@ -1302,70 +1303,7 @@
         const name = String(
           params.get("teacherName") || params.get("t_name") || globalCtx.name || ""
         ).trim();
-        const uid = String(params.get("teacherUid") || params.get("t_uid") || globalCtx.uid || "").trim();
-        return { uid, email, name };
-      }
-
-      function pickTeacherFullNameFromDoc(docData = {}) {
-        const direct = String(
-          docData.fullName ?? docData.teacherName ?? docData.displayName ?? docData.name ?? ""
-        ).trim();
-        if (direct) return direct;
-        const first = String(docData.firstName ?? docData.prenom ?? "").trim();
-        const last = String(docData.lastName ?? docData.nom ?? docData.surname ?? "").trim();
-        return [first, last].filter(Boolean).join(" ").trim();
-      }
-
-      async function resolveTeacherFullNameFromDb(studentData = {}, fallbackCtx = {}) {
-        if (fallbackCtx.name) return fallbackCtx.name;
-        if (!db) return "";
-
-        const candidateIds = [fallbackCtx.uid, currentUser?.uid].filter(Boolean);
-        for (const col of ["school_teachers", "teachers", "users"]) {
-          for (const docId of candidateIds) {
-            try {
-              const snap = await db.collection(col).doc(docId).get();
-              if (snap.exists) {
-                const picked = pickTeacherFullNameFromDoc(snap.data() || {});
-                if (picked) return picked;
-              }
-            } catch (_) {}
-          }
-        }
-
-        const email = String(fallbackCtx.email || "").trim();
-        if (email) {
-          for (const col of ["school_teachers", "teachers", "users"]) {
-            try {
-              const qSnap = await db.collection(col).where("email", "==", email).limit(1).get();
-              if (!qSnap.empty) {
-                const picked = pickTeacherFullNameFromDoc(qSnap.docs[0].data() || {});
-                if (picked) return picked;
-              }
-            } catch (_) {}
-          }
-        }
-
-        const schoolNum = String(studentData.schoolNum || "").trim();
-        const teacherPin = String(studentData.teacherPin || "").trim();
-        if (schoolNum && teacherPin) {
-          for (const col of ["school_teachers", "teachers"]) {
-            try {
-              const qSnap = await db
-                .collection(col)
-                .where("schoolNum", "==", schoolNum)
-                .where("pin", "==", teacherPin)
-                .limit(1)
-                .get();
-              if (!qSnap.empty) {
-                const picked = pickTeacherFullNameFromDoc(qSnap.docs[0].data() || {});
-                if (picked) return picked;
-              }
-            } catch (_) {}
-          }
-        }
-
-        return "";
+        return { email, name };
       }
 
       const appCardEl = document.querySelector("#app-main-screen .app-card");
@@ -2167,7 +2105,7 @@
         return `mailto:${encodeURIComponent(cleanEmail)}${query.length ? `?${query.join("&")}` : ""}`;
       }
 
-      async function openGuardianRemedialMailDraft(data = {}) {
+      function openGuardianMailDraft(kind, data = {}) {
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
           showToast("لا يوجد بريد إلكتروني مسجل في الحساب");
@@ -2176,29 +2114,43 @@
         const firstName = String(data.fullName || data.firstName || "").trim();
         const lastName = String(data.lastName || "").trim();
         const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
-        const teacherCtx = getScannedTeacherContext();
-        const teacherFullName = (await resolveTeacherFullNameFromDb(data, teacherCtx)) || teacherCtx.email || "المعلم";
+        const teacher = getScannedTeacherContext();
         const classLabel = String(data.classNum || "").trim();
 
-        const subject = `استدراك — ${studentFullName} (الأستاذ: ${teacherFullName})`;
-        const body = [
-          `الاسم واللقب للتلميذ: ${studentFullName}`,
-          classLabel ? `المستوى: ${classLabel}` : "",
-          `إشعار استدراك: ابنكم في المدرسة في حصة استدراك بإشراف الأستاذ(ة) ${teacherFullName}.`
-        ].filter(Boolean).join("\n");
+        const isRemedial = kind === "remedial";
+        const subject = "مدرسة";
+
+        const body = isRemedial
+          ? [
+              `الاسم واللقب: ${studentFullName}`,
+              classLabel ? `المستوى: ${classLabel}` : "",
+              "إشعار استدراك: ابنكم في المدرسة في حصة استدراك"
+            ].filter(Boolean).join("\n")
+          : [
+              `الاسم واللقب: ${studentFullName}`,
+              classLabel ? `المستوى: ${classLabel}` : "",
+              "تم استلام النتائج"
+            ].filter(Boolean).join("\n");
 
         const mailtoUrl = buildMailtoUrl(parentEmail, subject, body);
         window.location.href = mailtoUrl;
 
         if (db && currentUser?.uid) {
-          db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
-            remedialDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            lastRemedialTeacherEmail: teacherCtx.email || "",
-            lastRemedialTeacherName: teacherFullName
-          }, { merge: true }).catch(() => {});
+          const updateObj = isRemedial
+            ? {
+                remedialDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                lastRemedialTeacherEmail: teacher.email || "",
+                lastRemedialTeacherName: teacher.name || ""
+              }
+            : {
+                resultsDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                lastResultsTeacherEmail: teacher.email || "",
+                lastResultsTeacherName: teacher.name || ""
+              };
+          db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(updateObj, { merge: true }).catch(() => {});
         }
 
-        showToast("تم فتح تطبيق البريد لرسالة الاستدراك");
+        showToast(isRemedial ? "تم فتح تطبيق البريد لرسالة الاستدراك" : "تم فتح تطبيق البريد لرسالة النتائج");
       }
 
       function syncNotificationButtons(data = {}) {
@@ -2214,7 +2166,7 @@
           remedialBtn.disabled = !enabled;
           remedialBtn.classList.toggle("disabled", !enabled);
           remedialBtn.setAttribute("aria-disabled", String(!enabled));
-          remedialBtn.onclick = enabled ? () => { openGuardianRemedialMailDraft(data); } : null;
+          remedialBtn.onclick = enabled ? () => openGuardianMailDraft("remedial", data) : null;
         }
       }
 
