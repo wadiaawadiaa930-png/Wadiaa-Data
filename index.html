@@ -659,7 +659,7 @@
               <span class="social-btn-label">البريد</span>
               <span id="email-owner-badge" class="owner-tag father">أب</span>
             </a>
-            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="فتح تطبيق البريد برسالة استدراك جاهزة لبريد الحساب">
+            <button id="send-remedial-btn" class="social-icon-btn disabled" type="button" disabled aria-disabled="true" title="إدخال بيانات المدرسة والمعلم وفتح رسالة الاستدراك">
               <svg viewBox="0 0 24 24" fill="#5b21b6">
                 <path d="M12 5.5c-2.5-1.6-5.7-2-9-1.5v14.5c3.3-.5 6.5-.1 9 1.5 2.5-1.6 5.7-2 9-1.5V4c-3.3-.5-6.5-.1-9 1.5zm0 12.6c-2.1-1.2-4.7-1.6-7.2-1.3V5.7c2.5-.3 5.1.1 7.2 1.3v11.1zm7.2-1.3c-2.5-.3-5.1.1-7.2 1.3V7c2.1-1.2 4.7-1.6 7.2-1.3v11.1z"/>
               </svg>
@@ -677,6 +677,34 @@
         </section>
       </div>
     </main>
+  </div>
+
+  <!-- نافذة بيانات الاستدراك (المدرسة + معلم/أستاذ + اسم المعلم) -->
+  <div id="remedial-modal" class="auth-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="remedial-modal-title">
+    <div class="auth-modal-card" style="max-width:420px;">
+      <div class="auth-modal-head">
+        <h2 id="remedial-modal-title" class="auth-modal-title">بيانات رسالة الاستدراك</h2>
+        <button id="close-remedial-modal-btn" class="auth-close-btn" type="button">إغلاق</button>
+      </div>
+      <form id="remedial-compose-form">
+        <div class="auth-field">
+          <label for="remedial-school-name">اسم المدرسة</label>
+          <input id="remedial-school-name" type="text" placeholder="مثال: مدرسة الشهيد..." required />
+        </div>
+        <div class="auth-field">
+          <label for="remedial-teacher-title">الصفة</label>
+          <select id="remedial-teacher-title" required>
+            <option value="معلم">معلم</option>
+            <option value="أستاذ">أستاذ</option>
+          </select>
+        </div>
+        <div class="auth-field">
+          <label for="remedial-teacher-name">اسم المعلم</label>
+          <input id="remedial-teacher-name" type="text" placeholder="الاسم واللقب" required />
+        </div>
+        <button id="remedial-open-mail-btn" class="auth-submit-btn green" type="submit">متابعة وفتح البريد</button>
+      </form>
+    </div>
   </div>
 
   <!-- باقي النوافذ والنماذج -->
@@ -1222,6 +1250,7 @@
 
       const STUDENTS_COLLECTION = "students";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
+      const REMEDIAL_META_KEY = "wadiaa_remedial_meta_v1";
 
       function showFatalGateMessage(msg) {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
@@ -1303,11 +1332,45 @@
         const name = String(
           params.get("teacherName") || params.get("t_name") || globalCtx.name || ""
         ).trim();
-        return { email, name };
+        const title = (params.get("teacherTitle") || globalCtx.title) === "أستاذ" ? "أستاذ" : "معلم";
+        const schoolName = String(
+          params.get("schoolName") || globalCtx.schoolName || ""
+        ).trim();
+        return { email, name, title, schoolName };
+      }
+
+      function loadSavedRemedialMeta() {
+        const ctx = getScannedTeacherContext();
+        try {
+          const raw = localStorage.getItem(REMEDIAL_META_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            schoolName: String(parsed.schoolName || ctx.schoolName || "").trim(),
+            teacherTitle: parsed.teacherTitle === "أستاذ" ? "أستاذ" : "معلم",
+            teacherName: String(parsed.teacherName || ctx.name || "").trim()
+          };
+        } catch (_) {
+          return {
+            schoolName: ctx.schoolName,
+            teacherTitle: ctx.title,
+            teacherName: ctx.name
+          };
+        }
+      }
+
+      function saveRemedialMeta(meta) {
+        try {
+          localStorage.setItem(REMEDIAL_META_KEY, JSON.stringify({
+            schoolName: String(meta.schoolName || "").trim(),
+            teacherTitle: meta.teacherTitle === "أستاذ" ? "أستاذ" : "معلم",
+            teacherName: String(meta.teacherName || "").trim()
+          }));
+        } catch (_) {}
       }
 
       const appCardEl = document.querySelector("#app-main-screen .app-card");
       const modal = el("parent-auth-modal");
+      const remedialModal = el("remedial-modal");
       const settingsPanel = el("parent-gear-settings-panel");
       const unlockBox = el("gear-unlock-box");
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
@@ -1331,6 +1394,7 @@
       let lastCounterSyncKey = "";
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
+      let pendingRemedialData = null;
 
       function savePendingDraft(uid, draftObj) {
         pendingDraftMemory = { uid, data: draftObj };
@@ -2105,35 +2169,36 @@
         return `mailto:${encodeURIComponent(cleanEmail)}${query.length ? `?${query.join("&")}` : ""}`;
       }
 
-      function normalizeTeacherName(rawName = "") {
-        return String(rawName || "")
-          .trim()
-          .replace(/^(?:أستاذ|الأستاذ|معلم|المعلم)\s*[:：\-]?\s*/u, "")
-          .trim();
-      }
-
-      function openGuardianMailDraft(kind, data = {}) {
+      function dispatchGuardianMailDraft(kind, data = {}, remedialMeta = null) {
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
           showToast("لا يوجد بريد إلكتروني مسجل في الحساب");
           return;
         }
+        const firstName = String(data.fullName || data.firstName || "").trim();
+        const lastName = String(data.lastName || "").trim();
+        const studentFullName = [firstName, lastName].filter(Boolean).join(" ") || "التلميذ";
         const teacher = getScannedTeacherContext();
-        const rawTeacherName = teacher.name || data.teacherName || data.teacherFullName || "";
-        const cleanTeacherName = normalizeTeacherName(rawTeacherName);
         const classLabel = String(data.classNum || "").trim();
-        const schoolName = String(data.schoolName || data.school_name || "").trim() || "مدرسة";
 
         const isRemedial = kind === "remedial";
-        const subject = isRemedial ? schoolName : "مدرسة";
+        const subject = "مدرسة";
+
+        const meta = remedialMeta || loadSavedRemedialMeta();
+        const schoolName = String(meta.schoolName || "").trim();
+        const teacherTitle = meta.teacherTitle === "أستاذ" ? "أستاذ" : "معلم";
+        const teacherName = String(meta.teacherName || "").trim();
 
         const body = isRemedial
           ? [
-              cleanTeacherName ? `المعلم: ${cleanTeacherName}` : "",
+              `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
+              schoolName ? `المدرسة: ${schoolName}` : "",
+              teacherName ? `${teacherTitle}: ${teacherName}` : `الصفة: ${teacherTitle}`,
               "إشعار استدراك: ابنكم في المدرسة في حصة استدراك"
             ].filter(Boolean).join("\n")
           : [
+              `الاسم واللقب: ${studentFullName}`,
               classLabel ? `المستوى: ${classLabel}` : "",
               "تم استلام النتائج"
             ].filter(Boolean).join("\n");
@@ -2145,19 +2210,57 @@
           const updateObj = isRemedial
             ? {
                 remedialDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                lastRemedialTeacherEmail: teacher.email || "",
-                lastRemedialTeacherName: cleanTeacherName || ""
+                lastRemedialSchoolName: schoolName,
+                lastRemedialTeacherTitle: teacherTitle,
+                lastRemedialTeacherName: teacherName || teacher.name || "",
+                lastRemedialTeacherEmail: teacher.email || ""
               }
             : {
                 resultsDraftOpenedAt: firebase.firestore.FieldValue.serverTimestamp(),
                 lastResultsTeacherEmail: teacher.email || "",
-                lastResultsTeacherName: cleanTeacherName || ""
+                lastResultsTeacherName: teacher.name || ""
               };
           db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set(updateObj, { merge: true }).catch(() => {});
         }
 
         showToast(isRemedial ? "تم فتح تطبيق البريد لرسالة الاستدراك" : "تم فتح تطبيق البريد لرسالة النتائج");
       }
+
+      function openRemedialModal(data = {}) {
+        const parentEmail = resolveGuardianEmail(data);
+        if (!parentEmail) {
+          showToast("لا يوجد بريد إلكتروني مسجل في الحساب");
+          return;
+        }
+        pendingRemedialData = data;
+        const meta = loadSavedRemedialMeta();
+        if (el("remedial-school-name")) el("remedial-school-name").value = meta.schoolName;
+        if (el("remedial-teacher-title")) el("remedial-teacher-title").value = meta.teacherTitle;
+        if (el("remedial-teacher-name")) el("remedial-teacher-name").value = meta.teacherName;
+        remedialModal?.classList.add("open");
+      }
+
+      el("close-remedial-modal-btn")?.addEventListener("click", () => {
+        remedialModal?.classList.remove("open");
+        pendingRemedialData = null;
+      });
+
+      el("remedial-compose-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const schoolName = (el("remedial-school-name")?.value || "").trim();
+        const teacherTitle = el("remedial-teacher-title")?.value === "أستاذ" ? "أستاذ" : "معلم";
+        const teacherName = (el("remedial-teacher-name")?.value || "").trim();
+        if (!schoolName || !teacherName) {
+          showToast("يرجى إدخال اسم المدرسة واسم المعلم");
+          return;
+        }
+        const meta = { schoolName, teacherTitle, teacherName };
+        saveRemedialMeta(meta);
+        const data = pendingRemedialData || currentProfile || {};
+        remedialModal?.classList.remove("open");
+        pendingRemedialData = null;
+        dispatchGuardianMailDraft("remedial", data, meta);
+      });
 
       function syncNotificationButtons(data = {}) {
         const remedialBtn = el("send-remedial-btn");
@@ -2172,7 +2275,7 @@
           remedialBtn.disabled = !enabled;
           remedialBtn.classList.toggle("disabled", !enabled);
           remedialBtn.setAttribute("aria-disabled", String(!enabled));
-          remedialBtn.onclick = enabled ? () => openGuardianMailDraft("remedial", data) : null;
+          remedialBtn.onclick = enabled ? () => openRemedialModal(data) : null;
         }
       }
 
