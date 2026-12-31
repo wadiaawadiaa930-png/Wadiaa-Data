@@ -1413,11 +1413,6 @@
               }
             }
           }
-          if (schoolNum) {
-            for (const field of ["schoolNum", "schoolNumber"]) {
-              candidates.push(db.collection(TEACHERS_COLLECTION).where(field, "==", schoolNum).limit(1).get().catch(() => null));
-            }
-          }
 
           const results = await Promise.all(candidates);
           for (const res of results) {
@@ -1549,75 +1544,111 @@
       });
 
       /* =====================================================================
-         استخلاص الإمضاء فقط من الصورة (Adaptive Threshold + Smoothing)
-         وتحويله إلى مسارات متصلة (SVG Continuous Strokes) بدون حفظ أو عرض صورة
+         استخلاص الإمضاء فقط من الصورة (إزالة الظلال والحواف + مسارات متصلة)
          ===================================================================== */
       function extractSignatureVectorFromImageData(imgData, srcW, srcH) {
         const px = imgData.data;
-        const gray = new Uint8Array(srcW * srcH);
+        const total = srcW * srcH;
+        const lum = new Float32Array(total);
 
-        // 1) تحويل إلى تدرج رمادي
-        let sumLum = 0;
-        for (let i = 0, p = 0; i < gray.length; i += 1, p += 4) {
+        for (let i = 0, p = 0; i < total; i += 1, p += 4) {
           const a = px[p + 3];
-          const l = a < 24 ? 255 : Math.round(0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2]);
-          gray[i] = l;
-          sumLum += l;
+          lum[i] = a < 24 ? 255 : (0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2]);
         }
 
-        // 2) عتبة ذكية متكيفة مع إضاءة الورقة (لعزل الحبر عن الخلفية والظلال)
-        const meanLum = sumLum / Math.max(1, gray.length);
-        const globalThreshold = Math.max(95, Math.min(205, meanLum - 32));
+        const block = Math.max(16, Math.round(Math.min(srcW, srcH) / 10));
+        const bgCanvas = document.createElement("canvas");
+        bgCanvas.width = Math.max(1, Math.ceil(srcW / block));
+        bgCanvas.height = Math.max(1, Math.ceil(srcH / block));
+        const bgCtx = bgCanvas.getContext("2d");
 
-        const mask = new Uint8Array(srcW * srcH);
+        const srcCanvas = document.createElement("canvas");
+        srcCanvas.width = srcW;
+        srcCanvas.height = srcH;
+        srcCanvas.getContext("2d").putImageData(imgData, 0, 0);
+
+        bgCtx.drawImage(srcCanvas, 0, 0, bgCanvas.width, bgCanvas.height);
+        const bgData = bgCtx.getImageData(0, 0, bgCanvas.width, bgCanvas.height).data;
+
+        const mask = new Uint8Array(total);
+        for (let y = 0; y < srcH; y += 1) {
+          const by = Math.min(bgCanvas.height - 1, Math.floor(y / block));
+          for (let x = 0; x < srcW; x += 1) {
+            const bx = Math.min(bgCanvas.width - 1, Math.floor(x / block));
+            const bi = (by * bgCanvas.width + bx) * 4;
+            const bgLum = (0.299 * bgData[bi] + 0.587 * bgData[bi + 1] + 0.114 * bgData[bi + 2]) || 255;
+            const idx = y * srcW + x;
+            if (lum[idx] < bgLum * 0.68 && lum[idx] < 185) {
+              mask[idx] = 1;
+            }
+          }
+        }
+
+        const visited = new Uint8Array(total);
+        const keptMask = new Uint8Array(total);
         let minX = srcW, minY = srcH, maxX = -1, maxY = -1;
 
-        for (let y = 0; y < srcH; y += 1) {
-          for (let x = 0; x < srcW; x += 1) {
-            const idx = y * srcW + x;
-            if (gray[idx] < globalThreshold) {
-              mask[idx] = 1;
-              if (x < minX) minX = x;
-              if (y < minY) minY = y;
-              if (x > maxX) maxX = x;
-              if (y > maxY) maxY = y;
+        for (let start = 0; start < total; start += 1) {
+          if (!mask[start] || visited[start]) continue;
+          const queue = [start];
+          const comp = [];
+          visited[start] = 1;
+          let touchesBorder = false;
+
+          for (let q = 0; q < queue.length; q += 1) {
+            const cur = queue[q];
+            comp.push(cur);
+            const cx = cur % srcW;
+            const cy = (cur - cx) / srcW;
+            if (cx <= 2 || cy <= 2 || cx >= srcW - 3 || cy >= srcH - 3) touchesBorder = true;
+
+            const neighbors = [
+              cy > 0 ? cur - srcW : -1,
+              cy < srcH - 1 ? cur + srcW : -1,
+              cx > 0 ? cur - 1 : -1,
+              cx < srcW - 1 ? cur + 1 : -1
+            ];
+            for (let n = 0; n < 4; n += 1) {
+              const ni = neighbors[n];
+              if (ni !== -1 && mask[ni] && !visited[ni]) {
+                visited[ni] = 1;
+                queue.push(ni);
+              }
             }
+          }
+
+          if (touchesBorder && comp.length > total * 0.025) continue;
+          if (comp.length < 16) continue;
+
+          for (let i = 0; i < comp.length; i += 1) {
+            const idx = comp[i];
+            keptMask[idx] = 1;
+            const x = idx % srcW;
+            const y = (idx - x) / srcW;
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
           }
         }
 
         if (maxX <= minX || maxY <= minY) return null;
 
-        // 3) قص الهوامش البيضاء حول الإمضاء
-        const pad = 10;
-        const bx0 = Math.max(0, minX - pad);
-        const by0 = Math.max(0, minY - pad);
-        const bx1 = Math.min(srcW - 1, maxX + pad);
-        const by1 = Math.min(srcH - 1, maxY + pad);
-        const bw = Math.max(1, bx1 - bx0 + 1);
-        const bh = Math.max(1, by1 - by0 + 1);
-
-        // 4) تتبع خطوط الإمضاء المتصلة مع وصل الفجوات القريبة جداً
-        const visited = new Uint8Array(srcW * srcH);
+        const bw = Math.max(1, maxX - minX + 1);
+        const bh = Math.max(1, maxY - minY + 1);
+        const traced = new Uint8Array(total);
         const strokes = [];
-        const step = Math.max(1, Math.round(Math.max(bw, bh) / 320));
-        const maxJump = step * 2;
+        const step = Math.max(1, Math.round(Math.max(bw, bh) / 300));
 
-        const searchOffsets = [];
-        for (let r = step; r <= maxJump; r += step) {
-          for (let dy = -r; dy <= r; dy += step) {
-            for (let dx = -r; dx <= r; dx += step) {
-              if (dx === 0 && dy === 0) continue;
-              if (Math.max(Math.abs(dx), Math.abs(dy)) === r) {
-                searchOffsets.push([dx, dy]);
-              }
-            }
-          }
-        }
+        const dirs = [
+          [step, 0], [0, step], [-step, 0], [0, -step],
+          [step, step], [-step, step], [step, -step], [-step, -step]
+        ];
 
-        for (let y = by0; y <= by1; y += step) {
-          for (let x = bx0; x <= bx1; x += step) {
+        for (let y = minY; y <= maxY; y += step) {
+          for (let x = minX; x <= maxX; x += step) {
             const startIdx = y * srcW + x;
-            if (!mask[startIdx] || visited[startIdx]) continue;
+            if (!keptMask[startIdx] || traced[startIdx]) continue;
 
             const pts = [];
             let cx = x, cy = y;
@@ -1625,19 +1656,18 @@
 
             while (guard < 1600) {
               guard += 1;
-              visited[cy * srcW + cx] = 1;
-              pts.push([
-                Number(((cx - bx0) / bw * 640).toFixed(1)),
-                Number(((cy - by0) / bh * 240).toFixed(1))
-              ]);
+              traced[cy * srcW + cx] = 1;
+              const pxNorm = 20 + ((cx - minX) / bw) * 600;
+              const pyNorm = 20 + ((cy - minY) / bh) * 200;
+              pts.push([Number(pxNorm.toFixed(1)), Number(pyNorm.toFixed(1))]);
 
               let nextX = -1, nextY = -1;
-              for (let d = 0; d < searchOffsets.length; d += 1) {
-                const nx = cx + searchOffsets[d][0];
-                const ny = cy + searchOffsets[d][1];
-                if (nx < bx0 || nx > bx1 || ny < by0 || ny > by1) continue;
+              for (let d = 0; d < dirs.length; d += 1) {
+                const nx = cx + dirs[d][0];
+                const ny = cy + dirs[d][1];
+                if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
                 const nIdx = ny * srcW + nx;
-                if (mask[nIdx] && !visited[nIdx]) {
+                if (keptMask[nIdx] && !traced[nIdx]) {
                   nextX = nx;
                   nextY = ny;
                   break;
@@ -1648,15 +1678,12 @@
               cy = nextY;
             }
 
-            if (pts.length >= 2) {
-              strokes.push(pts);
-            }
+            if (pts.length >= 2) strokes.push(pts);
           }
         }
 
         if (!strokes.length) return null;
 
-        // 5) تحويل النقاط إلى منحنيات بيزيير متواصلة وناعمة (Continuous Smooth Paths)
         const pathCommands = strokes.map((pts) => {
           let d = `M ${pts[0][0]} ${pts[0][1]}`;
           for (let i = 1; i < pts.length - 1; i += 1) {
@@ -1672,7 +1699,7 @@
         return {
           viewBox: "0 0 640 240",
           strokeColor: "#08223b",
-          strokeWidth: 3.2,
+          strokeWidth: 3.4,
           paths: pathCommands
         };
       }
@@ -1680,7 +1707,7 @@
       function vectorToSvgMarkup(vec, ariaLabel = "إمضاء ولي الأمر") {
         if (!vec || !Array.isArray(vec.paths) || !vec.paths.length) return "";
         const color = vec.strokeColor || "#08223b";
-        const width = vec.strokeWidth || 3.2;
+        const width = vec.strokeWidth || 3.4;
         const pathsHtml = vec.paths
           .map((d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" />`)
           .join("");
@@ -1690,8 +1717,7 @@
       function vectorToDataUrl(vec) {
         const svg = vectorToSvgMarkup(vec);
         if (!svg) return "";
-        const encoded = encodeURIComponent(svg);
-        const url = `data:image/svg+xml;charset=utf-8,${encoded}`;
+        const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
         return url.length <= MAX_SIGNATURE_DATA_URL_CHARS ? url : "";
       }
 
@@ -1710,7 +1736,7 @@
           return {
             viewBox: vbMatch ? vbMatch[1] : "0 0 640 240",
             strokeColor: colMatch ? colMatch[1] : "#08223b",
-            strokeWidth: swMatch ? Number(swMatch[1]) || 3.2 : 3.2,
+            strokeWidth: swMatch ? Number(swMatch[1]) || 3.4 : 3.4,
             paths
           };
         } catch (_) {
@@ -1752,9 +1778,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, width, height);
 
-          const scaleX = width / 640;
-          const scaleY = height / 240;
-          const scale = Math.min(scaleX, scaleY);
+          const scale = Math.min(width / 640, height / 240);
           const offsetX = (width - 640 * scale) / 2;
           const offsetY = (height - 240 * scale) / 2;
 
@@ -1764,12 +1788,11 @@
           ctx.lineCap = "round";
           ctx.lineJoin = "round";
           ctx.strokeStyle = vec.strokeColor || "#08223b";
-          ctx.lineWidth = vec.strokeWidth || 3.2;
+          ctx.lineWidth = vec.strokeWidth || 3.4;
 
           for (const d of vec.paths) {
             try {
-              const p2d = new Path2D(d);
-              ctx.stroke(p2d);
+              ctx.stroke(new Path2D(d));
             } catch (_) {}
           }
           ctx.restore();
@@ -1840,8 +1863,7 @@
             const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
             const dt = Math.max(1, p1.t - p0.t);
             const velocity = dist / dt;
-            const dynamicW = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
-            ctx.lineWidth = dynamicW;
+            ctx.lineWidth = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
             ctx.beginPath();
             ctx.moveTo(p0.x, p0.y);
             ctx.lineTo(p1.x, p1.y);
@@ -1855,9 +1877,7 @@
           const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
           const dt = Math.max(1, p2.t - p1.t);
           const velocity = dist / dt;
-          const dynamicW = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
-
-          ctx.lineWidth = dynamicW;
+          ctx.lineWidth = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
           ctx.beginPath();
           ctx.moveTo(mid1x, mid1y);
           ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
@@ -1951,8 +1971,7 @@
             resizeCanvas(false);
             pushUndoSnapshot();
             this.clear();
-            const svgUrl = vectorToDataUrl(vec);
-            pendingVectorUrl = svgUrl;
+            pendingVectorUrl = vectorToDataUrl(vec);
             drawVectorOnCanvas(vec);
             syncGuideState();
           },
@@ -2514,6 +2533,27 @@
         return `mailto:${encodeURIComponent(cleanEmail)}${query.length ? `?${query.join("&")}` : ""}`;
       }
 
+      function syncEmailContactLink(data = {}) {
+        const mailLink = el("guardian-mail-link");
+        if (!mailLink) return;
+        const parentEmail = resolveGuardianEmail(data);
+        if (!parentEmail) {
+          setContactLink("guardian-mail-link", "", false);
+          mailLink.onclick = null;
+          return;
+        }
+        mailLink.href = buildMailtoUrl(parentEmail);
+        mailLink.classList.remove("disabled");
+        mailLink.removeAttribute("aria-disabled");
+        mailLink.removeAttribute("tabindex");
+        mailLink.onclick = async (e) => {
+          e.preventDefault();
+          const schoolName = await fetchSchoolNameFromDb(data.schoolNum, data);
+          const subject = schoolName ? `المدرسة: ${schoolName}` : "المدرسة";
+          window.location.href = buildMailtoUrl(parentEmail, subject, "");
+        };
+      }
+
       async function openGuardianMailDraft(kind, data = {}) {
         const parentEmail = resolveGuardianEmail(data);
         if (!parentEmail) {
@@ -2530,17 +2570,21 @@
 
         const teacherFullName = teacherInfo.name || "المعلم";
         const teacherCcEmail = teacherInfo.email || "";
-        const schoolIdPart = data.schoolNum ? ` (${data.schoolNum})` : "";
-        const subject = schoolName ? `المدرسة: ${schoolName}${schoolIdPart}` : `المدرسة:${schoolIdPart}`;
+        const schoolSender = schoolName ? `المدرسة ${schoolName}` : "المدرسة";
+        const subject = isRemedial
+          ? "استدراك"
+          : (schoolName ? `المدرسة: ${schoolName}` : "المدرسة");
 
         const body = isRemedial
           ? [
-              `المرسل: المعلم ${teacherFullName}`,
+              `المرسل: ${schoolSender}`,
+              `المعلم: ${teacherFullName}`,
               classLabel ? `المستوى الدراسي: ${classLabel}` : "",
-              "إشعار الاستدراك: ابنكم في المدرسة في حصة استدراك"
+              "ابنكم في المدرسة في حصة استدراك"
             ].filter(Boolean).join("\n")
           : [
-              `المرسل: المعلم ${teacherFullName}`,
+              `المرسل: ${schoolSender}`,
+              `المعلم: ${teacherFullName}`,
               classLabel ? `المستوى الدراسي: ${classLabel}` : "",
               "تم استلام النتائج"
             ].filter(Boolean).join("\n");
@@ -2788,7 +2832,7 @@
         const phone = (data.phone || "").trim(), wa = (data.whatsapp || "").trim(), mail = resolveGuardianEmail(data), rawMaps = (data.homeMaps || "").trim(), manualAddress = (data.manualAddress || "").trim();
         setContactLink("phone-tel-link", phone ? `tel:${phone.replace(/[^+\d]/g, "")}` : "", Boolean(phone));
         setContactLink("social-wa-btn", wa ? `https://wa.me/${wa.replace(/\D/g, "")}` : "", Boolean(wa));
-        setContactLink("guardian-mail-link", mail ? buildMailtoUrl(mail) : "", Boolean(mail));
+        syncEmailContactLink({ ...data, guardianEmail: mail });
         const mapsUrl = buildAutoMapsUrl(rawMaps, manualAddress);
         setContactLink("home-maps-link", mapsUrl, Boolean(mapsUrl));
         if (el("manual-address-display")) el("manual-address-display").textContent = manualAddress ? `عنوان المنزل: ${manualAddress}` : "";
