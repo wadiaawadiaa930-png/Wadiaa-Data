@@ -1183,6 +1183,8 @@
       const STUDENTS_COLLECTION = "students";
       const TEACHERS_COLLECTION = "school_teachers";
       const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
+      const COUNTER_CONFIG_COLLECTION = "app_config";
+      const COUNTER_CONFIG_DOC = "subscription_counter";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
       function showFatalGateMessage(msg) {
@@ -1242,6 +1244,14 @@
         if (!digits) return null;
         const num = Number(digits);
         return Number.isSafeInteger(num) && num > 0 ? num : null;
+      }
+
+      function toNonNegativeInt(val, fallback = 0) {
+        if (typeof val === "number" && Number.isFinite(val) && val >= 0) return Math.round(val);
+        const digits = String(val ?? "").replace(/[^\d]/g, "");
+        if (!digits) return fallback;
+        const num = Number(digits);
+        return Number.isFinite(num) && num >= 0 ? Math.round(num) : fallback;
       }
 
       function slugPart(val = "", fallback = "student") {
@@ -1640,16 +1650,69 @@
       let currentStudentPhotoDataUrl = "";
       let currentDailyRate = DAILY_RATE_DZD;
       let currentDueAmountDzd = 0;
-      let globalCounterConfig = { dailyRate: DAILY_RATE_DZD, counterRunning: true, version: 0 };
+      let globalCounterConfig = {
+        dailyRate: DAILY_RATE_DZD,
+        currentCounterDzd: DAILY_RATE_DZD,
+        counterRunning: true,
+        version: 0
+      };
       let currentUser = null;
       let currentProfile = null;
       let unsubscribeProfile = null;
+      let unsubscribeCounterConfig = null;
       let verifyPollTimer = null;
       let authResolvedOnce = false;
       let isAuthBusy = false;
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
       let lastTeacherCacheKey = "";
+      let lastSuspendedState = null;
+
+      function normalizeCounterConfig(data = {}) {
+        const dailyRate = Math.max(1, toNonNegativeInt(data.dailyRate ?? data.rateDzd ?? data.daily_rate, DAILY_RATE_DZD));
+        const currentCounterDzd = toNonNegativeInt(
+          data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd ?? dailyRate,
+          dailyRate
+        );
+        const counterRunning = data.counterRunning !== false && data.counterPausedHoliday !== true;
+        return {
+          dailyRate,
+          currentCounterDzd,
+          counterRunning,
+          version: toNonNegativeInt(data.version, 0)
+        };
+      }
+
+      async function fetchGlobalCounterConfig() {
+        if (!db) return globalCounterConfig;
+        try {
+          const snap = await db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).get();
+          if (snap.exists) {
+            globalCounterConfig = normalizeCounterConfig(snap.data() || {});
+            currentDailyRate = globalCounterConfig.dailyRate;
+          }
+        } catch (_) {}
+        return globalCounterConfig;
+      }
+
+      function subscribeGlobalCounterConfig() {
+        if (!db) return;
+        if (typeof unsubscribeCounterConfig === "function") {
+          unsubscribeCounterConfig();
+          unsubscribeCounterConfig = null;
+        }
+        unsubscribeCounterConfig = db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).onSnapshot(
+          (snap) => {
+            if (!snap.exists) return;
+            globalCounterConfig = normalizeCounterConfig(snap.data() || {});
+            currentDailyRate = globalCounterConfig.dailyRate;
+            if (currentUser && currentProfile) {
+              syncSubscriptionCounterUI(currentProfile);
+            }
+          },
+          () => {}
+        );
+      }
 
       function savePendingDraft(uid, draftObj) {
         pendingDraftMemory = { uid, data: draftObj };
@@ -2045,6 +2108,10 @@
       }
       function computeDisplayedCounterAmount(docData = {}) {
         const base = getBaseCounterValue(docData);
+        if (isAccountSuspendedDoc(docData)) {
+          const frozen = Number(docData.frozenCounterDzd ?? docData.lastCounterDzd ?? base);
+          return Number.isFinite(frozen) && frozen >= 0 ? Math.round(frozen) : base;
+        }
         if (isCounterPausedDoc(docData)) return base;
         const rate = Number(docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate) || DAILY_RATE_DZD;
         const startRaw = docData.counterSegmentStart || docData.renewalDate || docData.activationDate;
@@ -2074,8 +2141,44 @@
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
         if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(due);
-        if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
+        if (el("suspension-title")) el("suspension-title").textContent = `${SUSPENSION_REASON} (آخر مبلغ في العداد: ${formatDzdAmount(due)})`;
         el("public-suspension-box")?.classList.remove("hidden-view");
+
+        if (db && currentUser?.uid && (docData.frozenCounterDzd === undefined || Number(docData.frozenCounterDzd) !== due)) {
+          db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
+            frozenCounterDzd: due,
+            lastCounterDzd: due,
+            dueAmountDzd: due,
+            amountDzd: due
+          }, { merge: true }).catch(() => {});
+        }
+      }
+
+      async function handleAccountReactivationIfNeeded(uid, profile = {}) {
+        if (!db || !uid) return;
+        const suspended = isAccountSuspendedDoc(profile);
+        if (lastSuspendedState === true && !suspended) {
+          const cfg = await fetchGlobalCounterConfig();
+          const nowIso = new Date().toISOString();
+          const resetCounter = Math.max(0, Number(cfg.currentCounterDzd ?? cfg.dailyRate ?? DAILY_RATE_DZD) || DAILY_RATE_DZD);
+          const rate = Math.max(1, Number(cfg.dailyRate ?? DAILY_RATE_DZD) || DAILY_RATE_DZD);
+          await db.collection(STUDENTS_COLLECTION).doc(uid).set({
+            counterSegmentStart: nowIso,
+            renewalDate: nowIso,
+            dailyRate: rate,
+            segmentDailyRate: rate,
+            carryoverBalanceDzd: resetCounter,
+            lastCounterDzd: resetCounter,
+            accumulatedDzd: resetCounter,
+            amountDzd: resetCounter,
+            dueAmountDzd: resetCounter,
+            frozenCounterDzd: null,
+            counterRunning: true,
+            counterPausedHoliday: false,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true }).catch(() => {});
+        }
+        lastSuspendedState = suspended;
       }
 
       function renderImgSafe(file, maxSize, quality, resolve, reject) {
@@ -2310,8 +2413,11 @@
         const draft = loadPendingDraft(user.uid);
         if (!draft) return false;
         await user.getIdToken(true);
+        const cfg = await fetchGlobalCounterConfig();
         const nowIso = new Date().toISOString();
-        const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
+        const startRate = Math.max(1, Number(cfg.dailyRate) || DAILY_RATE_DZD);
+        const startCounter = Math.max(0, Number(cfg.currentCounterDzd ?? startRate) || startRate);
+        const counterRunning = cfg.counterRunning !== false;
         const schoolNum = toPositiveInt(draft.schoolNum);
         const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
           ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
@@ -2327,8 +2433,15 @@
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
           rosterCyclesCount: 3,
           activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-          dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0, counterRunning: true, counterPausedHoliday: false,
-          accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
+          dailyRate: startRate, segmentDailyRate: startRate,
+          carryoverBalanceDzd: startCounter,
+          counterRunning,
+          counterPausedHoliday: !counterRunning,
+          accumulatedDzd: startCounter,
+          amountDzd: startCounter,
+          lastCounterDzd: startCounter,
+          dueAmountDzd: startCounter,
+          frozenCounterDzd: null,
           welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2341,7 +2454,11 @@
         if (!db || !uid) return;
         if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
         unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
-          (snap) => { currentProfile = snap.exists ? snap.data() : {}; renderSessionState(); },
+          async (snap) => {
+            currentProfile = snap.exists ? snap.data() : {};
+            await handleAccountReactivationIfNeeded(uid, currentProfile);
+            renderSessionState();
+          },
           () => { renderSessionState(); }
         );
       }
@@ -2368,7 +2485,7 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
+          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastSuspendedState = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
@@ -2398,6 +2515,7 @@
       setTimeout(() => { if (!authResolvedOnce) renderSessionState(); }, 2500);
 
       if (firebaseReady && auth && db) {
+        subscribeGlobalCounterConfig();
         auth.onAuthStateChanged(async (user) => {
           authResolvedOnce = true;
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
