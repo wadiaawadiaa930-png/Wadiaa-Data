@@ -1173,7 +1173,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="./firebase-config.js"></script>
 
   <script>
     (function () {
@@ -1202,15 +1201,19 @@
         if (ev && ev.message) showFatalGateMessage("خطأ في تشغيل الصفحة: " + ev.message);
       });
 
-      const firebaseConfig = (window.WADIAA_FIREBASE_CONFIG && typeof window.WADIAA_FIREBASE_CONFIG === "object")
-        ? window.WADIAA_FIREBASE_CONFIG
-        : null;
+      const firebaseConfig = {
+        apiKey: "AIzaSyC7no9G8E9uhrmeRTc7_iI5MlV6dq16gBI",
+        authDomain: "wadiaa-e1cfb.firebaseapp.com",
+        projectId: "wadiaa-e1cfb",
+        storageBucket: "wadiaa-e1cfb.firebasestorage.app",
+        messagingSenderId: "720622985678",
+        appId: "1:720622985678:web:d0e43c77a951068d9a4b9f",
+        measurementId: "G-8KH30YTMGS"
+      };
 
       let auth = null, db = null, firebaseReady = false;
       try {
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
-          showFatalGateMessage("تعذر تحميل إعدادات Firebase (firebase-config.js). تأكد من نجاح النشر عبر GitHub Actions.");
-        } else if (typeof firebase !== "undefined") {
+        if (typeof firebase !== "undefined") {
           const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
           auth = firebase.auth();
           db = firebase.firestore();
@@ -1950,7 +1953,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) dayEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
