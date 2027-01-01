@@ -2033,7 +2033,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) dayEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
@@ -2172,7 +2172,7 @@
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
         if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(due);
-        if (el("suspension-title")) el("suspension-title").textContent = `${SUSPENSION_REASON} (آخر مبلغ في العداد: ${formatDzdAmount(due)})`;
+        if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
         el("public-suspension-box")?.classList.remove("hidden-view");
 
         if (db && currentUser?.uid && (docData.frozenCounterDzd === undefined || Number(docData.frozenCounterDzd) !== due)) {
