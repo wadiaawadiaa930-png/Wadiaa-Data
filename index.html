@@ -963,7 +963,7 @@
             </div>
             <div id="signup-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1..." readonly /></div>
+              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1" readonly /></div>
               <div>
                 <label for="signup-class-num">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -1259,12 +1259,14 @@
         return String(sSeq);
       }
 
+      function parseSchoolStudentNumber(val) {
+        const seq = toPositiveInt(val);
+        return { schoolNum: null, seq };
+      }
+
       function normalizeStudentNumberOnly(val) {
-        if (typeof val === "number" && Number.isFinite(val) && val > 0) return String(Math.round(val));
-        const str = String(val ?? "").trim();
-        if (!str) return "";
-        const match = str.match(/(\d+)\s*$/);
-        return match ? String(Math.max(1, toNonNegativeInt(match[1], 1))) : "";
+        const parsed = parseSchoolStudentNumber(val);
+        return parsed.seq ? String(parsed.seq) : "";
       }
 
       function slugPart(val = "", fallback = "student") {
@@ -2031,7 +2033,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
@@ -2348,22 +2350,70 @@
       }
 
       async function allocateStudentNumber(schoolNum) {
-        if (!db || !schoolNum) return { seq: 1, formatted: formatSchoolStudentNumber(schoolNum, 1) };
+        if (!db || !schoolNum) return { seq: 1, formatted: "1" };
         const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum));
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
           const recycled = Array.isArray(data.recycledNumbers)
-            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
+            ? [...new Set(data.recycledNumbers.map(toPositiveInt).filter(Boolean))].sort((a, b) => a - b)
+            : [];
+          const lastNumber = toNonNegativeInt(data.lastNumber, 0);
+          let assignedSeq;
+          if (recycled.length > 0) {
+            assignedSeq = recycled.shift();
+          } else {
+            assignedSeq = lastNumber + 1;
+          }
           tx.set(rosterRef, {
             schoolNum,
-            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq),
+            lastNumber: Math.max(lastNumber, assignedSeq),
             recycledNumbers: recycled,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
           return { seq: assignedSeq, formatted: formatSchoolStudentNumber(schoolNum, assignedSeq) };
         });
+      }
+
+      async function releaseStudentNumber(schoolNum, studentNumber) {
+        const sNum = toPositiveInt(schoolNum);
+        const seq = toPositiveInt(studentNumber);
+        if (!db || !sNum || !seq) return;
+        const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(sNum));
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(rosterRef);
+          if (!snap.exists) return;
+          const data = snap.data() || {};
+          const lastNumber = toNonNegativeInt(data.lastNumber, 0);
+          const recycled = Array.isArray(data.recycledNumbers)
+            ? [...new Set(data.recycledNumbers.map(toPositiveInt).filter(Boolean))]
+            : [];
+          if (seq === lastNumber) {
+            let nextLast = Math.max(0, lastNumber - 1);
+            const recycledSet = new Set(recycled);
+            while (nextLast > 0 && recycledSet.has(nextLast)) {
+              recycledSet.delete(nextLast);
+              nextLast -= 1;
+            }
+            tx.set(rosterRef, {
+              schoolNum: sNum,
+              lastNumber: nextLast,
+              recycledNumbers: [...recycledSet].sort((a, b) => a - b),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            return;
+          }
+          if (seq < lastNumber && !recycled.includes(seq)) {
+            recycled.push(seq);
+            recycled.sort((a, b) => a - b);
+            tx.set(rosterRef, {
+              schoolNum: sNum,
+              lastNumber,
+              recycledNumbers: recycled,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+          }
+        }).catch(() => {});
       }
 
       function applyCardDataToUI(data = {}) {
@@ -2410,8 +2460,8 @@
         if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pinsList[0] || data.teacherPin || "";
         populateExtraPins("gear-extra-pins-list", pinsList);
         if (el("gear-student-num")) {
-          const seqVal = toPositiveInt(data.studentNumber);
-          el("gear-student-num").value = seqVal ? String(seqVal) : normalizeStudentNumberOnly(data.studentNumberFormatted);
+          const seqVal = toPositiveInt(data.studentNumber) || parseSchoolStudentNumber(data.studentNumberFormatted).seq;
+          el("gear-student-num").value = seqVal ? String(seqVal) : "";
         }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
@@ -2457,7 +2507,7 @@
         const teacherPin = teacherPins[0] || null;
         const teacherPin2 = teacherPins[1] || null;
         let studentSeq = 1;
-        let studentFormatted = formatSchoolStudentNumber(schoolNum, studentSeq);
+        let studentFormatted = "1";
         if (schoolNum) {
           try {
             const alloc = await allocateStudentNumber(schoolNum);
@@ -2681,9 +2731,16 @@
           }
 
           const prev = currentProfile || {};
-          let studentSeq = toPositiveInt(prev.studentNumber);
+          const prevSchoolNum = toPositiveInt(prev.schoolNum);
+          const prevSeq = toPositiveInt(prev.studentNumber) || parseSchoolStudentNumber(prev.studentNumberFormatted).seq;
+          let studentSeq = prevSeq;
           let studentFormatted = formatSchoolStudentNumber(schoolNum, studentSeq || 1);
-          if (!studentSeq || toPositiveInt(prev.schoolNum) !== schoolNum) {
+          if (!studentSeq) {
+            const alloc = await allocateStudentNumber(schoolNum);
+            studentSeq = alloc.seq;
+            studentFormatted = alloc.formatted;
+          } else if (prevSchoolNum && prevSchoolNum !== schoolNum) {
+            await releaseStudentNumber(prevSchoolNum, prevSeq);
             const alloc = await allocateStudentNumber(schoolNum);
             studentSeq = alloc.seq;
             studentFormatted = alloc.formatted;
@@ -2742,6 +2799,9 @@
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
+          const prevSchoolNum = currentProfile?.schoolNum;
+          const prevSeq = currentProfile?.studentNumber ?? currentProfile?.studentNumberFormatted;
+          await releaseStudentNumber(prevSchoolNum, prevSeq);
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
           clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
