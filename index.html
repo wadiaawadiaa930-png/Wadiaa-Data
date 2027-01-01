@@ -441,7 +441,6 @@
     .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
-    /* خانة العداد المستقلة أسفل بيانات الحساب */
     .sub-counter-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: var(--radius-sm);
@@ -637,7 +636,6 @@
         </div>
 
         <div id="parent-gear-settings-panel" class="hidden-view">
-          <!-- 1) أول خيار: العداد الاشتراك السنوي -->
           <div class="settings-repo-group">
             <div class="settings-repo-head">العداد الاشتراك السنوي</div>
             <div id="gear-sub-counter-bar" class="sub-counter-bar">
@@ -647,7 +645,6 @@
             <div id="gear-sub-counter-msg" class="sub-counter-status-msg hidden-view">هذا العداد متوقف في العطلة</div>
           </div>
 
-          <!-- 2) ثاني خيار: بيانات الحساب -->
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="auth-field" style="margin-bottom:8px;">
@@ -2077,7 +2074,7 @@
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
         if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(due);
-        if (el("suspension-title")) el("suspension-title").textContent = `${SUSPENSION_REASON} (المبلغ المطلوب: ${formatDzdAmount(due)})`;
+        if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
         el("public-suspension-box")?.classList.remove("hidden-view");
       }
 
