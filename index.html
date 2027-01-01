@@ -963,7 +963,7 @@
             </div>
             <div id="signup-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
+              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي حسب رقم المدرسة" readonly /></div>
               <div>
                 <label for="signup-class-num">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -1287,23 +1287,13 @@
         row.className = "pin-dynamic-row";
 
         const inp = document.createElement("input");
-        inp.type = "number";
-        inp.min = "1";
-        inp.step = "1";
-        inp.inputMode = "numeric";
-        inp.dir = "ltr";
-        inp.dataset.extraPin = "1";
-        inp.placeholder = `PIN المعلم ${indexLabel || count}`;
+        inp.type = "number"; inp.min = "1"; inp.step = "1"; inp.inputMode = "numeric"; inp.dir = "ltr";
+        inp.dataset.extraPin = "1"; inp.placeholder = `PIN المعلم ${indexLabel || count}`;
         if (value) inp.value = String(value);
 
         const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "remove-slot-btn";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => {
-          row.remove();
-          triggerPinsLookupFromContainer(containerId);
-        });
+        delBtn.type = "button"; delBtn.className = "remove-slot-btn"; delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => { row.remove(); triggerPinsLookupFromContainer(containerId); });
 
         row.append(inp, delBtn);
         container.appendChild(row);
@@ -1333,25 +1323,12 @@
         const firstName = String(profile.firstName || profile.fullName || "").trim();
         const lastName = String(profile.lastName || "").trim();
         const sender = "ولي الأمر";
-
         const subject = `${sender} — ${firstName} ${lastName}`.trim();
-        const body = "";
-        const messageText = body ? `${subject}\n${body}` : subject;
-
         const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
         const cleanMail = String(teacher.email || "").trim();
-
         return {
-          sender,
-          firstName,
-          lastName,
-          subject,
-          body,
-          messageText,
-          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(messageText)}` : "",
-          mailtoUrl: cleanMail
-            ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`
-            : ""
+          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
+          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
         };
       }
 
@@ -1359,34 +1336,21 @@
         const fName = String(d.firstName || d.nameAr || "").trim();
         const lName = String(d.lastName || d.familyName || d.surname || "").trim();
         const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
-        let firstName = fName;
-        let lastName = lName;
+        let firstName = fName, lastName = lName;
         if (!firstName && !lastName && full) {
           const parts = full.split(/\s+/);
-          firstName = parts[0] || "";
-          lastName = parts.slice(1).join(" ");
-        } else if (!firstName && full) {
-          firstName = full;
-        }
+          firstName = parts[0] || ""; lastName = parts.slice(1).join(" ");
+        } else if (!firstName && full) firstName = full;
         const phone = String(d.phone || d.tel || d.teacherPhone || d.mobile || "").trim();
         const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
         const email = String(d.email || d.teacherEmail || d.mail || "").trim();
         const pin = toPositiveInt(d.pin || d.PIN || d.teacherPin || pinFallback);
-        return {
-          pin,
-          firstName,
-          lastName,
-          phone,
-          whatsapp,
-          email,
-          found: Boolean(firstName || lastName || email || phone)
-        };
+        return { pin, firstName, lastName, phone, whatsapp, email, found: Boolean(firstName || lastName || email || phone) };
       }
 
       async function fetchSingleTeacherByPin(schoolNum, pin) {
         const fallback = { pin, firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
         if (!db || !schoolNum || !pin) return fallback;
-
         const col = db.collection(TEACHERS_COLLECTION);
         const docSnaps = await Promise.all([
           col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
@@ -1399,16 +1363,11 @@
             if (parsed.found) return parsed;
           }
         }
-
-        const schoolValues = [schoolNum, String(schoolNum)];
-        const fields = ["pin", "PIN", "teacherPin", "code"];
         const queryPromises = [];
-        for (const sVal of schoolValues) {
-          for (const field of fields) {
+        for (const sVal of [schoolNum, String(schoolNum)]) {
+          for (const field of ["pin", "PIN", "teacherPin", "code"]) {
             for (const pVal of [pin, String(pin)]) {
-              queryPromises.push(
-                col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
-              );
+              queryPromises.push(col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null));
             }
           }
         }
@@ -1432,39 +1391,25 @@
         return Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
       }
 
-      let loadedTeachers = [];
-      let selectedTeacherPin = null;
+      let loadedTeachers = [], selectedTeacherPin = null;
 
       function renderTeachersSwitcher(teachers = []) {
-        const strip = el("teachers-switcher-strip");
-        const grid = el("teachers-cards-grid");
+        const strip = el("teachers-switcher-strip"), grid = el("teachers-cards-grid");
         if (!strip || !grid) return;
-
-        if (teachers.length <= 1) {
-          strip.classList.add("hidden-view");
-          grid.innerHTML = "";
-          return;
-        }
-
+        if (teachers.length <= 1) { strip.classList.add("hidden-view"); grid.innerHTML = ""; return; }
         strip.classList.remove("hidden-view");
         grid.innerHTML = teachers.map((t) => {
           const isActive = t.pin === selectedTeacherPin;
           const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
-          return `
-            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}">
-              <span class="teacher-selector-name">${displayName}</span>
-            </button>
-          `;
+          return `<button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}"><span class="teacher-selector-name">${displayName}</span></button>`;
         }).join("");
-
         grid.querySelectorAll("[data-select-pin]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedTeacherPin = Number(btn.dataset.selectPin);
             renderTeachersSwitcher(loadedTeachers);
             const activeTeacher = loadedTeachers.find((x) => x.pin === selectedTeacherPin) || loadedTeachers[0];
             renderTeacherCard(activeTeacher, currentProfile || {});
-            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadDailyAttendanceRecord(dayVal, currentProfile || {}, activeTeacher);
+            loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
           });
         });
       }
@@ -1473,34 +1418,26 @@
         const safeTeacher = teacher || { found: false };
         if (el("teacher-first-name-view")) el("teacher-first-name-view").value = safeTeacher.firstName || "—";
         if (el("teacher-last-name-view")) el("teacher-last-name-view").value = safeTeacher.lastName || "—";
-
         const msgObj = buildParentMessageObject(profile, safeTeacher);
         const cleanPhone = String(safeTeacher.phone || "").replace(/[^+\d]/g, "");
-
         setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
         setContactLink("teacher-wa-link", msgObj.whatsappUrl, Boolean(msgObj.whatsappUrl));
         setContactLink("teacher-mail-link", msgObj.mailtoUrl, Boolean(msgObj.mailtoUrl));
       }
 
       function triggerPinsLookupFromContainer(containerId) {
-        if (containerId === "signup-extra-pins-list") {
-          bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
-        } else {
-          bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
-        }
+        if (containerId === "signup-extra-pins-list") bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
+        else bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
       }
 
-      let liveLookupTimer = null;
-      let liveLookupSeq = 0;
+      let liveLookupTimer = null, liveLookupSeq = 0;
       function bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId) {
         clearTimeout(liveLookupTimer);
         const schoolNum = toPositiveInt(el(schoolInputId)?.value);
         const pins = collectPinsFromForm(pinInputId, extraListId);
         if (!schoolNum || !pins.length) {
-          loadedTeachers = [];
-          selectedTeacherPin = null;
-          renderTeachersSwitcher([]);
-          renderTeacherCard({ found: false }, currentProfile || {});
+          loadedTeachers = []; selectedTeacherPin = null;
+          renderTeachersSwitcher([]); renderTeacherCard({ found: false }, currentProfile || {});
           return;
         }
         const seq = ++liveLookupSeq;
@@ -1508,24 +1445,18 @@
           const list = await fetchTeachersListFromDb({ schoolNum, teacherPins: pins });
           if (seq !== liveLookupSeq) return;
           loadedTeachers = list;
-          if (!list.some((t) => t.pin === selectedTeacherPin)) {
-            selectedTeacherPin = list[0]?.pin || null;
-          }
+          if (!list.some((t) => t.pin === selectedTeacherPin)) selectedTeacherPin = list[0]?.pin || null;
           renderTeachersSwitcher(loadedTeachers);
-          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0];
-          renderTeacherCard(active, currentProfile || {});
+          renderTeacherCard(loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0], currentProfile || {});
         }, 300);
       }
 
       function bindLiveTeacherLookup(schoolInputId, pinInputId, extraListId) {
-        const schoolEl = el(schoolInputId);
-        const pinEl = el(pinInputId);
+        const schoolEl = el(schoolInputId), pinEl = el(pinInputId);
         if (!schoolEl || !pinEl) return;
         const handler = () => bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId);
-        schoolEl.addEventListener("input", handler);
-        schoolEl.addEventListener("change", handler);
-        pinEl.addEventListener("input", handler);
-        pinEl.addEventListener("change", handler);
+        schoolEl.addEventListener("input", handler); schoolEl.addEventListener("change", handler);
+        pinEl.addEventListener("input", handler); pinEl.addEventListener("change", handler);
         el(extraListId)?.addEventListener("input", handler);
       }
 
@@ -1534,10 +1465,7 @@
 
       function pickSlotTime(rec, keys = []) {
         if (!rec || typeof rec !== "object") return "";
-        for (const k of keys) {
-          const v = rec[k];
-          if (typeof v === "string" && v.trim()) return v.trim();
-        }
+        for (const k of keys) { if (typeof rec[k] === "string" && rec[k].trim()) return rec[k].trim(); }
         return "";
       }
 
@@ -1551,27 +1479,18 @@
         return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
       }
 
-      async function loadDailyAttendanceRecord(isoDate, profile = {}, activeTeacher = null) {
+      async function loadDailyAttendanceRecord(isoDate, profile = {}) {
         const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getTodayIsoDate();
         const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
         if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
 
         let rec = null;
-        if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[safeDate]) {
-          rec = { ...(profile.attendance[safeDate] || {}) };
-        }
-        if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[safeDate]) {
-          rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
-        }
+        if (profile.attendance?.[safeDate]) rec = { ...(profile.attendance[safeDate] || {}) };
+        if (profile.dailyReports?.[safeDate]) rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
 
         if (db && currentUser?.uid) {
           try {
-            const snap = await db
-              .collection(STUDENTS_COLLECTION)
-              .doc(currentUser.uid)
-              .collection("attendance")
-              .doc(safeDate)
-              .get();
+            const snap = await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).collection("attendance").doc(safeDate).get();
             if (snap.exists) rec = { ...(rec || {}), ...(snap.data() || {}) };
           } catch (_) {}
         }
@@ -1580,11 +1499,7 @@
         const studentNum = String(profile.studentNumber ?? profile.studentNumberFormatted ?? "").trim();
         if (db && schoolNum && currentUser?.uid) {
           try {
-            const logSnap = await db
-              .collection(ATTENDANCE_LOGS_COLLECTION)
-              .where("schoolNum", "==", schoolNum)
-              .where("dayKey", "==", safeDate)
-              .get();
+            const logSnap = await db.collection(ATTENDANCE_LOGS_COLLECTION).where("schoolNum", "==", schoolNum).where("dayKey", "==", safeDate).get();
             if (logSnap && !logSnap.empty) {
               const mergedFromLogs = {};
               logSnap.docs.forEach((d) => {
@@ -1599,44 +1514,24 @@
                 if (row.stageKey === "exit_evening"  || row.eveningExitTime)  mergedFromLogs.eveningOut = row.eveningExitTime || tStr || mergedFromLogs.eveningOut;
                 if (row.status) mergedFromLogs.status = row.status;
               });
-              if (Object.keys(mergedFromLogs).length) {
-                rec = { ...mergedFromLogs, ...(rec || {}) };
-                if (mergedFromLogs.morningIn && !rec.morningIn) rec.morningIn = mergedFromLogs.morningIn;
-                if (mergedFromLogs.morningOut && !rec.morningOut) rec.morningOut = mergedFromLogs.morningOut;
-                if (mergedFromLogs.eveningIn && !rec.eveningIn) rec.eveningIn = mergedFromLogs.eveningIn;
-                if (mergedFromLogs.eveningOut && !rec.eveningOut) rec.eveningOut = mergedFromLogs.eveningOut;
-              }
+              if (Object.keys(mergedFromLogs).length) rec = { ...mergedFromLogs, ...(rec || {}) };
             }
           } catch (_) {}
         }
 
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
-
         const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
         const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
         const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
         const outPm = pickSlotTime(rec, ["eveningOut", "eveningExitTime", "outEvening", "afternoonOut", "pmOut"]);
-
-        tbody.innerHTML = `
-          <tr>
-            <td>${safeDate}</td>
-            <td>${inAm || "—"}</td>
-            <td>${outAm || "—"}</td>
-            <td>${inPm || "—"}</td>
-            <td>${outPm || "—"}</td>
-            <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
-          </tr>
-        `;
+        tbody.innerHTML = `<tr><td>${safeDate}</td><td>${inAm || "—"}</td><td>${outAm || "—"}</td><td>${inPm || "—"}</td><td>${outPm || "—"}</td><td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td></tr>`;
       }
 
       const dayPicker = el("attendance-day-picker");
       if (dayPicker) {
         dayPicker.value = getTodayIsoDate();
-        dayPicker.addEventListener("change", () => {
-          const activeTeacher = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
-          loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
-        });
+        dayPicker.addEventListener("change", () => loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}));
       }
 
       const modal = el("parent-auth-modal");
@@ -1644,41 +1539,19 @@
       const unlockBox = el("gear-unlock-box");
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
-      let gearUnlockedForSession = false;
-      let currentStudentPhotoDataUrl = "";
-      let currentDailyRate = DEFAULT_DAILY_RATE_DZD;
-      let currentDueAmountDzd = 0;
-      let globalCounterConfig = {
-        dailyRate: DEFAULT_DAILY_RATE_DZD,
-        currentCounterDzd: 0,
-        counterRunning: true,
-        version: 0
-      };
-      let currentUser = null;
-      let currentProfile = null;
-      let unsubscribeProfile = null;
-      let unsubscribeCounterConfig = null;
-      let verifyPollTimer = null;
-      let authResolvedOnce = false;
-      let isAuthBusy = false;
-      let pendingDraftMemory = null;
-      let welcomeShownThisSession = false;
-      let lastTeacherCacheKey = "";
-      let lastSuspendedState = null;
+      let gearUnlockedForSession = false, currentStudentPhotoDataUrl = "";
+      let currentDailyRate = DEFAULT_DAILY_RATE_DZD, currentDueAmountDzd = 0;
+      let globalCounterConfig = { dailyRate: DEFAULT_DAILY_RATE_DZD, currentCounterDzd: 0, counterRunning: true, version: 0 };
+      let currentUser = null, currentProfile = null, unsubscribeProfile = null, unsubscribeCounterConfig = null;
+      let verifyPollTimer = null, authResolvedOnce = false, isAuthBusy = false, pendingDraftMemory = null;
+      let welcomeShownThisSession = false, lastTeacherCacheKey = "", lastSuspendedState = null;
 
       function normalizeCounterConfig(data = {}) {
         const dailyRate = Math.max(1, toNonNegativeInt(data.dailyRate ?? data.rateDzd ?? data.daily_rate, DEFAULT_DAILY_RATE_DZD));
         const rawVal = data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd;
-        const currentCounterDzd = rawVal !== undefined && rawVal !== null && rawVal !== ""
-          ? toNonNegativeInt(rawVal, 0)
-          : 0;
+        const currentCounterDzd = rawVal !== undefined && rawVal !== null && rawVal !== "" ? toNonNegativeInt(rawVal, 0) : 0;
         const counterRunning = data.counterRunning !== false && data.counterPausedHoliday !== true;
-        return {
-          dailyRate,
-          currentCounterDzd,
-          counterRunning,
-          version: toNonNegativeInt(data.version, 0)
-        };
+        return { dailyRate, currentCounterDzd, counterRunning, version: toNonNegativeInt(data.version, 0) };
       }
 
       async function fetchGlobalCounterConfig() {
@@ -1695,18 +1568,13 @@
 
       function subscribeGlobalCounterConfig() {
         if (!db) return;
-        if (typeof unsubscribeCounterConfig === "function") {
-          unsubscribeCounterConfig();
-          unsubscribeCounterConfig = null;
-        }
+        if (typeof unsubscribeCounterConfig === "function") { unsubscribeCounterConfig(); unsubscribeCounterConfig = null; }
         unsubscribeCounterConfig = db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).onSnapshot(
           (snap) => {
             if (!snap.exists) return;
             globalCounterConfig = normalizeCounterConfig(snap.data() || {});
             currentDailyRate = globalCounterConfig.dailyRate;
-            if (currentUser && currentProfile) {
-              syncSubscriptionCounterUI(currentProfile);
-            }
+            if (currentUser && currentProfile) syncSubscriptionCounterUI(currentProfile);
           },
           () => {}
         );
@@ -1730,15 +1598,13 @@
         pendingDraftMemory = null;
         try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
       }
-      function stopVerifyPolling() {
-        if (verifyPollTimer) { clearInterval(verifyPollTimer); verifyPollTimer = null; }
-      }
+      function stopVerifyPolling() { if (verifyPollTimer) { clearInterval(verifyPollTimer); verifyPollTimer = null; } }
+
       function showWelcomeOnceIfFirstTime(uid, docData = {}) {
         if (welcomeShownThisSession || !uid) return;
         const localKey = `wadiaa_welcome_shown_${uid}`;
         if (docData.welcomeShown === true || localStorage.getItem(localKey) === "1") return;
-        welcomeShownThisSession = true;
-        localStorage.setItem(localKey, "1");
+        welcomeShownThisSession = true; localStorage.setItem(localKey, "1");
         const overlay = el("welcome-overlay");
         if (!overlay) return;
         overlay.classList.remove("hidden-view");
@@ -1770,15 +1636,11 @@
         if (inp) { inp.value = item.dataset.relVal || ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
         closeRelationPicker();
       });
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
-      });
+      document.addEventListener("click", (e) => { if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker(); });
 
       const activeSignaturePads = [];
       function createSignaturePad(canvasId, guideId, statusId) {
-        const canvas = el(canvasId);
-        const guideEl = guideId ? el(guideId) : null;
-        const statusEl = statusId ? el(statusId) : null;
+        const canvas = el(canvasId), guideEl = guideId ? el(guideId) : null, statusEl = statusId ? el(statusId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
         let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingImageUrl = "", activePointerId = null;
@@ -1786,10 +1648,7 @@
         function syncGuideState() {
           const signed = Boolean(hasInk || pendingImageUrl);
           if (guideEl) guideEl.classList.toggle("signed", signed);
-          if (statusEl) {
-            statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
-            statusEl.classList.toggle("signed", signed);
-          }
+          if (statusEl) { statusEl.textContent = signed ? "تم الإمضاء" : "فارغ"; statusEl.classList.toggle("signed", signed); }
         }
         function getLogicalSize() {
           const rect = canvas.getBoundingClientRect();
@@ -1800,11 +1659,9 @@
           img.onload = () => {
             const { width: w, height: h } = getLogicalSize();
             const dprNow = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
-            ctx.clearRect(0, 0, w, h);
+            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0); ctx.clearRect(0, 0, w, h);
             const ratio = Math.min(w / (img.width || 1), h / (img.height || 1));
-            const dw = (img.width || 1) * ratio;
-            const dh = (img.height || 1) * ratio;
+            const dw = (img.width || 1) * ratio, dh = (img.height || 1) * ratio;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
             hasInk = true; syncGuideState();
           };
@@ -1815,31 +1672,25 @@
           const dpr = Math.min(window.devicePixelRatio || 1, 3);
           let snapshot = null;
           if (preserveExisting && hasInk && !pendingImageUrl) {
-            snapshot = document.createElement("canvas");
-            snapshot.width = canvas.width; snapshot.height = canvas.height;
+            snapshot = document.createElement("canvas"); snapshot.width = canvas.width; snapshot.height = canvas.height;
             snapshot.getContext("2d").drawImage(canvas, 0, 0);
           }
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
+          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
           if (pendingImageUrl) drawImageUrlOnCanvas(pendingImageUrl);
           else if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
         }
         function pushUndoSnapshot() {
-          const snap = document.createElement("canvas");
-          snap.width = canvas.width; snap.height = canvas.height;
+          const snap = document.createElement("canvas"); snap.width = canvas.width; snap.height = canvas.height;
           snap.getContext("2d").drawImage(canvas, 0, 0);
-          undoStack.push(snap);
-          if (undoStack.length > 20) undoStack.shift();
+          undoStack.push(snap); if (undoStack.length > 20) undoStack.shift();
         }
         function getPoint(e) {
           const rect = canvas.getBoundingClientRect();
           return { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55 };
         }
         function drawSmoothCurve() {
-          const len = points.length;
-          if (!len) return;
+          const len = points.length; if (!len) return;
           ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b"; ctx.lineCap = "round"; ctx.lineJoin = "round";
           if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 1.35, 0, Math.PI * 2); ctx.fill(); return; }
           if (len === 2) {
@@ -1851,10 +1702,8 @@
           const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
           const velocity = Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.max(1, p2.t - p1.t);
           ctx.lineWidth = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
-          ctx.beginPath();
-          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2); ctx.stroke();
         }
         function endStroke(e) {
           if (!isDrawing) return;
@@ -1863,7 +1712,6 @@
           if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
           syncGuideState();
         }
-
         canvas.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.buttons !== 1) return;
           e.preventDefault(); resizeCanvas(true); pushUndoSnapshot();
@@ -1876,8 +1724,7 @@
           e.preventDefault();
           const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
           for (const ev of coalesced) {
-            const nextPt = getPoint(ev);
-            const prevPt = points[points.length - 1];
+            const nextPt = getPoint(ev), prevPt = points[points.length - 1];
             if (prevPt && Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y) < 0.25) continue;
             points.push(nextPt); drawSmoothCurve();
           }
@@ -1889,16 +1736,14 @@
         const padApi = {
           clear() {
             isDrawing = false; activePointerId = null;
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const { width, height } = getLogicalSize(); const dpr = Math.min(window.devicePixelRatio || 1, 3);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
             hasInk = false; points = []; undoStack = []; pendingImageUrl = ""; syncGuideState();
           },
           undo() {
             if (!undoStack.length) { this.clear(); return; }
             const prevSnap = undoStack.pop();
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const { width, height } = getLogicalSize(); const dpr = Math.min(window.devicePixelRatio || 1, 3);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
             ctx.drawImage(prevSnap, 0, 0, width, height);
             pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState();
@@ -1971,11 +1816,7 @@
         let digits = String(raw || "").replace(/\D/g, "").slice(0, maxLen);
         if (!digits) return "";
         let num = Number(digits);
-        if (clampOnBlur) {
-          if (num < minVal) num = minVal;
-          if (num > maxVal) num = maxVal;
-          return String(num);
-        }
+        if (clampOnBlur) { if (num < minVal) num = minVal; if (num > maxVal) num = maxVal; return String(num); }
         if (num > maxVal) digits = String(maxVal);
         return digits;
       }
@@ -2016,8 +1857,7 @@
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
         else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
-      bindDobDmyGroup("gear");
-      bindDobDmyGroup("signup");
+      bindDobDmyGroup("gear"); bindDobDmyGroup("signup");
 
       function calculateAgeText(dobStr) {
         if (!dobStr) return "—";
@@ -2046,15 +1886,13 @@
       });
 
       function setContactLink(id, href, enabled) {
-        const link = el(id);
-        if (!link) return;
+        const link = el(id); if (!link) return;
         if (enabled && href) { link.href = href; link.classList.remove("disabled"); link.removeAttribute("aria-disabled"); link.removeAttribute("tabindex"); }
         else { link.href = "#"; link.classList.add("disabled"); link.setAttribute("aria-disabled", "true"); link.setAttribute("tabindex", "-1"); }
       }
 
       function showToast(msg) {
-        const t = el("toast");
-        if (!t) return;
+        const t = el("toast"); if (!t) return;
         t.textContent = msg; t.classList.add("show");
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
@@ -2062,8 +1900,7 @@
 
       function setLedState(state) {
         ["gate-status-led", "main-status-led", "suspension-red-dot"].forEach((id) => {
-          const dot = el(id);
-          if (!dot) return;
+          const dot = el(id); if (!dot) return;
           dot.classList.remove("verified", "pending");
           if (state === "verified") dot.classList.add("verified");
           else if (state === "pending") dot.classList.add("pending");
@@ -2134,7 +1971,6 @@
         currentDueAmountDzd = amount;
         const paused = isCounterPausedDoc(docData);
         const suspended = isAccountSuspendedDoc(docData);
-
         if (el("gear-sub-counter-amount")) el("gear-sub-counter-amount").textContent = formatDzdAmount(amount);
         el("gear-sub-counter-bar")?.classList.toggle("paused", paused || suspended);
         el("gear-sub-counter-msg")?.classList.toggle("hidden-view", !paused);
@@ -2142,8 +1978,7 @@
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
-        stopVerifyPolling();
-        setLedState("unverified");
+        stopVerifyPolling(); setLedState("unverified");
         const due = computeDisplayedCounterAmount(docData) || currentDueAmountDzd;
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
@@ -2154,10 +1989,7 @@
 
         if (db && currentUser?.uid && (docData.frozenCounterDzd === undefined || Number(docData.frozenCounterDzd) !== due)) {
           db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
-            frozenCounterDzd: due,
-            lastCounterDzd: due,
-            dueAmountDzd: due,
-            amountDzd: due
+            frozenCounterDzd: due, lastCounterDzd: due, dueAmountDzd: due, amountDzd: due
           }, { merge: true }).catch(() => {});
         }
       }
@@ -2166,27 +1998,16 @@
         if (!db || !uid) return;
         const suspended = isAccountSuspendedDoc(profile);
         const wasFrozen = lastSuspendedState === true || profile.frozenCounterDzd != null;
-
         if (wasFrozen && !suspended) {
           const cfg = await fetchGlobalCounterConfig();
           const nowIso = new Date().toISOString();
-          const resetCounter = Number.isFinite(Number(cfg.currentCounterDzd)) && Number(cfg.currentCounterDzd) >= 0
-            ? Math.round(Number(cfg.currentCounterDzd))
-            : 0;
-          const rate = Math.max(1, Number(cfg.dailyRate ?? DEFAULT_DAILY_RATE_DZD));
+          const resetCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
+          const rate = Math.max(1, toNonNegativeInt(cfg.dailyRate, DEFAULT_DAILY_RATE_DZD));
           await db.collection(STUDENTS_COLLECTION).doc(uid).set({
-            counterSegmentStart: nowIso,
-            renewalDate: nowIso,
-            dailyRate: rate,
-            segmentDailyRate: rate,
-            carryoverBalanceDzd: resetCounter,
-            lastCounterDzd: resetCounter,
-            accumulatedDzd: resetCounter,
-            amountDzd: resetCounter,
-            dueAmountDzd: resetCounter,
-            frozenCounterDzd: null,
-            counterRunning: cfg.counterRunning !== false,
-            counterPausedHoliday: cfg.counterRunning === false,
+            counterSegmentStart: nowIso, renewalDate: nowIso, dailyRate: rate, segmentDailyRate: rate,
+            carryoverBalanceDzd: resetCounter, lastCounterDzd: resetCounter, accumulatedDzd: resetCounter,
+            amountDzd: resetCounter, dueAmountDzd: resetCounter, frozenCounterDzd: null,
+            counterRunning: cfg.counterRunning !== false, counterPausedHoliday: cfg.counterRunning === false,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
         }
@@ -2200,8 +2021,7 @@
           img.onload = () => {
             const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
             const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
@@ -2220,7 +2040,7 @@
         const box = el(previewId);
         if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
       }
-      function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
+      function bindPhotoUpload(fileInputId, clearBtnId) {
         const inp = el(fileInputId), clr = el(clearBtnId);
         inp?.addEventListener("change", async () => {
           const file = inp.files?.[0]; if (!file) return;
@@ -2235,12 +2055,11 @@
           currentStudentPhotoDataUrl = "";
           if (el("signup-photo-file")) el("signup-photo-file").value = "";
           if (el("gear-photo-file")) el("gear-photo-file").value = "";
-          setPhotoPreview("signup-photo-preview", "");
-          setPhotoPreview("gear-photo-preview", "");
+          setPhotoPreview("signup-photo-preview", ""); setPhotoPreview("gear-photo-preview", "");
         });
       }
-      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn", "signup-photo-preview");
-      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn", "gear-photo-preview");
+      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn");
+      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn");
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
@@ -2271,7 +2090,8 @@
         const iconWrap = document.createElement("span"); iconWrap.className = "extra-slot-icon"; iconWrap.innerHTML = CONTACT_ICONS[type] || CONTACT_ICONS.phone;
         const inp = document.createElement("input"); inp.type = type === "email" ? "email" : "text"; inp.dir = "ltr"; inp.value = value; inp.placeholder = `${CONTACT_FR_LABELS[type] || type} إضافي`;
         const sel = document.createElement("select"); sel.className = "contact-slot-owner-sel"; sel.innerHTML = '<option value="father">أب</option><option value="mother">أم</option>'; sel.value = owner === "mother" ? "mother" : "father";
-        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "remove-slot-btn"; delBtn.textContent = "×"; delBtn.addEventListener("click", () => row.remove());
+        const delBtn = document.createElement("button"); delBtn.type = "button"; delBtn.className = "remove-slot-btn"; delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => row.remove());
         row.append(iconWrap, inp, sel, delBtn); return row;
       }
       function collectExtraContacts(containerIds = []) {
@@ -2330,60 +2150,112 @@
         document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; });
       }
 
+      async function getSchoolExistingCountAndMax(schoolNum) {
+        if (!db || !schoolNum) return { count: 0, maxNum: 0 };
+        const schoolVariants = [schoolNum, String(schoolNum)];
+        let count = 0, maxNum = 0;
+
+        for (const val of schoolVariants) {
+          try {
+            const snap = await db.collection(STUDENTS_COLLECTION).where("schoolNum", "==", val).get();
+            if (snap && !snap.empty) {
+              count = Math.max(count, snap.size);
+              snap.docs.forEach((d) => {
+                const n = toPositiveInt(d.data()?.studentNumber ?? d.data()?.studentNumberFormatted);
+                if (n && n > maxNum) maxNum = n;
+              });
+            }
+          } catch (_) {}
+
+          try {
+            const resSnap = await db.collection(RESERVED_NUMBERS_COLLECTION).where("schoolNum", "==", val).get();
+            if (resSnap && !resSnap.empty) {
+              resSnap.docs.forEach((d) => {
+                const n = toPositiveInt(d.data()?.studentNumber);
+                if (n && n > maxNum) maxNum = n;
+              });
+            }
+          } catch (_) {}
+        }
+        return { count, maxNum };
+      }
+
       async function allocateStudentNumber(schoolNum) {
-        if (!db || !schoolNum) return { seq: 1, formatted: "1" };
-        const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum));
+        if (!db) throw new Error("Firestore غير مهيأ");
+        const cleanSchool = toPositiveInt(schoolNum);
+        if (!cleanSchool) throw new Error("رقم المدرسة غير صالح");
+
+        const existing = await getSchoolExistingCountAndMax(cleanSchool);
+        const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(cleanSchool));
+
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
-          const data = snap.exists ? snap.data() : {};
-          const assignedSeq = (Number(data.lastNumber) || 0) + 1;
+          const data = snap.exists ? (snap.data() || {}) : {};
+          const rosterLast = Math.max(
+            toNonNegativeInt(data.lastNumber, 0),
+            toNonNegativeInt(data.lastSeq, 0),
+            toNonNegativeInt(data.totalStudents, 0)
+          );
+          const assignedSeq = Math.max(rosterLast, existing.maxNum, existing.count) + 1;
+
           tx.set(rosterRef, {
-            schoolNum,
+            schoolNum: cleanSchool,
             lastNumber: assignedSeq,
+            lastSeq: assignedSeq,
+            totalStudents: assignedSeq,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
+
           return { seq: assignedSeq, formatted: String(assignedSeq) };
         });
       }
+
+      // معاينة تقريبية لرقم التلميذ عند إدخال رقم المدرسة
+      let signupPreviewSeq = 0;
+      el("parent-signup-school")?.addEventListener("input", async () => {
+        const schoolNum = toPositiveInt(el("parent-signup-school")?.value);
+        const out = el("parent-signup-student");
+        if (!schoolNum || !db || !out) { if (out) out.value = ""; return; }
+        const seq = ++signupPreviewSeq;
+        try {
+          const [rosterSnap, existing] = await Promise.all([
+            db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum)).get().catch(() => null),
+            getSchoolExistingCountAndMax(schoolNum)
+          ]);
+          if (seq !== signupPreviewSeq) return;
+          const rData = rosterSnap?.exists ? (rosterSnap.data() || {}) : {};
+          const rLast = Math.max(toNonNegativeInt(rData.lastNumber, 0), toNonNegativeInt(rData.lastSeq, 0), toNonNegativeInt(rData.totalStudents, 0));
+          out.value = String(Math.max(rLast, existing.maxNum, existing.count) + 1);
+        } catch (_) {}
+      });
 
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
         syncSubscriptionCounterUI(data);
 
-        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
-          ? data.teacherPins
-          : [data.teacherPin, data.teacherPin2].filter(Boolean);
+        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length ? data.teacherPins : [data.teacherPin, data.teacherPin2].filter(Boolean);
         const teacherKey = `${data.schoolNum || ""}|${pinsList.join(",")}|${data.firstName || ""}|${data.lastName || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
           fetchTeachersListFromDb(data).then((list) => {
             loadedTeachers = list;
-            if (!list.some((t) => t.pin === selectedTeacherPin)) {
-              selectedTeacherPin = list[0]?.pin || null;
-            }
+            if (!list.some((t) => t.pin === selectedTeacherPin)) selectedTeacherPin = list[0]?.pin || null;
             renderTeachersSwitcher(loadedTeachers);
             const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
             renderTeacherCard(active, data);
-            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadDailyAttendanceRecord(dayVal, data, active);
+            loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
           });
         } else {
-          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
-          const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-          loadDailyAttendanceRecord(dayVal, data, active);
+          loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
         }
 
-        const fullName = data.fullName || data.firstName || "";
-        const lastName = data.lastName || "";
-        const dob = data.dob || "";
-        setDobDmyFromIso("gear", dob);
-        setDobDmyFromIso("signup", dob);
+        const fullName = data.fullName || data.firstName || "", lastName = data.lastName || "", dob = data.dob || "";
+        setDobDmyFromIso("gear", dob); setDobDmyFromIso("signup", dob);
         populateAuthorizedPersons("gear", Array.isArray(data.authorizedPersons) ? data.authorizedPersons : []);
         populateGearSignatures(Array.isArray(data.guardianSignatures) ? data.guardianSignatures : []);
         currentStudentPhotoDataUrl = data.studentPhoto || "";
-        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
-        setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
+        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
 
         if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
@@ -2424,36 +2296,31 @@
         await user.getIdToken(true);
         const cfg = await fetchGlobalCounterConfig();
         const nowIso = new Date().toISOString();
-        const startRate = Math.max(1, Number(cfg.dailyRate) || DEFAULT_DAILY_RATE_DZD);
-        const startCounter = Number.isFinite(Number(cfg.currentCounterDzd)) && Number(cfg.currentCounterDzd) >= 0
-          ? Math.round(Number(cfg.currentCounterDzd))
-          : 0;
+        const startRate = Math.max(1, toNonNegativeInt(cfg.dailyRate, DEFAULT_DAILY_RATE_DZD));
+        const startCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
         const counterRunning = cfg.counterRunning !== false;
+
         const schoolNum = toPositiveInt(draft.schoolNum);
+        if (!schoolNum) throw new Error("رقم المدرسة غير صالح في المسودة");
+
         const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
           ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
           : [toPositiveInt(draft.teacherPin), toPositiveInt(draft.teacherPin2)].filter(Boolean);
         const teacherPin = teacherPins[0] || null;
         const teacherPin2 = teacherPins[1] || null;
-        let studentSeq = 1;
-        if (schoolNum) {
-          try { studentSeq = (await allocateStudentNumber(schoolNum)).seq; } catch (_) {}
-        }
+
+        const allocated = await allocateStudentNumber(schoolNum);
+        const studentSeq = allocated.seq;
+
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
           ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin, teacherPin2, teacherPins,
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
           rosterCyclesCount: 3,
           activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
           dailyRate: startRate, segmentDailyRate: startRate,
-          carryoverBalanceDzd: startCounter,
-          counterRunning,
-          counterPausedHoliday: !counterRunning,
-          accumulatedDzd: startCounter,
-          amountDzd: startCounter,
-          lastCounterDzd: startCounter,
-          dueAmountDzd: startCounter,
-          frozenCounterDzd: null,
-          welcomeShown: false,
+          carryoverBalanceDzd: startCounter, counterRunning, counterPausedHoliday: !counterRunning,
+          accumulatedDzd: startCounter, amountDzd: startCounter, lastCounterDzd: startCounter, dueAmountDzd: startCounter,
+          frozenCounterDzd: null, welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
@@ -2498,9 +2365,7 @@
         if (!currentUser) {
           stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastSuspendedState = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
           setLedState("unverified");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          el("gate-verify-box").classList.add("hidden-view");
+          el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
           mountAuthFormsInGate(); return;
         }
         const profile = currentProfile || {};
@@ -2508,17 +2373,12 @@
         applyCardDataToUI(profile);
         if (!currentUser.emailVerified) {
           setLedState("pending");
-          el("auth-gate-brand")?.classList.remove("hidden-view");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          authFormsWrapper.classList.add("hidden-view");
-          el("gate-verify-box").classList.remove("hidden-view");
+          el("auth-gate-brand")?.classList.remove("hidden-view"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view");
+          authFormsWrapper.classList.add("hidden-view"); el("gate-verify-box").classList.remove("hidden-view");
           startVerifyPolling(); return;
         }
         stopVerifyPolling(); setLedState("verified");
-        el("gate-verify-box").classList.add("hidden-view");
-        el("auth-gate-screen").classList.add("hidden-view");
-        el("app-main-screen").classList.remove("hidden-view");
+        el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
         showWelcomeOnceIfFirstTime(currentUser.uid, profile);
       }
 
@@ -2534,7 +2394,7 @@
           if (!currentUser) { renderSessionState(); return; }
           if (currentUser.emailVerified) {
             await currentUser.getIdToken(true).catch(() => {});
-            if (loadPendingDraft(currentUser.uid)) await commitPendingDraftIfVerified(currentUser).catch(() => {});
+            if (loadPendingDraft(currentUser.uid)) await commitPendingDraftIfVerified(currentUser).catch((err) => setMsg(mapAuthErrorMessage(err, false), true));
           }
           renderSessionState();
           if (currentUser.emailVerified) subscribeStudentProfile(currentUser.uid);
@@ -2576,8 +2436,7 @@
       });
 
       el("parent-login-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!auth || isAuthBusy) return;
+        e.preventDefault(); if (!auth || isAuthBusy) return;
         const email = el("parent-login-email").value.trim(), pass = el("parent-login-password").value;
         isAuthBusy = true; setMsg("جاري تسجيل الدخول...", false);
         try { await auth.signInWithEmailAndPassword(email, pass); modal.classList.remove("open"); setMsg(""); }
@@ -2586,13 +2445,11 @@
       });
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        if (!auth || !db || isAuthBusy) return;
+        e.preventDefault(); if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = toPositiveInt(el("parent-signup-school").value);
         const teacherPins = collectPinsFromForm("parent-signup-pin", "signup-extra-pins-list");
-        const teacherPin = teacherPins[0] || null;
-        const teacherPin2 = teacherPins[1] || null;
+        const teacherPin = teacherPins[0] || null, teacherPin2 = teacherPins[1] || null;
         const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
@@ -2630,35 +2487,23 @@
         dobSyncHandlers.gear?.(true);
         const schoolNum = toPositiveInt(el("parent-school-num").value);
         const teacherPins = collectPinsFromForm("parent-teacher-pin", "gear-extra-pins-list");
-        const teacherPin = teacherPins[0] || null;
-        const teacherPin2 = teacherPins[1] || null;
+        const teacherPin = teacherPins[0] || null, teacherPin2 = teacherPins[1] || null;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
 
         const nextEmail = (el("gear-account-email")?.value || "").trim();
-        const newPass = el("gear-new-password")?.value || "";
-        const newPassConfirm = el("gear-new-password-confirm")?.value || "";
-        if (newPass && newPass !== newPassConfirm) {
-          setMsg("كلمتا السر الجديدة غير متطابقتين.", true);
-          return;
-        }
+        const newPass = el("gear-new-password")?.value || "", newPassConfirm = el("gear-new-password-confirm")?.value || "";
+        if (newPass && newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return; }
 
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
           await currentUser.getIdToken(true);
-          if (nextEmail && currentUser.email && nextEmail.toLowerCase() !== currentUser.email.toLowerCase()) {
-            await currentUser.verifyBeforeUpdateEmail(nextEmail);
-          }
-          if (newPass) {
-            await currentUser.updatePassword(newPass);
-            el("gear-new-password").value = "";
-            el("gear-new-password-confirm").value = "";
-          }
+          if (nextEmail && currentUser.email && nextEmail.toLowerCase() !== currentUser.email.toLowerCase()) await currentUser.verifyBeforeUpdateEmail(nextEmail);
+          if (newPass) { await currentUser.updatePassword(newPass); el("gear-new-password").value = ""; el("gear-new-password-confirm").value = ""; }
 
           const prev = currentProfile || {};
           let studentSeq = toPositiveInt(prev.studentNumber ?? prev.studentNumberFormatted);
-          if (!studentSeq) {
-            studentSeq = (await allocateStudentNumber(schoolNum)).seq;
-          }
+          if (!studentSeq) studentSeq = (await allocateStudentNumber(schoolNum)).seq;
+
           const fullName = el("gear-first-name").value.trim();
           const profileUpdate = {
             uid: currentUser.uid, email: nextEmail || currentUser.email || prev.email || "",
@@ -2712,15 +2557,10 @@
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           const prof = currentProfile || {};
-          const schoolNum = toPositiveInt(prof.schoolNum);
-          const studentNum = toPositiveInt(prof.studentNumber ?? prof.studentNumberFormatted);
+          const schoolNum = toPositiveInt(prof.schoolNum), studentNum = toPositiveInt(prof.studentNumber ?? prof.studentNumberFormatted);
           if (schoolNum && studentNum) {
-            const reserveId = `${slugPart(schoolNum)}_${studentNum}_${currentUser.uid}`;
-            await db.collection(RESERVED_NUMBERS_COLLECTION).doc(reserveId).set({
-              schoolNum,
-              studentNumber: studentNum,
-              status: "reserved",
-              deletedByUid: currentUser.uid,
+            await db.collection(RESERVED_NUMBERS_COLLECTION).doc(`${slugPart(schoolNum)}_${studentNum}_${currentUser.uid}`).set({
+              schoolNum, studentNumber: studentNum, status: "reserved", deletedByUid: currentUser.uid,
               deletedAt: firebase.firestore.FieldValue.serverTimestamp()
             }, { merge: true }).catch(() => {});
           }
