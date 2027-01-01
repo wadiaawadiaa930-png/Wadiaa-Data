@@ -1182,6 +1182,7 @@
       const STUDENTS_COLLECTION = "students";
       const TEACHERS_COLLECTION = "school_teachers";
       const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
+      const RESERVED_NUMBERS_COLLECTION = "reserved_student_numbers";
       const COUNTER_CONFIG_COLLECTION = "app_config";
       const COUNTER_CONFIG_DOC = "subscription_counter";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
@@ -1229,7 +1230,7 @@
       const COUNTER_PAUSED_MESSAGE = "هذا العداد متوقف في العطلة";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
-      const DAILY_RATE_DZD = 5;
+      const DEFAULT_DAILY_RATE_DZD = 5;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
       const RELATION_OPTIONS = [
         "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
@@ -1428,8 +1429,7 @@
           : [docData.teacherPin, docData.teacherPin2];
         const pins = [...new Set(rawPins.map(toPositiveInt).filter((v) => v !== null))];
         if (!schoolNum || !pins.length) return [];
-        const list = await Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
-        return list;
+        return Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
       }
 
       let loadedTeachers = [];
@@ -1646,11 +1646,11 @@
 
       let gearUnlockedForSession = false;
       let currentStudentPhotoDataUrl = "";
-      let currentDailyRate = DAILY_RATE_DZD;
+      let currentDailyRate = DEFAULT_DAILY_RATE_DZD;
       let currentDueAmountDzd = 0;
       let globalCounterConfig = {
-        dailyRate: DAILY_RATE_DZD,
-        currentCounterDzd: DAILY_RATE_DZD,
+        dailyRate: DEFAULT_DAILY_RATE_DZD,
+        currentCounterDzd: 0,
         counterRunning: true,
         version: 0
       };
@@ -1667,11 +1667,11 @@
       let lastSuspendedState = null;
 
       function normalizeCounterConfig(data = {}) {
-        const dailyRate = Math.max(1, toNonNegativeInt(data.dailyRate ?? data.rateDzd ?? data.daily_rate, DAILY_RATE_DZD));
-        const currentCounterDzd = toNonNegativeInt(
-          data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd ?? dailyRate,
-          dailyRate
-        );
+        const dailyRate = Math.max(1, toNonNegativeInt(data.dailyRate ?? data.rateDzd ?? data.daily_rate, DEFAULT_DAILY_RATE_DZD));
+        const rawVal = data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd;
+        const currentCounterDzd = rawVal !== undefined && rawVal !== null && rawVal !== ""
+          ? toNonNegativeInt(rawVal, 0)
+          : 0;
         const counterRunning = data.counterRunning !== false && data.counterPausedHoliday !== true;
         return {
           dailyRate,
@@ -2101,17 +2101,27 @@
         return Boolean(d && (d.counterPausedHoliday === true || d.counterRunning === false));
       }
       function getBaseCounterValue(docData = {}) {
-        const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0);
-        return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
+        const raw =
+          docData.lastCounterDzd ??
+          docData.carryoverBalanceDzd ??
+          docData.accumulatedDzd ??
+          docData.dueAmountDzd ??
+          docData.amountDzd;
+        if (raw !== undefined && raw !== null && raw !== "") {
+          const num = Number(raw);
+          if (Number.isFinite(num) && num >= 0) return Math.round(num);
+        }
+        const cfgVal = Number(globalCounterConfig.currentCounterDzd);
+        return Number.isFinite(cfgVal) && cfgVal >= 0 ? Math.round(cfgVal) : 0;
       }
       function computeDisplayedCounterAmount(docData = {}) {
         const base = getBaseCounterValue(docData);
         if (isAccountSuspendedDoc(docData)) {
-          const frozen = Number(docData.frozenCounterDzd ?? docData.lastCounterDzd ?? base);
+          const frozen = Number(docData.frozenCounterDzd ?? base);
           return Number.isFinite(frozen) && frozen >= 0 ? Math.round(frozen) : base;
         }
         if (isCounterPausedDoc(docData)) return base;
-        const rate = Number(docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate) || DAILY_RATE_DZD;
+        const rate = Number(docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate) || DEFAULT_DAILY_RATE_DZD;
         const startRaw = docData.counterSegmentStart || docData.renewalDate || docData.activationDate;
         const startMs = startRaw ? Date.parse(startRaw) : NaN;
         if (!Number.isFinite(startMs)) return base;
@@ -2155,11 +2165,15 @@
       async function handleAccountReactivationIfNeeded(uid, profile = {}) {
         if (!db || !uid) return;
         const suspended = isAccountSuspendedDoc(profile);
-        if (lastSuspendedState === true && !suspended) {
+        const wasFrozen = lastSuspendedState === true || profile.frozenCounterDzd != null;
+
+        if (wasFrozen && !suspended) {
           const cfg = await fetchGlobalCounterConfig();
           const nowIso = new Date().toISOString();
-          const resetCounter = Math.max(0, Number(cfg.currentCounterDzd ?? cfg.dailyRate ?? DAILY_RATE_DZD) || DAILY_RATE_DZD);
-          const rate = Math.max(1, Number(cfg.dailyRate ?? DAILY_RATE_DZD) || DAILY_RATE_DZD);
+          const resetCounter = Number.isFinite(Number(cfg.currentCounterDzd)) && Number(cfg.currentCounterDzd) >= 0
+            ? Math.round(Number(cfg.currentCounterDzd))
+            : 0;
+          const rate = Math.max(1, Number(cfg.dailyRate ?? DEFAULT_DAILY_RATE_DZD));
           await db.collection(STUDENTS_COLLECTION).doc(uid).set({
             counterSegmentStart: nowIso,
             renewalDate: nowIso,
@@ -2171,8 +2185,8 @@
             amountDzd: resetCounter,
             dueAmountDzd: resetCounter,
             frozenCounterDzd: null,
-            counterRunning: true,
-            counterPausedHoliday: false,
+            counterRunning: cfg.counterRunning !== false,
+            counterPausedHoliday: cfg.counterRunning === false,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true }).catch(() => {});
         }
@@ -2322,13 +2336,10 @@
         return db.runTransaction(async (tx) => {
           const snap = await tx.get(rosterRef);
           const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers)
-            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
+          const assignedSeq = (Number(data.lastNumber) || 0) + 1;
           tx.set(rosterRef, {
             schoolNum,
-            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq),
-            recycledNumbers: recycled,
+            lastNumber: assignedSeq,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
           return { seq: assignedSeq, formatted: String(assignedSeq) };
@@ -2413,8 +2424,10 @@
         await user.getIdToken(true);
         const cfg = await fetchGlobalCounterConfig();
         const nowIso = new Date().toISOString();
-        const startRate = Math.max(1, Number(cfg.dailyRate) || DAILY_RATE_DZD);
-        const startCounter = Math.max(0, Number(cfg.currentCounterDzd ?? startRate) || startRate);
+        const startRate = Math.max(1, Number(cfg.dailyRate) || DEFAULT_DAILY_RATE_DZD);
+        const startCounter = Number.isFinite(Number(cfg.currentCounterDzd)) && Number(cfg.currentCounterDzd) >= 0
+          ? Math.round(Number(cfg.currentCounterDzd))
+          : 0;
         const counterRunning = cfg.counterRunning !== false;
         const schoolNum = toPositiveInt(draft.schoolNum);
         const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
@@ -2698,10 +2711,23 @@
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
+          const prof = currentProfile || {};
+          const schoolNum = toPositiveInt(prof.schoolNum);
+          const studentNum = toPositiveInt(prof.studentNumber ?? prof.studentNumberFormatted);
+          if (schoolNum && studentNum) {
+            const reserveId = `${slugPart(schoolNum)}_${studentNum}_${currentUser.uid}`;
+            await db.collection(RESERVED_NUMBERS_COLLECTION).doc(reserveId).set({
+              schoolNum,
+              studentNumber: studentNum,
+              status: "reserved",
+              deletedByUid: currentUser.uid,
+              deletedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+          }
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
           clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
-          modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
+          modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك وحجز الرقم بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { delBtn.disabled = false; }
       });
