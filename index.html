@@ -441,12 +441,12 @@
     .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
-    /* تعديلات العداد والرسائل المصغّرة */
+    /* خانة العداد المستقلة أسفل بيانات الحساب */
     .sub-counter-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 12px; border-radius: var(--radius-sm);
       background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
-      margin-bottom: 8px; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
     }
     .sub-counter-bar.paused {
       background: #fef2f2; border-color: #fca5a5; color: #991b1b;
@@ -458,24 +458,15 @@
       border: 1px solid currentColor; white-space: nowrap;
     }
     .sub-counter-status-msg {
-      font-size: 11px; font-weight: 800; margin-bottom: 8px; padding: 6px 10px;
+      font-size: 11px; font-weight: 800; margin-top: 8px; padding: 6px 10px;
       border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
     }
-    .sub-controls-grid {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
-    }
-    .sub-toggle-btn {
-      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
-      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
-    }
-    .sub-toggle-btn.is-paused { background: #dc2626; color: #ffffff; border-color: #991b1b; }
-    .sub-toggle-btn.is-suspended { background: #7f1d1d; color: #ffffff; border-color: #450a0a; }
     .field-note-inline { font-size: 10.5px; font-weight: 700; color: #475569; }
     .small-example-textarea { font-size: 10.8px !important; line-height: 1.45 !important; }
     .maps-guide-hint { font-size: 10px; font-weight: 700; color: #475569; line-height: 1.45; margin-top: 2px; }
 
     @media (max-width: 600px) {
-      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid, .sub-controls-grid { grid-template-columns: 1fr !important; }
+      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
       .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .blood-compact { width: 100% !important; max-width: 110px; }
       .dob-dmy-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -648,17 +639,6 @@
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
-
-            <div id="gear-sub-counter-bar" class="sub-counter-bar">
-              <span class="sub-counter-label">العداد الاشتراك السنوي</span>
-              <span id="gear-sub-counter-amount" class="sub-counter-amount">0 دج</span>
-            </div>
-            <div id="gear-sub-counter-msg" class="sub-counter-status-msg hidden-view">هذا العداد متوقف في العطلة</div>
-            <div class="sub-controls-grid">
-              <button id="gear-toggle-counter-btn" type="button" class="sub-toggle-btn">إيقاف العداد (عطلة)</button>
-              <button id="gear-toggle-account-lock-btn" type="button" class="sub-toggle-btn">إيقاف الحساب</button>
-            </div>
-
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="gear-account-email">البريد الإلكتروني الحالي <span class="field-note-inline">(يمكنك تغييره بدون تغيير كلمة السر)</span></label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
@@ -679,6 +659,15 @@
                 </div>
               </div>
             </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">العداد الاشتراك السنوي</div>
+            <div id="gear-sub-counter-bar" class="sub-counter-bar">
+              <span class="sub-counter-label">العداد الاشتراك السنوي</span>
+              <span id="gear-sub-counter-amount" class="sub-counter-amount">0 دج</span>
+            </div>
+            <div id="gear-sub-counter-msg" class="sub-counter-status-msg hidden-view">هذا العداد متوقف في العطلة</div>
           </div>
 
           <div class="settings-repo-group">
@@ -1965,7 +1954,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
@@ -2076,18 +2065,6 @@
         el("gear-sub-counter-bar")?.classList.toggle("paused", paused || suspended);
         el("gear-sub-counter-msg")?.classList.toggle("hidden-view", !paused);
         if (el("gear-sub-counter-msg")) el("gear-sub-counter-msg").textContent = COUNTER_PAUSED_MESSAGE;
-
-        const counterBtn = el("gear-toggle-counter-btn");
-        if (counterBtn) {
-          counterBtn.textContent = paused ? "تشغيل العداد" : "إيقاف العداد (عطلة)";
-          counterBtn.classList.toggle("is-paused", paused);
-        }
-
-        const lockBtn = el("gear-toggle-account-lock-btn");
-        if (lockBtn) {
-          lockBtn.textContent = suspended ? "تفعيل الحساب" : "إيقاف الحساب";
-          lockBtn.classList.toggle("is-suspended", suspended);
-        }
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
@@ -2328,87 +2305,6 @@
         populateGearExtraContacts(data.extraContacts || []);
         syncAgeBadges(); autoGrowTextareas();
       }
-
-      async function persistSubscriptionFlags(patch = {}) {
-        const prev = currentProfile || {};
-        const merged = { ...prev, ...patch };
-        currentProfile = merged;
-        syncSubscriptionCounterUI(merged);
-        if (db && currentUser?.uid) {
-          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
-            ...patch,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-        }
-        renderSessionState();
-      }
-
-      el("gear-toggle-counter-btn")?.addEventListener("click", async () => {
-        const prev = currentProfile || {};
-        const currentlyPaused = isCounterPausedDoc(prev);
-        const nowIso = new Date().toISOString();
-        if (!currentlyPaused) {
-          const frozenAmount = computeDisplayedCounterAmount(prev);
-          await persistSubscriptionFlags({
-            counterPausedHoliday: true,
-            counterRunning: false,
-            lastCounterDzd: frozenAmount,
-            carryoverBalanceDzd: frozenAmount,
-            accumulatedDzd: frozenAmount,
-            dueAmountDzd: frozenAmount,
-            amountDzd: frozenAmount,
-            counterPausedAt: nowIso
-          });
-          showToast(COUNTER_PAUSED_MESSAGE);
-        } else {
-          const resumeBase = getBaseCounterValue(prev);
-          await persistSubscriptionFlags({
-            counterPausedHoliday: false,
-            counterRunning: true,
-            counterSegmentStart: nowIso,
-            lastCounterDzd: resumeBase,
-            carryoverBalanceDzd: resumeBase,
-            accumulatedDzd: resumeBase,
-            dueAmountDzd: resumeBase,
-            amountDzd: resumeBase
-          });
-          showToast("تم تشغيل العداد من نقطة التوقف");
-        }
-      });
-
-      el("gear-toggle-account-lock-btn")?.addEventListener("click", async () => {
-        const prev = currentProfile || {};
-        const currentlySuspended = isAccountSuspendedDoc(prev);
-        const nowIso = new Date().toISOString();
-        if (!currentlySuspended) {
-          const due = computeDisplayedCounterAmount(prev);
-          await persistSubscriptionFlags({
-            subscriptionSuspended: true,
-            accountStatus: "suspended_annual_subscription",
-            lastCounterDzd: due,
-            dueAmountDzd: due,
-            amountDzd: due
-          });
-          modal.classList.remove("open");
-          showToast("تم إيقاف الحساب");
-        } else {
-          const startAmount = getBaseCounterValue(prev);
-          await persistSubscriptionFlags({
-            subscriptionSuspended: false,
-            emailActivationLocked: false,
-            accountStatus: "active",
-            counterPausedHoliday: false,
-            counterRunning: true,
-            counterSegmentStart: nowIso,
-            activationDate: nowIso,
-            renewalDate: nowIso,
-            accumulatedDzd: startAmount,
-            amountDzd: startAmount,
-            dueAmountDzd: startAmount
-          });
-          showToast("تم تفعيل الحساب وبدء العد من أول يوم");
-        }
-      });
 
       async function commitPendingDraftIfVerified(user) {
         if (!user || !user.emailVerified || !db) return false;
