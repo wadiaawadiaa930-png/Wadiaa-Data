@@ -441,8 +441,41 @@
     .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
+    /* تعديلات العداد والرسائل المصغّرة */
+    .sub-counter-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
+      margin-bottom: 8px; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .sub-counter-bar.paused {
+      background: #fef2f2; border-color: #fca5a5; color: #991b1b;
+    }
+    .sub-counter-label { font-size: 12.5px; font-weight: 800; }
+    .sub-counter-amount {
+      font-size: 13.5px; font-weight: 800; font-family: system-ui, sans-serif;
+      padding: 3px 10px; border-radius: 999px; background: #ffffff;
+      border: 1px solid currentColor; white-space: nowrap;
+    }
+    .sub-counter-status-msg {
+      font-size: 11px; font-weight: 800; margin-bottom: 8px; padding: 6px 10px;
+      border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
+    }
+    .sub-controls-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;
+    }
+    .sub-toggle-btn {
+      padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #ffffff; color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .sub-toggle-btn.is-paused { background: #dc2626; color: #ffffff; border-color: #991b1b; }
+    .sub-toggle-btn.is-suspended { background: #7f1d1d; color: #ffffff; border-color: #450a0a; }
+    .field-note-inline { font-size: 10.5px; font-weight: 700; color: #475569; }
+    .small-example-textarea { font-size: 10.8px !important; line-height: 1.45 !important; }
+    .maps-guide-hint { font-size: 10px; font-weight: 700; color: #475569; line-height: 1.45; margin-top: 2px; }
+
     @media (max-width: 600px) {
-      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
+      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid, .sub-controls-grid { grid-template-columns: 1fr !important; }
       .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .blood-compact { width: 100% !important; max-width: 110px; }
       .dob-dmy-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -615,8 +648,19 @@
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
+
+            <div id="gear-sub-counter-bar" class="sub-counter-bar">
+              <span class="sub-counter-label">العداد الاشتراك السنوي</span>
+              <span id="gear-sub-counter-amount" class="sub-counter-amount">0 دج</span>
+            </div>
+            <div id="gear-sub-counter-msg" class="sub-counter-status-msg hidden-view">هذا العداد متوقف في العطلة</div>
+            <div class="sub-controls-grid">
+              <button id="gear-toggle-counter-btn" type="button" class="sub-toggle-btn">إيقاف العداد (عطلة)</button>
+              <button id="gear-toggle-account-lock-btn" type="button" class="sub-toggle-btn">إيقاف الحساب</button>
+            </div>
+
             <div class="auth-field" style="margin-bottom:8px;">
-              <label for="gear-account-email">البريد الإلكتروني الحالي</label>
+              <label for="gear-account-email">البريد الإلكتروني الحالي <span class="field-note-inline">(يمكنك تغييره بدون تغيير كلمة السر)</span></label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
@@ -721,12 +765,18 @@
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label for="gear-allergy">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="gear-diseases">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-allergy">الحساسية</label><textarea id="gear-allergy" class="auto-grow-textarea small-example-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="gear-diseases">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea small-example-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label for="gear-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div>
+                <label for="gear-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label>
+                <textarea id="gear-psych-notes" class="auto-grow-textarea small-example-textarea" rows="1" placeholder="أمثلة: خجول، يحتاج تشجيعاً، يقلق من الضجيج"></textarea>
+              </div>
+              <div>
+                <label for="gear-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label>
+                <textarea id="gear-sensory-abilities" class="auto-grow-textarea small-example-textarea" rows="1" placeholder="أمثلة: يرتدي نظارة، سمعه ضعيف، حساس للضوء"></textarea>
+              </div>
             </div>
           </div>
 
@@ -798,6 +848,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
+                <div class="maps-guide-hint">عندما تكون في المنزل اضغط على النقطة الزرقاء داخل جوجل ماب وانسخ هذاك الرابط وضعه هنا</div>
                 <label for="gear-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
@@ -989,12 +1040,18 @@
                   <option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option>
                 </select>
               </div>
-              <div><label for="signup-allergy">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
-              <div><label for="signup-diseases">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="signup-allergy">الحساسية</label><textarea id="signup-allergy" class="auto-grow-textarea small-example-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
+              <div><label for="signup-diseases">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea small-example-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="signup-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
-              <div><label for="signup-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div>
+                <label for="signup-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label>
+                <textarea id="signup-psych-notes" class="auto-grow-textarea small-example-textarea" rows="1" placeholder="أمثلة: خجول، يحتاج تشجيعاً، يقلق من الضجيج"></textarea>
+              </div>
+              <div>
+                <label for="signup-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label>
+                <textarea id="signup-sensory-abilities" class="auto-grow-textarea small-example-textarea" rows="1" placeholder="أمثلة: يرتدي نظارة، سمعه ضعيف، حساس للضوء"></textarea>
+              </div>
             </div>
           </div>
 
@@ -1066,6 +1123,7 @@
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
                 <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
+                <div class="maps-guide-hint">عندما تكون في المنزل اضغط على النقطة الزرقاء داخل جوجل ماب وانسخ هذاك الرابط وضعه هنا</div>
                 <label for="signup-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
@@ -1179,6 +1237,7 @@
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
+      const COUNTER_PAUSED_MESSAGE = "هذا العداد متوقف في العطلة";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
       const DAILY_RATE_DZD = 5;
@@ -1989,18 +2048,57 @@
       function isAccountSuspendedDoc(d) {
         return Boolean(d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true));
       }
+      function isCounterPausedDoc(d) {
+        return Boolean(d && (d.counterPausedHoliday === true || d.counterRunning === false));
+      }
       function getBaseCounterValue(docData = {}) {
         const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0);
         return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
       }
+      function computeDisplayedCounterAmount(docData = {}) {
+        const base = getBaseCounterValue(docData);
+        if (isCounterPausedDoc(docData)) return base;
+        const rate = Number(docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate) || DAILY_RATE_DZD;
+        const startRaw = docData.counterSegmentStart || docData.renewalDate || docData.activationDate;
+        const startMs = startRaw ? Date.parse(startRaw) : NaN;
+        if (!Number.isFinite(startMs)) return base;
+        const elapsedDays = Math.max(0, Math.floor((Date.now() - startMs) / 86400000));
+        return Math.max(base, base + elapsedDays * rate);
+      }
+
+      function syncSubscriptionCounterUI(docData = {}) {
+        const amount = computeDisplayedCounterAmount(docData);
+        currentDueAmountDzd = amount;
+        const paused = isCounterPausedDoc(docData);
+        const suspended = isAccountSuspendedDoc(docData);
+
+        if (el("gear-sub-counter-amount")) el("gear-sub-counter-amount").textContent = formatDzdAmount(amount);
+        el("gear-sub-counter-bar")?.classList.toggle("paused", paused || suspended);
+        el("gear-sub-counter-msg")?.classList.toggle("hidden-view", !paused);
+        if (el("gear-sub-counter-msg")) el("gear-sub-counter-msg").textContent = COUNTER_PAUSED_MESSAGE;
+
+        const counterBtn = el("gear-toggle-counter-btn");
+        if (counterBtn) {
+          counterBtn.textContent = paused ? "تشغيل العداد" : "إيقاف العداد (عطلة)";
+          counterBtn.classList.toggle("is-paused", paused);
+        }
+
+        const lockBtn = el("gear-toggle-account-lock-btn");
+        if (lockBtn) {
+          lockBtn.textContent = suspended ? "تفعيل الحساب" : "إيقاف الحساب";
+          lockBtn.classList.toggle("is-suspended", suspended);
+        }
+      }
+
       function showAnnualSuspensionScreen(docData = {}) {
         stopVerifyPolling();
         setLedState("unverified");
+        const due = computeDisplayedCounterAmount(docData) || currentDueAmountDzd;
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
-        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(getBaseCounterValue(docData) || currentDueAmountDzd);
-        if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
+        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(due);
+        if (el("suspension-title")) el("suspension-title").textContent = `${SUSPENSION_REASON} (المبلغ المطلوب: ${formatDzdAmount(due)})`;
         el("public-suspension-box")?.classList.remove("hidden-view");
       }
 
@@ -2163,6 +2261,7 @@
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
+        syncSubscriptionCounterUI(data);
 
         const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
           ? data.teacherPins
@@ -2230,6 +2329,87 @@
         syncAgeBadges(); autoGrowTextareas();
       }
 
+      async function persistSubscriptionFlags(patch = {}) {
+        const prev = currentProfile || {};
+        const merged = { ...prev, ...patch };
+        currentProfile = merged;
+        syncSubscriptionCounterUI(merged);
+        if (db && currentUser?.uid) {
+          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
+            ...patch,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+        renderSessionState();
+      }
+
+      el("gear-toggle-counter-btn")?.addEventListener("click", async () => {
+        const prev = currentProfile || {};
+        const currentlyPaused = isCounterPausedDoc(prev);
+        const nowIso = new Date().toISOString();
+        if (!currentlyPaused) {
+          const frozenAmount = computeDisplayedCounterAmount(prev);
+          await persistSubscriptionFlags({
+            counterPausedHoliday: true,
+            counterRunning: false,
+            lastCounterDzd: frozenAmount,
+            carryoverBalanceDzd: frozenAmount,
+            accumulatedDzd: frozenAmount,
+            dueAmountDzd: frozenAmount,
+            amountDzd: frozenAmount,
+            counterPausedAt: nowIso
+          });
+          showToast(COUNTER_PAUSED_MESSAGE);
+        } else {
+          const resumeBase = getBaseCounterValue(prev);
+          await persistSubscriptionFlags({
+            counterPausedHoliday: false,
+            counterRunning: true,
+            counterSegmentStart: nowIso,
+            lastCounterDzd: resumeBase,
+            carryoverBalanceDzd: resumeBase,
+            accumulatedDzd: resumeBase,
+            dueAmountDzd: resumeBase,
+            amountDzd: resumeBase
+          });
+          showToast("تم تشغيل العداد من نقطة التوقف");
+        }
+      });
+
+      el("gear-toggle-account-lock-btn")?.addEventListener("click", async () => {
+        const prev = currentProfile || {};
+        const currentlySuspended = isAccountSuspendedDoc(prev);
+        const nowIso = new Date().toISOString();
+        if (!currentlySuspended) {
+          const due = computeDisplayedCounterAmount(prev);
+          await persistSubscriptionFlags({
+            subscriptionSuspended: true,
+            accountStatus: "suspended_annual_subscription",
+            lastCounterDzd: due,
+            dueAmountDzd: due,
+            amountDzd: due
+          });
+          modal.classList.remove("open");
+          showToast("تم إيقاف الحساب");
+        } else {
+          const startAmount = getBaseCounterValue(prev);
+          await persistSubscriptionFlags({
+            subscriptionSuspended: false,
+            emailActivationLocked: false,
+            accountStatus: "active",
+            counterPausedHoliday: false,
+            counterRunning: true,
+            counterSegmentStart: nowIso,
+            activationDate: nowIso,
+            renewalDate: nowIso,
+            accumulatedDzd: startAmount,
+            amountDzd: startAmount,
+            dueAmountDzd: startAmount
+          });
+          showToast("تم تفعيل الحساب وبدء العد من أول يوم");
+        }
+      });
+
       async function commitPendingDraftIfVerified(user) {
         if (!user || !user.emailVerified || !db) return false;
         const draft = loadPendingDraft(user.uid);
@@ -2252,7 +2432,7 @@
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
           rosterCyclesCount: 3,
           activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-          dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0, counterRunning: true,
+          dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0, counterRunning: true, counterPausedHoliday: false,
           accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
           welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
@@ -2344,6 +2524,7 @@
         if (currentUser) {
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
+          syncSubscriptionCounterUI(currentProfile || {});
           if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
         }
         setMsg(""); modal.classList.add("open");
@@ -2363,6 +2544,7 @@
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           gearUnlockedForSession = true;
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
+          syncSubscriptionCounterUI(currentProfile || {});
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
@@ -2427,9 +2609,27 @@
         const teacherPin = teacherPins[0] || null;
         const teacherPin2 = teacherPins[1] || null;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
+
+        const nextEmail = (el("gear-account-email")?.value || "").trim();
+        const newPass = el("gear-new-password")?.value || "";
+        const newPassConfirm = el("gear-new-password-confirm")?.value || "";
+        if (newPass && newPass !== newPassConfirm) {
+          setMsg("كلمتا السر الجديدة غير متطابقتين.", true);
+          return;
+        }
+
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
           await currentUser.getIdToken(true);
+          if (nextEmail && currentUser.email && nextEmail.toLowerCase() !== currentUser.email.toLowerCase()) {
+            await currentUser.verifyBeforeUpdateEmail(nextEmail);
+          }
+          if (newPass) {
+            await currentUser.updatePassword(newPass);
+            el("gear-new-password").value = "";
+            el("gear-new-password-confirm").value = "";
+          }
+
           const prev = currentProfile || {};
           let studentSeq = toPositiveInt(prev.studentNumber ?? prev.studentNumberFormatted);
           if (!studentSeq) {
@@ -2437,11 +2637,11 @@
           }
           const fullName = el("gear-first-name").value.trim();
           const profileUpdate = {
-            uid: currentUser.uid, email: currentUser.email || prev.email || "",
+            uid: currentUser.uid, email: nextEmail || currentUser.email || prev.email || "",
             schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("gear-class-num").value,
             studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || currentUser.email || "").trim(),
+            guardianEmail: (el("gear-email-input")?.value || nextEmail || currentUser.email || "").trim(),
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
             gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
