@@ -240,7 +240,7 @@
       border: 1px solid var(--border); background: #ffffff;
     }
     .daily-report-table {
-      width: 100%; border-collapse: collapse; min-width: 520px; text-align: center;
+      width: 100%; border-collapse: collapse; min-width: 480px; text-align: center;
       font-size: 12px;
     }
     .daily-report-table th {
@@ -595,7 +595,6 @@
               <thead>
                 <tr>
                   <th>التاريخ</th>
-                  <th>الاسم واللقب</th>
                   <th>دخول صباح</th>
                   <th>خروج صباح</th>
                   <th>دخول مساء</th>
@@ -605,7 +604,7 @@
               </thead>
               <tbody id="monthly-report-tbody">
                 <tr>
-                  <td colspan="7">جاري تحميل السجل...</td>
+                  <td colspan="6">جاري تحميل السجل...</td>
                 </tr>
               </tbody>
             </table>
@@ -1622,7 +1621,6 @@
         tbody.innerHTML = `
           <tr>
             <td>${safeDate}</td>
-            <td>${fullName}</td>
             <td>${inAm || "—"}</td>
             <td>${outAm || "—"}</td>
             <td>${inPm || "—"}</td>
