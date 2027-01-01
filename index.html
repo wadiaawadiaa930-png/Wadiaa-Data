@@ -666,13 +666,6 @@
               <label for="gear-account-email">البريد الإلكتروني الحالي <span class="email-note-inline">(تستطيع تغيير البريد بدون ما تغير كلمة السر)</span></label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
             </div>
-            <div class="auth-field" style="margin-bottom:8px;">
-              <label for="gear-email-confirm-password">تأكيد كلمة السر (مطلوب عند تغيير البريد الإلكتروني)</label>
-              <div class="password-input-wrap">
-                <input id="gear-email-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة سر الحساب عند تغيير البريد" />
-                <button type="button" class="toggle-pass-btn" data-target="gear-email-confirm-password">إظهار</button>
-              </div>
-            </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
               <div>
                 <label for="gear-new-password">كلمة السر الجديدة</label>
@@ -1619,7 +1612,6 @@
           if (rec) recordsByDay[d] = rec;
         }
 
-        // جلب جميع سجلات attendance للمستخدم دفعة واحدة لتحسين السرعة
         if (db && currentUser?.uid) {
           try {
             const subSnap = await db
@@ -1706,6 +1698,7 @@
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
       let gearUnlockedForSession = false;
+      let gearSessionPassword = "";
       let currentStudentPhotoDataUrl = "";
       let currentDueAmountDzd = 0;
       let currentUser = null;
@@ -2447,7 +2440,7 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
+          stopVerifyPolling(); gearUnlockedForSession = false; gearSessionPassword = ""; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
@@ -2506,7 +2499,7 @@
 
       el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
         closeRelationPicker();
-        ["gear-unlock-password", "gear-email-confirm-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
+        ["gear-unlock-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
         modal.classList.remove("open"); setMsg("");
       });
 
@@ -2517,6 +2510,7 @@
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           gearUnlockedForSession = true;
+          gearSessionPassword = pass;
           renderCounterInSettings(currentProfile || {});
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
@@ -2585,7 +2579,6 @@
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
 
         const newEmail = (el("gear-account-email")?.value || "").trim();
-        const emailConfirmPass = el("gear-email-confirm-password")?.value || "";
         const emailChanged = Boolean(newEmail && currentUser.email && newEmail.toLowerCase() !== currentUser.email.toLowerCase());
 
         const newPass = el("gear-new-password")?.value || "";
@@ -2594,20 +2587,18 @@
           if (newPass.length < 6) { setMsg("كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.", true); return; }
           if (newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return; }
         }
-        if (emailChanged && !emailConfirmPass) {
-          setMsg("يرجى إدخال كلمة السر لتأكيد تغيير البريد الإلكتروني.", true);
-          return;
-        }
 
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
           if (emailChanged) {
-            await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, emailConfirmPass));
+            if (gearSessionPassword) {
+              await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, gearSessionPassword));
+            }
             await currentUser.updateEmail(newEmail);
-            if (el("gear-email-confirm-password")) el("gear-email-confirm-password").value = "";
           }
           if (newPass) {
             await currentUser.updatePassword(newPass);
+            gearSessionPassword = newPass;
             if (el("gear-new-password")) el("gear-new-password").value = "";
             if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
           }
@@ -2654,7 +2645,7 @@
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
-        stopVerifyPolling(); gearUnlockedForSession = false;
+        stopVerifyPolling(); gearUnlockedForSession = false; gearSessionPassword = "";
         await auth.signOut(); modal.classList.remove("open");
       });
       el("gate-check-now-btn")?.addEventListener("click", () => currentUser && checkVerificationAndEnter(currentUser, true));
@@ -2667,14 +2658,14 @@
         catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
       });
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
-        const pass = el("delete-account-password")?.value || "";
+        const pass = (el("delete-account-password")?.value || "").trim() || gearSessionPassword;
         if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
-          clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
+          clearPendingDraft(); gearUnlockedForSession = false; gearSessionPassword = ""; currentUser = null; currentProfile = null;
           modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { delBtn.disabled = false; }
