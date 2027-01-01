@@ -144,7 +144,6 @@
       background: #ffffff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
     }
-    .gear-btn:hover { border-color: var(--teal); }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
@@ -238,8 +237,7 @@
 
     .daily-report-table-wrap {
       width: 100%; overflow: auto; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #ffffff; max-height: 340px;
-      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border); background: #ffffff;
     }
     .daily-report-table {
       width: 100%; border-collapse: collapse; min-width: 520px; text-align: center;
@@ -247,13 +245,11 @@
     }
     .daily-report-table th {
       background: var(--navy); color: #ffffff; padding: 9px 6px; font-weight: 800; white-space: nowrap;
-      position: sticky; top: 0; z-index: 1;
     }
     .daily-report-table td {
-      padding: 9px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; color: var(--text);
+      padding: 10px 6px; border-top: 1px solid #e2e8f0; font-weight: 800; color: var(--text);
       white-space: nowrap;
     }
-    .daily-report-table tr.selected-day-row td { background: #eff6ff; }
     .status-pill {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 800; white-space: nowrap;
@@ -318,7 +314,7 @@
       font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
       background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
     }
-    .signature-status-pill.signed { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .signature-status-pill.signed { background: #dcfce7; color: #166534; border-color: #86efac; }
     .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .signature-owner-select {
       padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border);
@@ -445,42 +441,7 @@
     .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
-    .compact-text-fit,
-    .compact-text-fit::placeholder {
-      font-size: 10.5px !important;
-    }
-
-    .counter-settings-box {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 10px 12px; border-radius: var(--radius-sm);
-      border: 1.5px solid #86efac; background: #f0fdf4;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-    .counter-settings-box.stopped {
-      border-color: #fca5a5; background: #fef2f2;
-    }
-    .counter-settings-status {
-      font-size: 13px; font-weight: 800; color: #166534;
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .counter-settings-box.stopped .counter-settings-status { color: #991b1b; }
-    .counter-amount-badge {
-      padding: 5px 12px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 800; font-family: system-ui, sans-serif;
-      background: #dcfce7; color: #166534; border: 1px solid #86efac;
-      margin-inline-start: auto;
-    }
-    .counter-settings-box.stopped .counter-amount-badge {
-      background: #fee2e2; color: #991b1b; border-color: #fca5a5;
-    }
-
-    .email-note-inline {
-      font-size: 10.5px; font-weight: 700; color: var(--muted);
-    }
-
     @media (max-width: 600px) {
-      .app-screen, .auth-gate-screen { padding: 10px; }
-      .app-card, .auth-gate-card { padding: 14px; border-radius: 18px; }
       .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
       .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .blood-compact { width: 100% !important; max-width: 110px; }
@@ -552,7 +513,7 @@
             <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -595,7 +556,7 @@
         <hr class="section-divider" />
 
         <section class="attendance-strip">
-          <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب الشهري</span>
+          <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب اليومي</span>
           <div class="report-header-bar">
             <div class="report-student-chip">
               <span id="report-student-fullname">—</span>
@@ -607,7 +568,7 @@
           </div>
 
           <div class="daily-report-table-wrap">
-            <table id="monthly-report-table" class="daily-report-table" aria-label="تقرير الحضور والغياب الشهري">
+            <table id="monthly-report-table" class="daily-report-table" aria-label="تقرير الحضور والغياب اليومي">
               <thead>
                 <tr>
                   <th>التاريخ</th>
@@ -653,17 +614,9 @@
 
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
-            <div class="settings-repo-head">العداد</div>
-            <div id="gear-counter-box" class="counter-settings-box">
-              <span id="gear-counter-status-text" class="counter-settings-status">الاشتراك السنوي</span>
-              <span id="gear-counter-amount" class="counter-amount-badge">0 دج</span>
-            </div>
-          </div>
-
-          <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="auth-field" style="margin-bottom:8px;">
-              <label for="gear-account-email">البريد الإلكتروني الحالي <span class="email-note-inline">(تستطيع تغيير البريد بدون ما تغير كلمة السر)</span></label>
+              <label for="gear-account-email">البريد الإلكتروني الحالي</label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
@@ -698,7 +651,7 @@
             </div>
             <div id="gear-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" placeholder="تلقائي" /></div>
+              <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" /></div>
               <div>
                 <label for="gear-class-num">المستوى الدراسي</label>
                 <select id="gear-class-num">
@@ -772,8 +725,8 @@
               <div><label for="gear-diseases">الأمراض</label><textarea id="gear-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="gear-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: خجول في الأيام الأولى، يحب التشجيع"></textarea></div>
-              <div><label for="gear-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea compact-text-fit" rows="1" placeholder="مثال: سمع ونظر جيدان، يفضل الصف الأول"></textarea></div>
+              <div><label for="gear-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="gear-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="gear-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="gear-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -844,7 +797,7 @@
               </div>
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
-                <input id="gear-home-maps" class="compact-text-fit" type="text" dir="ltr" placeholder="انسخ الرابط الذي موجود داخل نقطة زرقاء في جوجل ماب وعندما تكون في البيت ضعه هنا" />
+                <input id="gear-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="gear-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="gear-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
@@ -972,7 +925,7 @@
             </div>
             <div id="signup-extra-pins-list" class="pins-dynamic-list"></div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي" readonly /></div>
+              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1، 2، 3..." readonly /></div>
               <div>
                 <label for="signup-class-num">المستوى الدراسي</label>
                 <select id="signup-class-num">
@@ -1040,8 +993,8 @@
               <div><label for="signup-diseases">الأمراض</label><textarea id="signup-diseases" class="auto-grow-textarea" rows="1">لا شيء، الحمد لله</textarea></div>
             </div>
             <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
-              <div><label for="signup-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1" placeholder="مثال: خجول في الأيام الأولى، يحب التشجيع"></textarea></div>
-              <div><label for="signup-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea compact-text-fit" rows="1" placeholder="مثال: سمع ونظر جيدان، يفضل الصف الأول"></textarea></div>
+              <div><label for="signup-psych-notes" style="color:var(--danger);">ملاحظات نفسية</label><textarea id="signup-psych-notes" class="auto-grow-textarea" rows="1"></textarea></div>
+              <div><label for="signup-sensory-abilities" style="color:var(--danger);">القدرات الحسية</label><textarea id="signup-sensory-abilities" class="auto-grow-textarea" rows="1"></textarea></div>
             </div>
           </div>
 
@@ -1112,7 +1065,7 @@
               </div>
               <div class="contact-slot-card maps-full-card">
                 <div class="contact-slot-head"><span class="contact-slot-label">انسخ رابط Google Maps</span><span class="owner-tag father">المنزل</span></div>
-                <input id="signup-home-maps" class="compact-text-fit" type="text" dir="ltr" placeholder="انسخ الرابط الذي موجود داخل نقطة زرقاء في جوجل ماب وعندما تكون في البيت ضعه هنا" />
+                <input id="signup-home-maps" type="text" dir="ltr" placeholder="رابط أو إحداثيات الخريطة" />
                 <label for="signup-manual-address">عنوان المنزل (يدوي)</label>
                 <input id="signup-manual-address" type="text" placeholder="اكتب عنوان المنزل يدوياً" />
               </div>
@@ -1186,15 +1139,6 @@
       const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
 
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
       function showFatalGateMessage(msg) {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
           authGateSlot.appendChild(authFormsWrapper);
@@ -1224,7 +1168,7 @@
       let auth = null, db = null, firebaseReady = false;
       try {
         if (typeof firebase !== "undefined") {
-          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
           auth = firebase.auth();
           db = firebase.firestore();
           firebaseReady = true;
@@ -1237,6 +1181,7 @@
       const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
+      const DAILY_RATE_DZD = 5;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
       const RELATION_OPTIONS = [
         "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
@@ -1264,19 +1209,6 @@
       function getTodayIsoDate() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      }
-
-      function buildMonthDaysUpToToday(isoDate) {
-        const match = String(isoDate || getTodayIsoDate()).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-        const year = match ? Number(match[1]) : new Date().getFullYear();
-        const month = match ? Number(match[2]) : new Date().getMonth() + 1;
-        const day = match ? Number(match[3]) : new Date().getDate();
-        const maxDay = Math.max(1, Math.min(day, new Date(year, month, 0).getDate()));
-        const list = [];
-        for (let d = 1; d <= maxDay; d += 1) {
-          list.push(`${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`);
-        }
-        return list;
       }
 
       function collectPinsFromForm(firstPinInputId, extraListId) {
@@ -1346,6 +1278,9 @@
         const sender = "ولي الأمر";
 
         const subject = `${sender} — ${firstName} ${lastName}`.trim();
+        const body = "";
+        const messageText = body ? `${subject}\n${body}` : subject;
+
         const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
         const cleanMail = String(teacher.email || "").trim();
 
@@ -1354,8 +1289,12 @@
           firstName,
           lastName,
           subject,
-          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
-          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
+          body,
+          messageText,
+          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(messageText)}` : "",
+          mailtoUrl: cleanMail
+            ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`
+            : ""
         };
       }
 
@@ -1433,7 +1372,8 @@
           : [docData.teacherPin, docData.teacherPin2];
         const pins = [...new Set(rawPins.map(toPositiveInt).filter((v) => v !== null))];
         if (!schoolNum || !pins.length) return [];
-        return Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
+        const list = await Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
+        return list;
       }
 
       let loadedTeachers = [];
@@ -1453,7 +1393,7 @@
         strip.classList.remove("hidden-view");
         grid.innerHTML = teachers.map((t) => {
           const isActive = t.pin === selectedTeacherPin;
-          const displayName = escapeHtml([t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم");
+          const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
           return `
             <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}">
               <span class="teacher-selector-name">${displayName}</span>
@@ -1468,7 +1408,7 @@
             const activeTeacher = loadedTeachers.find((x) => x.pin === selectedTeacherPin) || loadedTeachers[0];
             renderTeacherCard(activeTeacher, currentProfile || {});
             const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadMonthlyAttendanceRecords(dayVal, currentProfile || {}, activeTeacher);
+            loadDailyAttendanceRecord(dayVal, currentProfile || {}, activeTeacher);
           });
         });
       }
@@ -1536,41 +1476,6 @@
       bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
       bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
 
-      let previewSeq = 0;
-      async function previewSchoolStudentNumber(schoolInputId, targetInputId, existingSeq = null) {
-        const target = el(targetInputId);
-        if (!target) return;
-        const schoolNum = toPositiveInt(el(schoolInputId)?.value);
-        if (!schoolNum) {
-          target.value = existingSeq ? String(existingSeq) : "";
-          return;
-        }
-        if (existingSeq && currentProfile && toPositiveInt(currentProfile.schoolNum) === schoolNum) {
-          target.value = String(existingSeq);
-          return;
-        }
-        const seq = ++previewSeq;
-        if (!db) {
-          target.value = "1";
-          return;
-        }
-        try {
-          const snap = await db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum)).get();
-          if (seq !== previewSeq) return;
-          const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers)
-            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b)
-            : [];
-          const nextNum = recycled.length > 0 ? recycled[0] : ((Number(data.lastNumber) || 0) + 1);
-          target.value = String(nextNum);
-        } catch (_) {
-          if (seq === previewSeq) target.value = "1";
-        }
-      }
-
-      el("parent-signup-school")?.addEventListener("input", () => previewSchoolStudentNumber("parent-signup-school", "parent-signup-student"));
-      el("parent-school-num")?.addEventListener("input", () => previewSchoolStudentNumber("parent-school-num", "gear-student-num"));
-
       function pickSlotTime(rec, keys = []) {
         if (!rec || typeof rec !== "object") return "";
         for (const k of keys) {
@@ -1582,79 +1487,69 @@
 
       function buildStatusPill(rec, times = {}) {
         const rawStatus = String(rec?.status || rec?.state || "").trim();
-        const safeLabel = escapeHtml(rawStatus);
         const hasAnyScan = Boolean(times.inAm || times.outAm || times.inPm || times.outPm);
         if (!rec && !hasAnyScan) return '<span class="status-pill empty">لا يوجد سجل</span>';
-        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${safeLabel || "غائب"}</span>`;
-        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${safeLabel || "متأخر"}</span>`;
-        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${safeLabel || "حاضر"}</span>`;
-        return `<span class="status-pill empty">${safeLabel || "لا يوجد سجل"}</span>`;
+        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${rawStatus || "غائب"}</span>`;
+        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${rawStatus || "متأخر"}</span>`;
+        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
+        return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
       }
 
-      async function loadMonthlyAttendanceRecords(isoDate, profile = {}, activeTeacher = null) {
+      async function loadDailyAttendanceRecord(isoDate, profile = {}, activeTeacher = null) {
         const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getTodayIsoDate();
-        const fullNameRaw = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
-        const fullNameSafe = escapeHtml(fullNameRaw);
-        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullNameRaw;
+        const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
+        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
 
-        const daysList = buildMonthDaysUpToToday(safeDate);
-        const daysSet = new Set(daysList);
-        const recordsByDay = {};
-
-        for (const d of daysList) {
-          let rec = null;
-          if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[d]) {
-            rec = { ...(profile.attendance[d] || {}) };
-          }
-          if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[d]) {
-            rec = { ...(rec || {}), ...(profile.dailyReports[d] || {}) };
-          }
-          if (rec) recordsByDay[d] = rec;
+        let rec = null;
+        if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[safeDate]) {
+          rec = { ...(profile.attendance[safeDate] || {}) };
+        }
+        if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[safeDate]) {
+          rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
         }
 
         if (db && currentUser?.uid) {
           try {
-            const subSnap = await db
+            const snap = await db
               .collection(STUDENTS_COLLECTION)
               .doc(currentUser.uid)
               .collection("attendance")
+              .doc(safeDate)
               .get();
-            if (subSnap && !subSnap.empty) {
-              subSnap.docs.forEach((docSnap) => {
-                if (daysSet.has(docSnap.id)) {
-                  recordsByDay[docSnap.id] = { ...(recordsByDay[docSnap.id] || {}), ...(docSnap.data() || {}) };
-                }
-              });
-            }
+            if (snap.exists) rec = { ...(rec || {}), ...(snap.data() || {}) };
           } catch (_) {}
         }
 
         const schoolNum = toPositiveInt(profile.schoolNum);
         const studentNum = String(profile.studentNumber ?? profile.studentNumberFormatted ?? "").trim();
-        const monthPrefix = safeDate.slice(0, 7);
         if (db && schoolNum && currentUser?.uid) {
           try {
             const logSnap = await db
               .collection(ATTENDANCE_LOGS_COLLECTION)
               .where("schoolNum", "==", schoolNum)
+              .where("dayKey", "==", safeDate)
               .get();
             if (logSnap && !logSnap.empty) {
-              logSnap.docs.forEach((docSnap) => {
-                const row = docSnap.data() || {};
-                const dKey = String(row.dayKey || "").trim();
-                if (!dKey.startsWith(monthPrefix) || !daysSet.has(dKey)) return;
+              const mergedFromLogs = {};
+              logSnap.docs.forEach((d) => {
+                const row = d.data() || {};
                 const sameUid = row.studentUid && row.studentUid === currentUser.uid;
                 const sameNum = studentNum && row.studentNum && String(row.studentNum).trim() === studentNum;
                 if (!sameUid && !sameNum) return;
-                const merged = { ...(recordsByDay[dKey] || {}) };
                 const tStr = String(row.timeStr || row.timestamp || "").trim();
-                if (row.stageKey === "entry_morning" || row.morningEntryTime) merged.morningIn = row.morningEntryTime || tStr || merged.morningIn;
-                if (row.stageKey === "exit_morning"  || row.morningExitTime)  merged.morningOut = row.morningExitTime || tStr || merged.morningOut;
-                if (row.stageKey === "entry_evening" || row.eveningEntryTime) merged.eveningIn = row.eveningEntryTime || tStr || merged.eveningIn;
-                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  merged.eveningOut = row.eveningExitTime || tStr || merged.eveningOut;
-                if (row.status) merged.status = row.status;
-                recordsByDay[dKey] = merged;
+                if (row.stageKey === "entry_morning" || row.morningEntryTime) mergedFromLogs.morningIn = row.morningEntryTime || tStr || mergedFromLogs.morningIn;
+                if (row.stageKey === "exit_morning"  || row.morningExitTime)  mergedFromLogs.morningOut = row.morningExitTime || tStr || mergedFromLogs.morningOut;
+                if (row.stageKey === "entry_evening" || row.eveningEntryTime) mergedFromLogs.eveningIn = row.eveningEntryTime || tStr || mergedFromLogs.eveningIn;
+                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  mergedFromLogs.eveningOut = row.eveningExitTime || tStr || mergedFromLogs.eveningOut;
+                if (row.status) mergedFromLogs.status = row.status;
               });
+              if (Object.keys(mergedFromLogs).length) {
+                rec = { ...mergedFromLogs, ...(rec || {}) };
+                if (mergedFromLogs.morningIn && !rec.morningIn) rec.morningIn = mergedFromLogs.morningIn;
+                if (mergedFromLogs.morningOut && !rec.morningOut) rec.morningOut = mergedFromLogs.morningOut;
+                if (mergedFromLogs.eveningIn && !rec.eveningIn) rec.eveningIn = mergedFromLogs.eveningIn;
+                if (mergedFromLogs.eveningOut && !rec.eveningOut) rec.eveningOut = mergedFromLogs.eveningOut;
+              }
             }
           } catch (_) {}
         }
@@ -1662,25 +1557,22 @@
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
 
-        tbody.innerHTML = daysList.map((d) => {
-          const rec = recordsByDay[d] || null;
-          const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
-          const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
-          const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
-          const outPm = pickSlotTime(rec, ["eveningOut", "eveningExitTime", "outEvening", "afternoonOut", "pmOut"]);
-          const selectedClass = d === safeDate ? ' class="selected-day-row"' : "";
-          return `
-            <tr${selectedClass}>
-              <td>${escapeHtml(d)}</td>
-              <td>${fullNameSafe}</td>
-              <td>${escapeHtml(inAm || "—")}</td>
-              <td>${escapeHtml(outAm || "—")}</td>
-              <td>${escapeHtml(inPm || "—")}</td>
-              <td>${escapeHtml(outPm || "—")}</td>
-              <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
-            </tr>
-          `;
-        }).join("");
+        const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
+        const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
+        const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
+        const outPm = pickSlotTime(rec, ["eveningOut", "eveningExitTime", "outEvening", "afternoonOut", "pmOut"]);
+
+        tbody.innerHTML = `
+          <tr>
+            <td>${safeDate}</td>
+            <td>${fullName}</td>
+            <td>${inAm || "—"}</td>
+            <td>${outAm || "—"}</td>
+            <td>${inPm || "—"}</td>
+            <td>${outPm || "—"}</td>
+            <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
+          </tr>
+        `;
       }
 
       const dayPicker = el("attendance-day-picker");
@@ -1688,7 +1580,7 @@
         dayPicker.value = getTodayIsoDate();
         dayPicker.addEventListener("change", () => {
           const activeTeacher = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
-          loadMonthlyAttendanceRecords(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
+          loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
         });
       }
 
@@ -1698,9 +1590,10 @@
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
       let gearUnlockedForSession = false;
-      let gearSessionPassword = "";
       let currentStudentPhotoDataUrl = "";
+      let currentDailyRate = DAILY_RATE_DZD;
       let currentDueAmountDzd = 0;
+      let globalCounterConfig = { dailyRate: DAILY_RATE_DZD, counterRunning: true, version: 0 };
       let currentUser = null;
       let currentProfile = null;
       let unsubscribeProfile = null;
@@ -1748,7 +1641,7 @@
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
       function closeRelationPicker() { pickerMenu?.classList.remove("open"); activePickerInputId = null; }
-      if (pickerMenu) pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join("");
+      if (pickerMenu) pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`).join("");
       document.querySelectorAll(".relation-picker-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -2085,7 +1978,6 @@
         if (code === "auth/invalid-credential") return isLogin ? "البريد الإلكتروني أو كلمة المرور خاطئة" : "كلمة المرور خاطئة";
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
-        if (code === "auth/requires-recent-login") return "لأسباب أمنية، يرجى تسجيل الخروج ثم الدخول مجدداً وإعادة المحاولة.";
         if (code === "permission-denied") return "تم رفض الصلاحية في قاعدة البيانات.";
         return err?.message ? `تعذر إتمام العملية: ${err.message}` : "تعذر إتمام العملية";
       }
@@ -2097,25 +1989,9 @@
       function isAccountSuspendedDoc(d) {
         return Boolean(d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true));
       }
-      function getDbCounterValue(docData = {}) {
+      function getBaseCounterValue(docData = {}) {
         const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0);
         return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
-      }
-      function isCounterRunningDoc(docData = {}) {
-        return docData.counterRunning !== false;
-      }
-      function renderCounterInSettings(docData = {}) {
-        const box = el("gear-counter-box");
-        const statusEl = el("gear-counter-status-text");
-        const amountEl = el("gear-counter-amount");
-        if (!box || !statusEl || !amountEl) return;
-
-        const running = isCounterRunningDoc(docData);
-        const amount = getDbCounterValue(docData);
-
-        box.classList.toggle("stopped", !running);
-        statusEl.textContent = running ? "الاشتراك السنوي" : "متوقف في العطلة";
-        amountEl.textContent = formatDzdAmount(amount);
       }
       function showAnnualSuspensionScreen(docData = {}) {
         stopVerifyPolling();
@@ -2123,8 +1999,7 @@
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
-        const frozenAmount = getDbCounterValue(docData) || currentDueAmountDzd;
-        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(frozenAmount);
+        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(getBaseCounterValue(docData) || currentDueAmountDzd);
         if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
         el("public-suspension-box")?.classList.remove("hidden-view");
       }
@@ -2154,18 +2029,9 @@
       }
       function setPhotoPreview(previewId, dataUrl) {
         const box = el(previewId);
-        if (!box) return;
-        box.innerHTML = "";
-        if (dataUrl) {
-          const img = document.createElement("img");
-          img.src = dataUrl;
-          img.alt = "صورة التلميذ";
-          box.appendChild(img);
-        } else {
-          box.textContent = "صورة";
-        }
+        if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
       }
-      function bindPhotoUpload(fileInputId, clearBtnId) {
+      function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
         const inp = el(fileInputId), clr = el(clearBtnId);
         inp?.addEventListener("change", async () => {
           const file = inp.files?.[0]; if (!file) return;
@@ -2184,8 +2050,8 @@
           setPhotoPreview("gear-photo-preview", "");
         });
       }
-      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn");
-      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn");
+      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn", "signup-photo-preview");
+      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn", "gear-photo-preview");
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
@@ -2298,9 +2164,6 @@
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
 
-        currentDueAmountDzd = getDbCounterValue(data);
-        renderCounterInSettings(data);
-
         const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
           ? data.teacherPins
           : [data.teacherPin, data.teacherPin2].filter(Boolean);
@@ -2316,12 +2179,12 @@
             const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
             renderTeacherCard(active, data);
             const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadMonthlyAttendanceRecords(dayVal, data, active);
+            loadDailyAttendanceRecord(dayVal, data, active);
           });
         } else {
           const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
           const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-          loadMonthlyAttendanceRecords(dayVal, data, active);
+          loadDailyAttendanceRecord(dayVal, data, active);
         }
 
         const fullName = data.fullName || data.firstName || "";
@@ -2339,11 +2202,7 @@
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
         if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pinsList[0] || data.teacherPin || "";
         populateExtraPins("gear-extra-pins-list", pinsList);
-        const existingSeq = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
-        if (el("gear-student-num")) {
-          el("gear-student-num").value = existingSeq;
-          if (!existingSeq && data.schoolNum) previewSchoolStudentNumber("parent-school-num", "gear-student-num");
-        }
+        if (el("gear-student-num")) el("gear-student-num").value = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
         if (el("gear-last-name")) el("gear-last-name").value = lastName;
@@ -2377,6 +2236,7 @@
         if (!draft) return false;
         await user.getIdToken(true);
         const nowIso = new Date().toISOString();
+        const startRate = Number(globalCounterConfig.dailyRate) > 0 ? Number(globalCounterConfig.dailyRate) : currentDailyRate;
         const schoolNum = toPositiveInt(draft.schoolNum);
         const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
           ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
@@ -2392,7 +2252,8 @@
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
           rosterCyclesCount: 3,
           activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-          counterRunning: true,
+          dailyRate: startRate, segmentDailyRate: startRate, carryoverBalanceDzd: 0, counterRunning: true,
+          accumulatedDzd: startRate, amountDzd: startRate, lastCounterDzd: startRate, dueAmountDzd: startRate,
           welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2405,15 +2266,7 @@
         if (!db || !uid) return;
         if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
         unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
-          (snap) => {
-            const raw = snap.exists ? (snap.data() || {}) : {};
-            if (raw.uid && raw.uid !== uid) {
-              auth?.signOut();
-              return;
-            }
-            currentProfile = raw;
-            renderSessionState();
-          },
+          (snap) => { currentProfile = snap.exists ? snap.data() : {}; renderSessionState(); },
           () => { renderSessionState(); }
         );
       }
@@ -2440,7 +2293,7 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; gearSessionPassword = ""; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
+          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
@@ -2489,7 +2342,6 @@
         el("parent-session-box").classList.toggle("hidden-view", !currentUser);
         authFormsWrapper.classList.toggle("hidden-view", Boolean(currentUser));
         if (currentUser) {
-          renderCounterInSettings(currentProfile || {});
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
           if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
@@ -2510,8 +2362,6 @@
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           gearUnlockedForSession = true;
-          gearSessionPassword = pass;
-          renderCounterInSettings(currentProfile || {});
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
@@ -2577,47 +2427,21 @@
         const teacherPin = teacherPins[0] || null;
         const teacherPin2 = teacherPins[1] || null;
         if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
-
-        const newEmail = (el("gear-account-email")?.value || "").trim();
-        const emailChanged = Boolean(newEmail && currentUser.email && newEmail.toLowerCase() !== currentUser.email.toLowerCase());
-
-        const newPass = el("gear-new-password")?.value || "";
-        const newPassConfirm = el("gear-new-password-confirm")?.value || "";
-        if (newPass || newPassConfirm) {
-          if (newPass.length < 6) { setMsg("كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.", true); return; }
-          if (newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return; }
-        }
-
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
-          if (emailChanged) {
-            if (gearSessionPassword) {
-              await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, gearSessionPassword));
-            }
-            await currentUser.updateEmail(newEmail);
-          }
-          if (newPass) {
-            await currentUser.updatePassword(newPass);
-            gearSessionPassword = newPass;
-            if (el("gear-new-password")) el("gear-new-password").value = "";
-            if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
-          }
-
           await currentUser.getIdToken(true);
           const prev = currentProfile || {};
-          const prevSchool = toPositiveInt(prev.schoolNum);
           let studentSeq = toPositiveInt(prev.studentNumber ?? prev.studentNumberFormatted);
-          if (!studentSeq || (prevSchool && prevSchool !== schoolNum)) {
+          if (!studentSeq) {
             studentSeq = (await allocateStudentNumber(schoolNum)).seq;
           }
           const fullName = el("gear-first-name").value.trim();
-          const finalEmail = currentUser.email || newEmail || prev.email || "";
           const profileUpdate = {
-            uid: currentUser.uid, email: finalEmail,
+            uid: currentUser.uid, email: currentUser.email || prev.email || "",
             schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("gear-class-num").value,
             studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || finalEmail).trim(),
+            guardianEmail: (el("gear-email-input")?.value || currentUser.email || "").trim(),
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
             gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
@@ -2645,7 +2469,7 @@
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
-        stopVerifyPolling(); gearUnlockedForSession = false; gearSessionPassword = "";
+        stopVerifyPolling(); gearUnlockedForSession = false;
         await auth.signOut(); modal.classList.remove("open");
       });
       el("gate-check-now-btn")?.addEventListener("click", () => currentUser && checkVerificationAndEnter(currentUser, true));
@@ -2658,14 +2482,14 @@
         catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
       });
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
-        const pass = (el("delete-account-password")?.value || "").trim() || gearSessionPassword;
+        const pass = el("delete-account-password")?.value || "";
         if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
-          clearPendingDraft(); gearUnlockedForSession = false; gearSessionPassword = ""; currentUser = null; currentProfile = null;
+          clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
           modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { delBtn.disabled = false; }
