@@ -144,6 +144,7 @@
       background: #ffffff; color: var(--navy); display: inline-flex; align-items: center; justify-content: center;
       cursor: pointer; padding: 0; flex-shrink: 0; transition: all 0.18s ease;
     }
+    .gear-btn:hover { border-color: var(--teal); }
     .gear-btn.active { background: var(--navy); color: #ffffff; }
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
@@ -238,6 +239,7 @@
     .daily-report-table-wrap {
       width: 100%; overflow: auto; border-radius: var(--radius-sm);
       border: 1px solid var(--border); background: #ffffff; max-height: 340px;
+      -webkit-overflow-scrolling: touch;
     }
     .daily-report-table {
       width: 100%; border-collapse: collapse; min-width: 520px; text-align: center;
@@ -360,16 +362,6 @@
       align-items: center; justify-content: center; padding: 14px;
     }
     .auth-modal-backdrop.open { display: flex; }
-    .confirm-save-backdrop {
-      display: none; position: fixed; inset: 0; z-index: 26000;
-      background: rgba(7, 31, 54, 0.65); backdrop-filter: blur(3px);
-      align-items: center; justify-content: center; padding: 16px;
-    }
-    .confirm-save-backdrop.open { display: flex; }
-    .confirm-save-card {
-      width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.32);
-    }
     .auth-modal-card {
       width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border);
       border-radius: var(--radius-lg); padding: 18px; box-shadow: 0 22px 48px rgba(7, 31, 54, 0.25);
@@ -487,6 +479,8 @@
     }
 
     @media (max-width: 600px) {
+      .app-screen, .auth-gate-screen { padding: 10px; }
+      .app-card, .auth-gate-card { padding: 14px; border-radius: 18px; }
       .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
       .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .blood-compact { width: 100% !important; max-width: 110px; }
@@ -495,9 +489,9 @@
     }
 
     .recovery-box { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8fbfe; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    #parent-modal-msg, #gate-modal-msg, #confirm-save-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
-    #parent-modal-msg.error, #gate-modal-msg.error, #confirm-save-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
-    #parent-modal-msg.success, #gate-modal-msg.success, #confirm-save-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    #parent-modal-msg, #gate-modal-msg { margin-top: 10px; padding: 9px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-align: center; display: none; word-break: break-word; }
+    #parent-modal-msg.error, #gate-modal-msg.error { display: block; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    #parent-modal-msg.success, #gate-modal-msg.success { display: block; background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
     .hidden-view { display: none !important; }
   </style>
 </head>
@@ -558,7 +552,7 @@
             <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -671,6 +665,13 @@
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="gear-account-email">البريد الإلكتروني الحالي <span class="email-note-inline">(تستطيع تغيير البريد بدون ما تغير كلمة السر)</span></label>
               <input id="gear-account-email" type="email" dir="ltr" autocomplete="email" placeholder="example@email.com" />
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="gear-email-confirm-password">تأكيد كلمة السر (مطلوب عند تغيير البريد الإلكتروني)</label>
+              <div class="password-input-wrap">
+                <input id="gear-email-confirm-password" type="password" autocomplete="current-password" placeholder="أدخل كلمة سر الحساب عند تغيير البريد" />
+                <button type="button" class="toggle-pass-btn" data-target="gear-email-confirm-password">إظهار</button>
+              </div>
             </div>
             <div class="profile-grid-2" style="margin-bottom:0;">
               <div>
@@ -1177,24 +1178,6 @@
     </div>
   </div>
 
-  <div id="confirm-save-password-modal" class="confirm-save-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-save-title">
-    <div class="confirm-save-card">
-      <div class="auth-modal-head">
-        <h3 id="confirm-save-title" class="auth-modal-title">تأكيد كلمة السر</h3>
-        <button id="cancel-save-password-btn" class="auth-close-btn" type="button">إلغاء</button>
-      </div>
-      <div class="auth-field">
-        <label for="confirm-save-password-input">أدخل كلمة السر لتأكيد حفظ الإعدادات</label>
-        <div class="password-input-wrap">
-          <input id="confirm-save-password-input" type="password" autocomplete="current-password" placeholder="كلمة سر الحساب" />
-          <button type="button" class="toggle-pass-btn" data-target="confirm-save-password-input">إظهار</button>
-        </div>
-      </div>
-      <button id="confirm-save-password-btn" type="button" class="auth-submit-btn green">تأكيد وحفظ</button>
-      <div id="confirm-save-msg"></div>
-    </div>
-  </div>
-
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -1209,6 +1192,15 @@
       const TEACHERS_COLLECTION = "school_teachers";
       const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
       const PENDING_DRAFT_KEY = "wadiaa_pending_student_draft_v1";
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
 
       function showFatalGateMessage(msg) {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) {
@@ -1239,7 +1231,7 @@
       let auth = null, db = null, firebaseReady = false;
       try {
         if (typeof firebase !== "undefined") {
-          const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+          if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
           auth = firebase.auth();
           db = firebase.firestore();
           firebaseReady = true;
@@ -1313,15 +1305,26 @@
         row.className = "pin-dynamic-row";
 
         const inp = document.createElement("input");
-        inp.type = "number"; inp.min = "1"; inp.step = "1"; inp.inputMode = "numeric"; inp.dir = "ltr";
-        inp.dataset.extraPin = "1"; inp.placeholder = `PIN المعلم ${indexLabel || count}`;
+        inp.type = "number";
+        inp.min = "1";
+        inp.step = "1";
+        inp.inputMode = "numeric";
+        inp.dir = "ltr";
+        inp.dataset.extraPin = "1";
+        inp.placeholder = `PIN المعلم ${indexLabel || count}`;
         if (value) inp.value = String(value);
 
         const delBtn = document.createElement("button");
-        delBtn.type = "button"; delBtn.className = "remove-slot-btn"; delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => { row.remove(); triggerPinsLookupFromContainer(containerId); });
+        delBtn.type = "button";
+        delBtn.className = "remove-slot-btn";
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          row.remove();
+          triggerPinsLookupFromContainer(containerId);
+        });
 
-        row.append(inp, delBtn); container.appendChild(row);
+        row.append(inp, delBtn);
+        container.appendChild(row);
         return inp;
       }
 
@@ -1348,10 +1351,16 @@
         const firstName = String(profile.firstName || profile.fullName || "").trim();
         const lastName = String(profile.lastName || "").trim();
         const sender = "ولي الأمر";
+
         const subject = `${sender} — ${firstName} ${lastName}`.trim();
         const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
         const cleanMail = String(teacher.email || "").trim();
+
         return {
+          sender,
+          firstName,
+          lastName,
+          subject,
           whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
           mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
         };
@@ -1361,21 +1370,34 @@
         const fName = String(d.firstName || d.nameAr || "").trim();
         const lName = String(d.lastName || d.familyName || d.surname || "").trim();
         const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
-        let firstName = fName, lastName = lName;
+        let firstName = fName;
+        let lastName = lName;
         if (!firstName && !lastName && full) {
           const parts = full.split(/\s+/);
-          firstName = parts[0] || ""; lastName = parts.slice(1).join(" ");
-        } else if (!firstName && full) firstName = full;
+          firstName = parts[0] || "";
+          lastName = parts.slice(1).join(" ");
+        } else if (!firstName && full) {
+          firstName = full;
+        }
         const phone = String(d.phone || d.tel || d.teacherPhone || d.mobile || "").trim();
         const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
         const email = String(d.email || d.teacherEmail || d.mail || "").trim();
         const pin = toPositiveInt(d.pin || d.PIN || d.teacherPin || pinFallback);
-        return { pin, firstName, lastName, phone, whatsapp, email, found: Boolean(firstName || lastName || email || phone) };
+        return {
+          pin,
+          firstName,
+          lastName,
+          phone,
+          whatsapp,
+          email,
+          found: Boolean(firstName || lastName || email || phone)
+        };
       }
 
       async function fetchSingleTeacherByPin(schoolNum, pin) {
         const fallback = { pin, firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
         if (!db || !schoolNum || !pin) return fallback;
+
         const col = db.collection(TEACHERS_COLLECTION);
         const docSnaps = await Promise.all([
           col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
@@ -1388,12 +1410,34 @@
             if (parsed.found) return parsed;
           }
         }
+
+        const schoolValues = [schoolNum, String(schoolNum)];
+        const fields = ["pin", "PIN", "teacherPin", "code"];
+        const queryPromises = [];
+        for (const sVal of schoolValues) {
+          for (const field of fields) {
+            for (const pVal of [pin, String(pin)]) {
+              queryPromises.push(
+                col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
+              );
+            }
+          }
+        }
+        const querySnaps = await Promise.all(queryPromises);
+        for (const snap of querySnaps) {
+          if (snap && snap.docs && snap.docs.length) {
+            const parsed = parseTeacherDoc(snap.docs[0].data() || {}, pin);
+            if (parsed.found) return parsed;
+          }
+        }
         return fallback;
       }
 
       async function fetchTeachersListFromDb(docData = {}) {
         const schoolNum = toPositiveInt(docData.schoolNum);
-        const rawPins = Array.isArray(docData.teacherPins) && docData.teacherPins.length ? docData.teacherPins : [docData.teacherPin, docData.teacherPin2];
+        const rawPins = Array.isArray(docData.teacherPins) && docData.teacherPins.length
+          ? docData.teacherPins
+          : [docData.teacherPin, docData.teacherPin2];
         const pins = [...new Set(rawPins.map(toPositiveInt).filter((v) => v !== null))];
         if (!schoolNum || !pins.length) return [];
         return Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
@@ -1403,22 +1447,35 @@
       let selectedTeacherPin = null;
 
       function renderTeachersSwitcher(teachers = []) {
-        const strip = el("teachers-switcher-strip"), grid = el("teachers-cards-grid");
+        const strip = el("teachers-switcher-strip");
+        const grid = el("teachers-cards-grid");
         if (!strip || !grid) return;
-        if (teachers.length <= 1) { strip.classList.add("hidden-view"); grid.innerHTML = ""; return; }
+
+        if (teachers.length <= 1) {
+          strip.classList.add("hidden-view");
+          grid.innerHTML = "";
+          return;
+        }
+
         strip.classList.remove("hidden-view");
         grid.innerHTML = teachers.map((t) => {
           const isActive = t.pin === selectedTeacherPin;
-          const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
-          return `<button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}"><span class="teacher-selector-name">${displayName}</span></button>`;
+          const displayName = escapeHtml([t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم");
+          return `
+            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}">
+              <span class="teacher-selector-name">${displayName}</span>
+            </button>
+          `;
         }).join("");
+
         grid.querySelectorAll("[data-select-pin]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedTeacherPin = Number(btn.dataset.selectPin);
             renderTeachersSwitcher(loadedTeachers);
             const activeTeacher = loadedTeachers.find((x) => x.pin === selectedTeacherPin) || loadedTeachers[0];
             renderTeacherCard(activeTeacher, currentProfile || {});
-            loadMonthlyAttendanceRecords(el("attendance-day-picker")?.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
+            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+            loadMonthlyAttendanceRecords(dayVal, currentProfile || {}, activeTeacher);
           });
         });
       }
@@ -1427,41 +1484,59 @@
         const safeTeacher = teacher || { found: false };
         if (el("teacher-first-name-view")) el("teacher-first-name-view").value = safeTeacher.firstName || "—";
         if (el("teacher-last-name-view")) el("teacher-last-name-view").value = safeTeacher.lastName || "—";
+
         const msgObj = buildParentMessageObject(profile, safeTeacher);
         const cleanPhone = String(safeTeacher.phone || "").replace(/[^+\d]/g, "");
+
         setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
         setContactLink("teacher-wa-link", msgObj.whatsappUrl, Boolean(msgObj.whatsappUrl));
         setContactLink("teacher-mail-link", msgObj.mailtoUrl, Boolean(msgObj.mailtoUrl));
       }
 
       function triggerPinsLookupFromContainer(containerId) {
-        if (containerId === "signup-extra-pins-list") bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
-        else bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
+        if (containerId === "signup-extra-pins-list") {
+          bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
+        } else {
+          bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
+        }
       }
 
-      let liveLookupTimer = null, liveLookupSeq = 0;
+      let liveLookupTimer = null;
+      let liveLookupSeq = 0;
       function bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId) {
         clearTimeout(liveLookupTimer);
         const schoolNum = toPositiveInt(el(schoolInputId)?.value);
         const pins = collectPinsFromForm(pinInputId, extraListId);
-        if (!schoolNum || !pins.length) { loadedTeachers = []; selectedTeacherPin = null; renderTeachersSwitcher([]); renderTeacherCard({ found: false }, currentProfile || {}); return; }
+        if (!schoolNum || !pins.length) {
+          loadedTeachers = [];
+          selectedTeacherPin = null;
+          renderTeachersSwitcher([]);
+          renderTeacherCard({ found: false }, currentProfile || {});
+          return;
+        }
         const seq = ++liveLookupSeq;
         liveLookupTimer = setTimeout(async () => {
           const list = await fetchTeachersListFromDb({ schoolNum, teacherPins: pins });
           if (seq !== liveLookupSeq) return;
           loadedTeachers = list;
-          if (!list.some((t) => t.pin === selectedTeacherPin)) selectedTeacherPin = list[0]?.pin || null;
+          if (!list.some((t) => t.pin === selectedTeacherPin)) {
+            selectedTeacherPin = list[0]?.pin || null;
+          }
           renderTeachersSwitcher(loadedTeachers);
-          renderTeacherCard(loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0], currentProfile || {});
+          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0];
+          renderTeacherCard(active, currentProfile || {});
         }, 300);
       }
 
       function bindLiveTeacherLookup(schoolInputId, pinInputId, extraListId) {
-        const schoolEl = el(schoolInputId), pinEl = el(pinInputId);
+        const schoolEl = el(schoolInputId);
+        const pinEl = el(pinInputId);
         if (!schoolEl || !pinEl) return;
         const handler = () => bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId);
-        schoolEl.addEventListener("input", handler); schoolEl.addEventListener("change", handler);
-        pinEl.addEventListener("input", handler); pinEl.addEventListener("change", handler);
+        schoolEl.addEventListener("input", handler);
+        schoolEl.addEventListener("change", handler);
+        pinEl.addEventListener("input", handler);
+        pinEl.addEventListener("change", handler);
         el(extraListId)?.addEventListener("input", handler);
       }
 
@@ -1473,17 +1548,31 @@
         const target = el(targetInputId);
         if (!target) return;
         const schoolNum = toPositiveInt(el(schoolInputId)?.value);
-        if (!schoolNum) { target.value = existingSeq ? String(existingSeq) : ""; return; }
-        if (existingSeq && currentProfile && toPositiveInt(currentProfile.schoolNum) === schoolNum) { target.value = String(existingSeq); return; }
+        if (!schoolNum) {
+          target.value = existingSeq ? String(existingSeq) : "";
+          return;
+        }
+        if (existingSeq && currentProfile && toPositiveInt(currentProfile.schoolNum) === schoolNum) {
+          target.value = String(existingSeq);
+          return;
+        }
         const seq = ++previewSeq;
-        if (!db) { target.value = "1"; return; }
+        if (!db) {
+          target.value = "1";
+          return;
+        }
         try {
           const snap = await db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum)).get();
           if (seq !== previewSeq) return;
           const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
-          target.value = String(recycled.length > 0 ? recycled[0] : ((Number(data.lastNumber) || 0) + 1));
-        } catch (_) { if (seq === previewSeq) target.value = "1"; }
+          const recycled = Array.isArray(data.recycledNumbers)
+            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b)
+            : [];
+          const nextNum = recycled.length > 0 ? recycled[0] : ((Number(data.lastNumber) || 0) + 1);
+          target.value = String(nextNum);
+        } catch (_) {
+          if (seq === previewSeq) target.value = "1";
+        }
       }
 
       el("parent-signup-school")?.addEventListener("input", () => previewSchoolStudentNumber("parent-signup-school", "parent-signup-student"));
@@ -1491,88 +1580,182 @@
 
       function pickSlotTime(rec, keys = []) {
         if (!rec || typeof rec !== "object") return "";
-        for (const k of keys) { if (typeof rec[k] === "string" && rec[k].trim()) return rec[k].trim(); }
+        for (const k of keys) {
+          const v = rec[k];
+          if (typeof v === "string" && v.trim()) return v.trim();
+        }
         return "";
       }
 
       function buildStatusPill(rec, times = {}) {
         const rawStatus = String(rec?.status || rec?.state || "").trim();
+        const safeLabel = escapeHtml(rawStatus);
         const hasAnyScan = Boolean(times.inAm || times.outAm || times.inPm || times.outPm);
         if (!rec && !hasAnyScan) return '<span class="status-pill empty">لا يوجد سجل</span>';
-        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${rawStatus || "غائب"}</span>`;
-        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${rawStatus || "متأخر"}</span>`;
-        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
-        return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
+        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${safeLabel || "غائب"}</span>`;
+        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${safeLabel || "متأخر"}</span>`;
+        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${safeLabel || "حاضر"}</span>`;
+        return `<span class="status-pill empty">${safeLabel || "لا يوجد سجل"}</span>`;
       }
 
-      async function loadMonthlyAttendanceRecords(isoDate, profile = {}) {
+      async function loadMonthlyAttendanceRecords(isoDate, profile = {}, activeTeacher = null) {
         const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getTodayIsoDate();
-        const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
-        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
+        const fullNameRaw = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
+        const fullNameSafe = escapeHtml(fullNameRaw);
+        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullNameRaw;
+
         const daysList = buildMonthDaysUpToToday(safeDate);
+        const daysSet = new Set(daysList);
         const recordsByDay = {};
+
         for (const d of daysList) {
           let rec = null;
-          if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[d]) rec = { ...(profile.attendance[d] || {}) };
-          if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[d]) rec = { ...(rec || {}), ...(profile.dailyReports[d] || {}) };
+          if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[d]) {
+            rec = { ...(profile.attendance[d] || {}) };
+          }
+          if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[d]) {
+            rec = { ...(rec || {}), ...(profile.dailyReports[d] || {}) };
+          }
           if (rec) recordsByDay[d] = rec;
         }
+
+        // جلب جميع سجلات attendance للمستخدم دفعة واحدة لتحسين السرعة
         if (db && currentUser?.uid) {
-          await Promise.all(daysList.map(async (d) => {
-            try {
-              const snap = await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).collection("attendance").doc(d).get();
-              if (snap.exists) recordsByDay[d] = { ...(recordsByDay[d] || {}), ...(snap.data() || {}) };
-            } catch (_) {}
-          }));
+          try {
+            const subSnap = await db
+              .collection(STUDENTS_COLLECTION)
+              .doc(currentUser.uid)
+              .collection("attendance")
+              .get();
+            if (subSnap && !subSnap.empty) {
+              subSnap.docs.forEach((docSnap) => {
+                if (daysSet.has(docSnap.id)) {
+                  recordsByDay[docSnap.id] = { ...(recordsByDay[docSnap.id] || {}), ...(docSnap.data() || {}) };
+                }
+              });
+            }
+          } catch (_) {}
         }
+
+        const schoolNum = toPositiveInt(profile.schoolNum);
+        const studentNum = String(profile.studentNumber ?? profile.studentNumberFormatted ?? "").trim();
+        const monthPrefix = safeDate.slice(0, 7);
+        if (db && schoolNum && currentUser?.uid) {
+          try {
+            const logSnap = await db
+              .collection(ATTENDANCE_LOGS_COLLECTION)
+              .where("schoolNum", "==", schoolNum)
+              .get();
+            if (logSnap && !logSnap.empty) {
+              logSnap.docs.forEach((docSnap) => {
+                const row = docSnap.data() || {};
+                const dKey = String(row.dayKey || "").trim();
+                if (!dKey.startsWith(monthPrefix) || !daysSet.has(dKey)) return;
+                const sameUid = row.studentUid && row.studentUid === currentUser.uid;
+                const sameNum = studentNum && row.studentNum && String(row.studentNum).trim() === studentNum;
+                if (!sameUid && !sameNum) return;
+                const merged = { ...(recordsByDay[dKey] || {}) };
+                const tStr = String(row.timeStr || row.timestamp || "").trim();
+                if (row.stageKey === "entry_morning" || row.morningEntryTime) merged.morningIn = row.morningEntryTime || tStr || merged.morningIn;
+                if (row.stageKey === "exit_morning"  || row.morningExitTime)  merged.morningOut = row.morningExitTime || tStr || merged.morningOut;
+                if (row.stageKey === "entry_evening" || row.eveningEntryTime) merged.eveningIn = row.eveningEntryTime || tStr || merged.eveningIn;
+                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  merged.eveningOut = row.eveningExitTime || tStr || merged.eveningOut;
+                if (row.status) merged.status = row.status;
+                recordsByDay[dKey] = merged;
+              });
+            }
+          } catch (_) {}
+        }
+
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
+
         tbody.innerHTML = daysList.map((d) => {
           const rec = recordsByDay[d] || null;
           const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
           const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
           const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
           const outPm = pickSlotTime(rec, ["eveningOut", "eveningExitTime", "outEvening", "afternoonOut", "pmOut"]);
-          return `<tr${d === safeDate ? ' class="selected-day-row"' : ""}><td>${d}</td><td>${fullName}</td><td>${inAm || "—"}</td><td>${outAm || "—"}</td><td>${inPm || "—"}</td><td>${outPm || "—"}</td><td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td></tr>`;
+          const selectedClass = d === safeDate ? ' class="selected-day-row"' : "";
+          return `
+            <tr${selectedClass}>
+              <td>${escapeHtml(d)}</td>
+              <td>${fullNameSafe}</td>
+              <td>${escapeHtml(inAm || "—")}</td>
+              <td>${escapeHtml(outAm || "—")}</td>
+              <td>${escapeHtml(inPm || "—")}</td>
+              <td>${escapeHtml(outPm || "—")}</td>
+              <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
+            </tr>
+          `;
         }).join("");
       }
 
       const dayPicker = el("attendance-day-picker");
       if (dayPicker) {
         dayPicker.value = getTodayIsoDate();
-        dayPicker.addEventListener("change", () => loadMonthlyAttendanceRecords(dayPicker.value || getTodayIsoDate(), currentProfile || {}));
+        dayPicker.addEventListener("change", () => {
+          const activeTeacher = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          loadMonthlyAttendanceRecords(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
+        });
       }
 
-      const modal = el("parent-auth-modal"), settingsPanel = el("parent-gear-settings-panel"), unlockBox = el("gear-unlock-box");
-      const confirmSaveModal = el("confirm-save-password-modal");
+      const modal = el("parent-auth-modal");
+      const settingsPanel = el("parent-gear-settings-panel");
+      const unlockBox = el("gear-unlock-box");
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
-      let gearUnlockedForSession = false, currentStudentPhotoDataUrl = "", currentDueAmountDzd = 0;
-      let currentUser = null, currentProfile = null, unsubscribeProfile = null, verifyPollTimer = null;
-      let authResolvedOnce = false, isAuthBusy = false, pendingDraftMemory = null, welcomeShownThisSession = false, lastTeacherCacheKey = "";
+      let gearUnlockedForSession = false;
+      let currentStudentPhotoDataUrl = "";
+      let currentDueAmountDzd = 0;
+      let currentUser = null;
+      let currentProfile = null;
+      let unsubscribeProfile = null;
+      let verifyPollTimer = null;
+      let authResolvedOnce = false;
+      let isAuthBusy = false;
+      let pendingDraftMemory = null;
+      let welcomeShownThisSession = false;
+      let lastTeacherCacheKey = "";
 
-      function savePendingDraft(uid, draftObj) { pendingDraftMemory = { uid, data: draftObj }; try { sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ uid, data: draftObj })); } catch (_) {} }
+      function savePendingDraft(uid, draftObj) {
+        pendingDraftMemory = { uid, data: draftObj };
+        try { sessionStorage.setItem(PENDING_DRAFT_KEY, JSON.stringify({ uid, data: draftObj })); } catch (_) {}
+      }
       function loadPendingDraft(uid) {
         if (pendingDraftMemory && pendingDraftMemory.uid === uid) return pendingDraftMemory.data;
-        try { const parsed = JSON.parse(sessionStorage.getItem(PENDING_DRAFT_KEY) || "null"); if (parsed && parsed.uid === uid) return parsed.data || null; } catch (_) {}
+        try {
+          const raw = sessionStorage.getItem(PENDING_DRAFT_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.uid === uid) return parsed.data || null;
+        } catch (_) {}
         return null;
       }
-      function clearPendingDraft() { pendingDraftMemory = null; try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {} }
-      function stopVerifyPolling() { if (verifyPollTimer) { clearInterval(verifyPollTimer); verifyPollTimer = null; } }
+      function clearPendingDraft() {
+        pendingDraftMemory = null;
+        try { sessionStorage.removeItem(PENDING_DRAFT_KEY); } catch (_) {}
+      }
+      function stopVerifyPolling() {
+        if (verifyPollTimer) { clearInterval(verifyPollTimer); verifyPollTimer = null; }
+      }
       function showWelcomeOnceIfFirstTime(uid, docData = {}) {
         if (welcomeShownThisSession || !uid) return;
         const localKey = `wadiaa_welcome_shown_${uid}`;
         if (docData.welcomeShown === true || localStorage.getItem(localKey) === "1") return;
-        welcomeShownThisSession = true; localStorage.setItem(localKey, "1");
-        const overlay = el("welcome-overlay"); if (!overlay) return;
-        overlay.classList.remove("hidden-view"); setTimeout(() => overlay.classList.add("hidden-view"), 4000);
+        welcomeShownThisSession = true;
+        localStorage.setItem(localKey, "1");
+        const overlay = el("welcome-overlay");
+        if (!overlay) return;
+        overlay.classList.remove("hidden-view");
+        setTimeout(() => overlay.classList.add("hidden-view"), 4000);
         if (db) db.collection(STUDENTS_COLLECTION).doc(uid).set({ welcomeShown: true }, { merge: true }).catch(() => {});
       }
 
       const pickerMenu = el("relation-picker-menu");
       let activePickerInputId = null;
       function closeRelationPicker() { pickerMenu?.classList.remove("open"); activePickerInputId = null; }
-      if (pickerMenu) pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${opt}">${opt}</button>`).join("");
+      if (pickerMenu) pickerMenu.innerHTML = RELATION_OPTIONS.map((opt) => `<button type="button" class="relation-picker-item" data-rel-val="${escapeHtml(opt)}">${escapeHtml(opt)}</button>`).join("");
       document.querySelectorAll(".relation-picker-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1587,15 +1770,21 @@
         });
       });
       pickerMenu?.addEventListener("click", (e) => {
-        const item = e.target.closest(".relation-picker-item"); if (!item || !activePickerInputId) return;
-        const inp = el(activePickerInputId); if (inp) { inp.value = item.dataset.relVal || ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+        const item = e.target.closest(".relation-picker-item");
+        if (!item || !activePickerInputId) return;
+        const inp = el(activePickerInputId);
+        if (inp) { inp.value = item.dataset.relVal || ""; inp.dispatchEvent(new Event("input", { bubbles: true })); }
         closeRelationPicker();
       });
-      document.addEventListener("click", (e) => { if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker(); });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#relation-picker-menu, .relation-picker-btn")) closeRelationPicker();
+      });
 
       const activeSignaturePads = [];
       function createSignaturePad(canvasId, guideId, statusId) {
-        const canvas = el(canvasId), guideEl = guideId ? el(guideId) : null, statusEl = statusId ? el(statusId) : null;
+        const canvas = el(canvasId);
+        const guideEl = guideId ? el(guideId) : null;
+        const statusEl = statusId ? el(statusId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
         let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingImageUrl = "", activePointerId = null;
@@ -1603,54 +1792,133 @@
         function syncGuideState() {
           const signed = Boolean(hasInk || pendingImageUrl);
           if (guideEl) guideEl.classList.toggle("signed", signed);
-          if (statusEl) { statusEl.textContent = signed ? "تم الإمضاء" : "فارغ"; statusEl.classList.toggle("signed", signed); }
+          if (statusEl) {
+            statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
+            statusEl.classList.toggle("signed", signed);
+          }
         }
-        function getLogicalSize() { const rect = canvas.getBoundingClientRect(); return { width: Math.max(240, Math.round(rect.width || 320)), height: Math.max(120, Math.round(rect.height || 156)) }; }
+        function getLogicalSize() {
+          const rect = canvas.getBoundingClientRect();
+          return { width: Math.max(240, Math.round(rect.width || 320)), height: Math.max(120, Math.round(rect.height || 156)) };
+        }
         function drawImageUrlOnCanvas(dataUrl) {
           const img = new Image();
           img.onload = () => {
-            const { width: w, height: h } = getLogicalSize(), dprNow = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0); ctx.clearRect(0, 0, w, h);
+            const { width: w, height: h } = getLogicalSize();
+            const dprNow = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
+            ctx.clearRect(0, 0, w, h);
             const ratio = Math.min(w / (img.width || 1), h / (img.height || 1));
-            ctx.drawImage(img, (w - (img.width || 1) * ratio) / 2, (h - (img.height || 1) * ratio) / 2, (img.width || 1) * ratio, (img.height || 1) * ratio);
+            const dw = (img.width || 1) * ratio;
+            const dh = (img.height || 1) * ratio;
+            ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
             hasInk = true; syncGuideState();
           };
           img.src = dataUrl;
         }
         function resizeCanvas(preserveExisting = true) {
-          const { width, height } = getLogicalSize(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const { width, height } = getLogicalSize();
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
           let snapshot = null;
-          if (preserveExisting && hasInk && !pendingImageUrl) { snapshot = document.createElement("canvas"); snapshot.width = canvas.width; snapshot.height = canvas.height; snapshot.getContext("2d").drawImage(canvas, 0, 0); }
-          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
+          if (preserveExisting && hasInk && !pendingImageUrl) {
+            snapshot = document.createElement("canvas");
+            snapshot.width = canvas.width; snapshot.height = canvas.height;
+            snapshot.getContext("2d").drawImage(canvas, 0, 0);
+          }
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
           if (pendingImageUrl) drawImageUrlOnCanvas(pendingImageUrl);
           else if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
         }
-        function pushUndoSnapshot() { const snap = document.createElement("canvas"); snap.width = canvas.width; snap.height = canvas.height; snap.getContext("2d").drawImage(canvas, 0, 0); undoStack.push(snap); if (undoStack.length > 20) undoStack.shift(); }
-        function getPoint(e) { const rect = canvas.getBoundingClientRect(); return { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55 }; }
+        function pushUndoSnapshot() {
+          const snap = document.createElement("canvas");
+          snap.width = canvas.width; snap.height = canvas.height;
+          snap.getContext("2d").drawImage(canvas, 0, 0);
+          undoStack.push(snap);
+          if (undoStack.length > 20) undoStack.shift();
+        }
+        function getPoint(e) {
+          const rect = canvas.getBoundingClientRect();
+          return { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55 };
+        }
         function drawSmoothCurve() {
-          const len = points.length; if (!len) return;
+          const len = points.length;
+          if (!len) return;
           ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b"; ctx.lineCap = "round"; ctx.lineJoin = "round";
           if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 1.35, 0, Math.PI * 2); ctx.fill(); return; }
-          if (len === 2) { const p0 = points[0], p1 = points[1]; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); return; }
+          if (len === 2) {
+            const p0 = points[0], p1 = points[1];
+            const velocity = Math.hypot(p1.x - p0.x, p1.y - p0.y) / Math.max(1, p1.t - p0.t);
+            ctx.lineWidth = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
+            ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); return;
+          }
           const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
-          ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2); ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2); ctx.stroke();
+          const velocity = Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.max(1, p2.t - p1.t);
+          ctx.lineWidth = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
+          ctx.beginPath();
+          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
+          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+          ctx.stroke();
         }
         function endStroke(e) {
-          if (!isDrawing || (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId)) return;
+          if (!isDrawing) return;
+          if (e && typeof e.pointerId === "number" && activePointerId !== null && e.pointerId !== activePointerId) return;
           isDrawing = false; points = []; pendingImageUrl = "";
           if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
           syncGuideState();
         }
-        canvas.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && e.buttons !== 1) return; e.preventDefault(); resizeCanvas(true); pushUndoSnapshot(); activePointerId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch {} isDrawing = true; hasInk = true; pendingImageUrl = ""; syncGuideState(); points = [getPoint(e)]; drawSmoothCurve(); }, { passive: false });
-        canvas.addEventListener("pointermove", (e) => { if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return; e.preventDefault(); const nextPt = getPoint(e); points.push(nextPt); drawSmoothCurve(); }, { passive: false });
-        canvas.addEventListener("pointerup", endStroke); canvas.addEventListener("pointercancel", endStroke); canvas.addEventListener("lostpointercapture", endStroke);
+
+        canvas.addEventListener("pointerdown", (e) => {
+          if (e.pointerType === "mouse" && e.buttons !== 1) return;
+          e.preventDefault(); resizeCanvas(true); pushUndoSnapshot();
+          activePointerId = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch {}
+          isDrawing = true; hasInk = true; pendingImageUrl = ""; syncGuideState();
+          points = [getPoint(e)]; drawSmoothCurve();
+        }, { passive: false });
+        canvas.addEventListener("pointermove", (e) => {
+          if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+          e.preventDefault();
+          const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
+          for (const ev of coalesced) {
+            const nextPt = getPoint(ev);
+            const prevPt = points[points.length - 1];
+            if (prevPt && Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y) < 0.25) continue;
+            points.push(nextPt); drawSmoothCurve();
+          }
+        }, { passive: false });
+        canvas.addEventListener("pointerup", endStroke);
+        canvas.addEventListener("pointercancel", endStroke);
+        canvas.addEventListener("lostpointercapture", endStroke);
 
         const padApi = {
-          clear() { isDrawing = false; activePointerId = null; const { width, height } = getLogicalSize(), dpr = Math.min(window.devicePixelRatio || 1, 3); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height); hasInk = false; points = []; undoStack = []; pendingImageUrl = ""; syncGuideState(); },
-          undo() { if (!undoStack.length) { this.clear(); return; } const prevSnap = undoStack.pop(); const { width, height } = getLogicalSize(), dpr = Math.min(window.devicePixelRatio || 1, 3); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height); ctx.drawImage(prevSnap, 0, 0, width, height); pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState(); },
-          setFromDataUrl(dataUrl) { const clean = String(dataUrl || "").trim(); if (!clean) { this.clear(); return; } resizeCanvas(false); pushUndoSnapshot(); pendingImageUrl = clean; hasInk = true; drawImageUrlOnCanvas(clean); syncGuideState(); },
-          toDataUrl() { return pendingImageUrl || (hasInk && canvas.width && canvas.height ? canvas.toDataURL("image/png") : ""); },
+          clear() {
+            isDrawing = false; activePointerId = null;
+            const { width, height } = getLogicalSize();
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
+            hasInk = false; points = []; undoStack = []; pendingImageUrl = ""; syncGuideState();
+          },
+          undo() {
+            if (!undoStack.length) { this.clear(); return; }
+            const prevSnap = undoStack.pop();
+            const { width, height } = getLogicalSize();
+            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(prevSnap, 0, 0, width, height);
+            pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState();
+          },
+          setFromDataUrl(dataUrl) {
+            const clean = String(dataUrl || "").trim();
+            if (!clean) { this.clear(); return; }
+            resizeCanvas(false); pushUndoSnapshot(); pendingImageUrl = clean; hasInk = true; drawImageUrlOnCanvas(clean); syncGuideState();
+          },
+          toDataUrl() {
+            if (pendingImageUrl) return pendingImageUrl;
+            if (!hasInk || !canvas.width || !canvas.height) return "";
+            return canvas.toDataURL("image/png");
+          },
           resize: resizeCanvas
         };
         activeSignaturePads.push(padApi);
@@ -1669,33 +1937,53 @@
         el(`${prefix}-sig2-undo`)?.addEventListener("click", () => pad2?.undo());
         el(`${prefix}-sig1-clear`)?.addEventListener("click", () => pad1?.clear());
         el(`${prefix}-sig2-clear`)?.addEventListener("click", () => pad2?.clear());
-        el(`${prefix}-add-second-sig-btn`)?.addEventListener("click", () => { el(`${prefix}-sig2-wrap`)?.classList.remove("hidden-view"); setTimeout(() => pad2?.resize(true), 40); });
-        el(`${prefix}-remove-second-sig-btn`)?.addEventListener("click", () => { pad2?.clear(); el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view"); });
+        el(`${prefix}-add-second-sig-btn`)?.addEventListener("click", () => {
+          el(`${prefix}-sig2-wrap`)?.classList.remove("hidden-view");
+          setTimeout(() => pad2?.resize(true), 40);
+        });
+        el(`${prefix}-remove-second-sig-btn`)?.addEventListener("click", () => {
+          pad2?.clear(); el(`${prefix}-sig2-wrap`)?.classList.add("hidden-view");
+        });
       }
       bindSignatureControls("signup", sigPads.signup1, sigPads.signup2);
       bindSignatureControls("gear", sigPads.gear1, sigPads.gear2);
 
       function collectSignatures(prefix, pad1, pad2) {
         const list = [];
-        const s1 = pad1?.toDataUrl() || ""; if (s1) list.push({ owner: el(`${prefix}-sig1-owner`)?.value === "mother" ? "mother" : "father", image: s1 });
+        const s1 = pad1?.toDataUrl() || "";
+        if (s1) list.push({ owner: el(`${prefix}-sig1-owner`)?.value === "mother" ? "mother" : "father", image: s1 });
         const wrap2Visible = !el(`${prefix}-sig2-wrap`)?.classList.contains("hidden-view");
-        const s2 = wrap2Visible ? (pad2?.toDataUrl() || "") : ""; if (s2) list.push({ owner: el(`${prefix}-sig2-owner`)?.value === "mother" ? "mother" : "father", image: s2 });
+        const s2 = wrap2Visible ? (pad2?.toDataUrl() || "") : "";
+        if (s2) list.push({ owner: el(`${prefix}-sig2-owner`)?.value === "mother" ? "mother" : "father", image: s2 });
         return list.slice(0, 2);
       }
 
       function populateGearSignatures(signatures = []) {
         const safe = Array.isArray(signatures) ? signatures.slice(0, 2) : [];
-        sigPads.gear1?.clear(); sigPads.gear2?.clear(); el("gear-sig2-wrap")?.classList.add("hidden-view");
-        if (safe[0]?.image) { if (el("gear-sig1-owner")) el("gear-sig1-owner").value = safe[0].owner === "mother" ? "mother" : "father"; sigPads.gear1?.setFromDataUrl(safe[0].image); }
-        if (safe[1]?.image) { el("gear-sig2-wrap")?.classList.remove("hidden-view"); if (el("gear-sig2-owner")) el("gear-sig2-owner").value = safe[1].owner === "father" ? "father" : "mother"; sigPads.gear2?.setFromDataUrl(safe[1].image); }
+        sigPads.gear1?.clear(); sigPads.gear2?.clear();
+        el("gear-sig2-wrap")?.classList.add("hidden-view");
+        if (safe[0]?.image) {
+          if (el("gear-sig1-owner")) el("gear-sig1-owner").value = safe[0].owner === "mother" ? "mother" : "father";
+          sigPads.gear1?.setFromDataUrl(safe[0].image);
+        }
+        if (safe[1]?.image) {
+          el("gear-sig2-wrap")?.classList.remove("hidden-view");
+          if (el("gear-sig2-owner")) el("gear-sig2-owner").value = safe[1].owner === "father" ? "father" : "mother";
+          sigPads.gear2?.setFromDataUrl(safe[1].image);
+        }
       }
 
       function sanitizeRangeDigits(raw, maxLen, minVal, maxVal, clampOnBlur = false) {
         let digits = String(raw || "").replace(/\D/g, "").slice(0, maxLen);
         if (!digits) return "";
         let num = Number(digits);
-        if (clampOnBlur) return String(Math.max(minVal, Math.min(maxVal, num)));
-        return num > maxVal ? String(maxVal) : digits;
+        if (clampOnBlur) {
+          if (num < minVal) num = minVal;
+          if (num > maxVal) num = maxVal;
+          return String(num);
+        }
+        if (num > maxVal) digits = String(maxVal);
+        return digits;
       }
 
       const dobSyncHandlers = {};
@@ -1703,12 +1991,20 @@
         const dayEl = el(`${prefix}-dob-day`), monthEl = el(`${prefix}-dob-month`), yearEl = el(`${prefix}-dob-year`), hiddenEl = el(`${prefix}-dob`);
         if (!dayEl || !monthEl || !yearEl || !hiddenEl) return;
         function syncHiddenFromDmy(normalizeInputs = false) {
-          const rawD = String(dayEl.value || "").replace(/\D/g, "").slice(0, 2), rawM = String(monthEl.value || "").replace(/\D/g, "").slice(0, 2), rawY = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
+          const rawD = String(dayEl.value || "").replace(/\D/g, "").slice(0, 2);
+          const rawM = String(monthEl.value || "").replace(/\D/g, "").slice(0, 2);
+          const rawY = String(yearEl.value || "").replace(/\D/g, "").slice(0, 4);
           if (!rawD && !rawM && !rawY) { hiddenEl.value = ""; syncAgeBadges(); return; }
           const dn = Number(rawD), mn = Number(rawM), yn = Number(rawY);
           const validDay = dn >= 1 && dn <= 31, validMonth = mn >= 1 && mn <= 12, validYear = rawY.length === 4 && yn >= 1900 && yn <= 2100;
-          if (normalizeInputs) { if (rawD && validDay) dayEl.value = String(dn).padStart(2, "0"); if (rawM && validMonth) monthEl.value = String(mn).padStart(2, "0"); }
-          hiddenEl.value = (validDay && validMonth && validYear) ? `${rawY}-${String(mn).padStart(2, "0")}-${String(Math.min(dn, new Date(yn, mn, 0).getDate())).padStart(2, "0")}` : "";
+          if (normalizeInputs) {
+            if (rawD && validDay) dayEl.value = String(dn).padStart(2, "0");
+            if (rawM && validMonth) monthEl.value = String(mn).padStart(2, "0");
+          }
+          if (validDay && validMonth && validYear) {
+            const safeD = Math.min(dn, new Date(yn, mn, 0).getDate());
+            hiddenEl.value = `${rawY}-${String(mn).padStart(2, "0")}-${String(safeD).padStart(2, "0")}`;
+          } else hiddenEl.value = "";
           syncAgeBadges();
         }
         dobSyncHandlers[prefix] = syncHiddenFromDmy;
@@ -1726,13 +2022,16 @@
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
         else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
-      bindDobDmyGroup("gear"); bindDobDmyGroup("signup");
+      bindDobDmyGroup("gear");
+      bindDobDmyGroup("signup");
 
       function calculateAgeText(dobStr) {
-        const match = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!dobStr) return "—";
+        const match = String(dobStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!match) return "—";
+        const birthYear = Number(match[1]), birthMonth = Number(match[2]), birthDay = Number(match[3]);
         const now = new Date();
-        let years = now.getFullYear() - Number(match[1]), months = now.getMonth() - (Number(match[2]) - 1), days = now.getDate() - Number(match[3]);
+        let years = now.getFullYear() - birthYear, months = now.getMonth() - (birthMonth - 1), days = now.getDate() - birthDay;
         if (days < 0) { months -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
         if (months < 0) { years -= 1; months += 12; }
         return years < 0 ? "—" : `${years} سنة، ${months} شهر، ${days} يوم`;
@@ -1748,21 +2047,35 @@
         email: '<svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>'
       };
       const CONTACT_FR_LABELS = { phone: "الهاتف", whatsapp: "واتساب", email: "البريد" };
-      document.querySelectorAll(".contact-slot-icon[data-icon]").forEach((node) => { if (CONTACT_ICONS[node.dataset.icon]) node.innerHTML = CONTACT_ICONS[node.dataset.icon]; });
+      document.querySelectorAll(".contact-slot-icon[data-icon]").forEach((node) => {
+        if (CONTACT_ICONS[node.dataset.icon]) node.innerHTML = CONTACT_ICONS[node.dataset.icon];
+      });
 
       function setContactLink(id, href, enabled) {
-        const link = el(id); if (!link) return;
+        const link = el(id);
+        if (!link) return;
         if (enabled && href) { link.href = href; link.classList.remove("disabled"); link.removeAttribute("aria-disabled"); link.removeAttribute("tabindex"); }
         else { link.href = "#"; link.classList.add("disabled"); link.setAttribute("aria-disabled", "true"); link.setAttribute("tabindex", "-1"); }
       }
-      function showToast(msg) { const t = el("toast"); if (!t) return; t.textContent = msg; t.classList.add("show"); clearTimeout(showToast._timer); showToast._timer = setTimeout(() => t.classList.remove("show"), 2800); }
+
+      function showToast(msg) {
+        const t = el("toast");
+        if (!t) return;
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+      }
+
       function setLedState(state) {
         ["gate-status-led", "main-status-led", "suspension-red-dot"].forEach((id) => {
-          const dot = el(id); if (!dot) return;
+          const dot = el(id);
+          if (!dot) return;
           dot.classList.remove("verified", "pending");
-          if (state === "verified") dot.classList.add("verified"); else if (state === "pending") dot.classList.add("pending");
+          if (state === "verified") dot.classList.add("verified");
+          else if (state === "pending") dot.classList.add("pending");
         });
       }
+
       function setMsg(msg, isError = false) {
         [el("gate-modal-msg"), el("parent-modal-msg")].forEach((box) => {
           if (!box) return;
@@ -1770,11 +2083,7 @@
           box.textContent = msg; box.className = isError ? "error" : "success";
         });
       }
-      function setConfirmSaveMsg(msg, isError = false) {
-        const box = el("confirm-save-msg"); if (!box) return;
-        if (!msg) { box.textContent = ""; box.className = ""; return; }
-        box.textContent = msg; box.className = isError ? "error" : "success";
-      }
+
       function mapAuthErrorMessage(err, isLogin = false) {
         const code = err?.code || "";
         if (code === "auth/invalid-email") return "البريد الإلكتروني خاطئ";
@@ -1783,26 +2092,46 @@
         if (code === "auth/invalid-credential") return isLogin ? "البريد الإلكتروني أو كلمة المرور خاطئة" : "كلمة المرور خاطئة";
         if (code === "auth/email-already-in-use") return "هذا البريد مسجل من قبل";
         if (code === "auth/weak-password") return "كلمة المرور ضعيفة";
+        if (code === "auth/requires-recent-login") return "لأسباب أمنية، يرجى تسجيل الخروج ثم الدخول مجدداً وإعادة المحاولة.";
         if (code === "permission-denied") return "تم رفض الصلاحية في قاعدة البيانات.";
         return err?.message ? `تعذر إتمام العملية: ${err.message}` : "تعذر إتمام العملية";
       }
 
-      function formatDzdAmount(amount) { const num = Number(amount); return `${(Number.isFinite(num) && num >= 0 ? Math.round(num) : 0).toLocaleString("en-US")} دج`; }
-      function isAccountSuspendedDoc(d) { return Boolean(d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true)); }
-      function getDbCounterValue(docData = {}) { const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0); return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0; }
-      function isCounterRunningDoc(docData = {}) { return docData.counterRunning !== false; }
+      function formatDzdAmount(amount) {
+        const num = Number(amount);
+        return `${(Number.isFinite(num) && num >= 0 ? Math.round(num) : 0).toLocaleString("en-US")} دج`;
+      }
+      function isAccountSuspendedDoc(d) {
+        return Boolean(d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true));
+      }
+      function getDbCounterValue(docData = {}) {
+        const num = Number(docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? 0);
+        return Number.isFinite(num) && num >= 0 ? Math.round(num) : 0;
+      }
+      function isCounterRunningDoc(docData = {}) {
+        return docData.counterRunning !== false;
+      }
       function renderCounterInSettings(docData = {}) {
-        const box = el("gear-counter-box"), statusEl = el("gear-counter-status-text"), amountEl = el("gear-counter-amount");
+        const box = el("gear-counter-box");
+        const statusEl = el("gear-counter-status-text");
+        const amountEl = el("gear-counter-amount");
         if (!box || !statusEl || !amountEl) return;
+
         const running = isCounterRunningDoc(docData);
+        const amount = getDbCounterValue(docData);
+
         box.classList.toggle("stopped", !running);
         statusEl.textContent = running ? "الاشتراك السنوي" : "متوقف في العطلة";
-        amountEl.textContent = formatDzdAmount(getDbCounterValue(docData));
+        amountEl.textContent = formatDzdAmount(amount);
       }
       function showAnnualSuspensionScreen(docData = {}) {
-        stopVerifyPolling(); setLedState("unverified");
-        el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view"); el("card-content-wrap")?.classList.add("hidden-view");
-        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(getDbCounterValue(docData) || currentDueAmountDzd);
+        stopVerifyPolling();
+        setLedState("unverified");
+        el("auth-gate-screen").classList.add("hidden-view");
+        el("app-main-screen").classList.remove("hidden-view");
+        el("card-content-wrap")?.classList.add("hidden-view");
+        const frozenAmount = getDbCounterValue(docData) || currentDueAmountDzd;
+        if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(frozenAmount);
         if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
         el("public-suspension-box")?.classList.remove("hidden-view");
       }
@@ -1814,7 +2143,8 @@
           img.onload = () => {
             const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
             const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
@@ -1829,25 +2159,50 @@
         }
         throw new Error("PHOTO_TOO_LARGE");
       }
-      function setPhotoPreview(previewId, dataUrl) { const box = el(previewId); if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة"; }
-      function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
+      function setPhotoPreview(previewId, dataUrl) {
+        const box = el(previewId);
+        if (!box) return;
+        box.innerHTML = "";
+        if (dataUrl) {
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = "صورة التلميذ";
+          box.appendChild(img);
+        } else {
+          box.textContent = "صورة";
+        }
+      }
+      function bindPhotoUpload(fileInputId, clearBtnId) {
         const inp = el(fileInputId), clr = el(clearBtnId);
         inp?.addEventListener("change", async () => {
           const file = inp.files?.[0]; if (!file) return;
-          try { currentStudentPhotoDataUrl = await compressImageToDataUrl(file); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); showToast("تم تجهيز صورة التلميذ"); }
-          catch { inp.value = ""; showToast("تعذر معالجة الصورة"); }
+          try {
+            currentStudentPhotoDataUrl = await compressImageToDataUrl(file);
+            setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
+            setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
+            showToast("تم تجهيز صورة التلميذ");
+          } catch { inp.value = ""; showToast("تعذر معالجة الصورة"); }
         });
-        clr?.addEventListener("click", () => { currentStudentPhotoDataUrl = ""; if (el("signup-photo-file")) el("signup-photo-file").value = ""; if (el("gear-photo-file")) el("gear-photo-file").value = ""; setPhotoPreview("signup-photo-preview", ""); setPhotoPreview("gear-photo-preview", ""); });
+        clr?.addEventListener("click", () => {
+          currentStudentPhotoDataUrl = "";
+          if (el("signup-photo-file")) el("signup-photo-file").value = "";
+          if (el("gear-photo-file")) el("gear-photo-file").value = "";
+          setPhotoPreview("signup-photo-preview", "");
+          setPhotoPreview("gear-photo-preview", "");
+        });
       }
-      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn", "signup-photo-preview");
-      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn", "gear-photo-preview");
+      bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn");
+      bindPhotoUpload("gear-photo-file", "gear-photo-clear-btn");
 
       function cleanNationalId4(val = "") { return String(val || "").replace(/\D/g, "").slice(0, 4); }
       document.querySelectorAll("[id$='-auth1-nid'], [id$='-auth2-nid']").forEach((inp) => inp.addEventListener("input", () => { inp.value = cleanNationalId4(inp.value); }));
       function collectAuthorizedPersons(prefix) {
         const list = [];
         for (let i = 1; i <= 2; i += 1) {
-          const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim(), fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim(), nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || ""), phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
+          const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim();
+          const fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim();
+          const nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || "");
+          const phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
           if (relation || fullName || nationalIdLast4 || phone) list.push({ relation, fullName, nationalIdLast4, phone });
         }
         return list.slice(0, 2);
@@ -1873,10 +2228,12 @@
       }
       function collectExtraContacts(containerIds = []) {
         const list = [];
-        containerIds.forEach((id) => el(id)?.querySelectorAll(".extra-slot-row").forEach((row) => {
-          const type = row.dataset.type || "phone", value = (row.querySelector("input")?.value || "").trim(), owner = row.querySelector("select")?.value === "mother" ? "mother" : "father";
-          if (value) list.push({ type, value, owner });
-        }));
+        containerIds.forEach((id) => {
+          el(id)?.querySelectorAll(".extra-slot-row").forEach((row) => {
+            const type = row.dataset.type || "phone", value = (row.querySelector("input")?.value || "").trim(), owner = row.querySelector("select")?.value === "mother" ? "mother" : "father";
+            if (value) list.push({ type, value, owner });
+          });
+        });
         return list;
       }
       function populateGearExtraContacts(extras = []) {
@@ -1887,14 +2244,18 @@
           el(targetId)?.appendChild(createExtraContactRow(item.type, item.value, item.owner));
         });
       }
-      document.querySelectorAll("[data-add-contact]").forEach((btn) => btn.addEventListener("click", () => el(btn.dataset.target)?.appendChild(createExtraContactRow(btn.dataset.addContact, "", "father"))));
+      document.querySelectorAll("[data-add-contact]").forEach((btn) => btn.addEventListener("click", () => {
+        el(btn.dataset.target)?.appendChild(createExtraContactRow(btn.dataset.addContact, "", "father"));
+      }));
       document.querySelectorAll(".toggle-pass-btn").forEach((btn) => btn.addEventListener("click", () => {
         const input = el(btn.dataset.target); if (!input) return;
-        const isPass = input.type === "password"; input.type = isPass ? "text" : "password"; btn.textContent = isPass ? "إخفاء" : "إظهار";
+        const isPass = input.type === "password";
+        input.type = isPass ? "text" : "password"; btn.textContent = isPass ? "إخفاء" : "إظهار";
       }));
 
       function switchAuthTab(mode) {
-        const isLogin = mode === "login", isGateMounted = Boolean(authGateSlot && authFormsWrapper && authFormsWrapper.parentElement === authGateSlot);
+        const isLogin = mode === "login";
+        const isGateMounted = Boolean(authGateSlot && authFormsWrapper && authFormsWrapper.parentElement === authGateSlot);
         el("tab-parent-login")?.classList.toggle("active", isLogin); el("tab-parent-signup")?.classList.toggle("active", !isLogin);
         el("parent-login-form")?.classList.toggle("hidden-view", !isLogin); el("parent-signup-form")?.classList.toggle("hidden-view", isLogin);
         if (isGateMounted) { el("auth-gate-brand")?.classList.toggle("hidden-view", !isLogin); el("auth-tabs-bar")?.classList.toggle("hidden-view", !isLogin); }
@@ -1902,7 +2263,10 @@
         setMsg("");
       }
       el("tab-parent-login")?.addEventListener("click", () => switchAuthTab("login"));
-      el("tab-parent-signup")?.addEventListener("click", () => { switchAuthTab("signup"); setTimeout(() => { sigPads.signup1?.resize(true); sigPads.signup2?.resize(true); }, 40); });
+      el("tab-parent-signup")?.addEventListener("click", () => {
+        switchAuthTab("signup");
+        setTimeout(() => { sigPads.signup1?.resize(true); sigPads.signup2?.resize(true); }, 40);
+      });
 
       function mountAuthFormsInGate() {
         if (authGateSlot && authFormsWrapper && authFormsWrapper.parentElement !== authGateSlot) authGateSlot.appendChild(authFormsWrapper);
@@ -1910,51 +2274,83 @@
         const isSignupActive = !el("parent-signup-form")?.classList.contains("hidden-view");
         el("auth-gate-brand")?.classList.toggle("hidden-view", isSignupActive); el("auth-tabs-bar")?.classList.toggle("hidden-view", isSignupActive);
       }
-      function restoreAuthFormsToModal() { if (modalDefaultParent && authFormsWrapper && authFormsWrapper.parentElement !== modalDefaultParent) modalDefaultParent.appendChild(authFormsWrapper); el("auth-tabs-bar")?.classList.remove("hidden-view"); }
-      function autoGrowTextareas() { document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; }); }
+      function restoreAuthFormsToModal() {
+        if (modalDefaultParent && authFormsWrapper && authFormsWrapper.parentElement !== modalDefaultParent) modalDefaultParent.appendChild(authFormsWrapper);
+        el("auth-tabs-bar")?.classList.remove("hidden-view");
+      }
+      function autoGrowTextareas() {
+        document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; });
+      }
 
       async function allocateStudentNumber(schoolNum) {
         if (!db || !schoolNum) return { seq: 1, formatted: "1" };
         const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum));
         return db.runTransaction(async (tx) => {
-          const snap = await tx.get(rosterRef), data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers) ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
+          const snap = await tx.get(rosterRef);
+          const data = snap.exists ? snap.data() : {};
+          const recycled = Array.isArray(data.recycledNumbers)
+            ? [...data.recycledNumbers].map(Number).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b) : [];
           const assignedSeq = recycled.length > 0 ? recycled.shift() : ((Number(data.lastNumber) || 0) + 1);
-          tx.set(rosterRef, { schoolNum, lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq), recycledNumbers: recycled, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          tx.set(rosterRef, {
+            schoolNum,
+            lastNumber: Math.max(Number(data.lastNumber) || 0, assignedSeq),
+            recycledNumbers: recycled,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
           return { seq: assignedSeq, formatted: String(assignedSeq) };
         });
       }
 
       function applyCardDataToUI(data = {}) {
-        el("public-suspension-box")?.classList.add("hidden-view"); el("card-content-wrap")?.classList.remove("hidden-view");
-        currentDueAmountDzd = getDbCounterValue(data); renderCounterInSettings(data);
-        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length ? data.teacherPins : [data.teacherPin, data.teacherPin2].filter(Boolean);
+        el("public-suspension-box")?.classList.add("hidden-view");
+        el("card-content-wrap")?.classList.remove("hidden-view");
+
+        currentDueAmountDzd = getDbCounterValue(data);
+        renderCounterInSettings(data);
+
+        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
+          ? data.teacherPins
+          : [data.teacherPin, data.teacherPin2].filter(Boolean);
         const teacherKey = `${data.schoolNum || ""}|${pinsList.join(",")}|${data.firstName || ""}|${data.lastName || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
           fetchTeachersListFromDb(data).then((list) => {
             loadedTeachers = list;
-            if (!list.some((t) => t.pin === selectedTeacherPin)) selectedTeacherPin = list[0]?.pin || null;
+            if (!list.some((t) => t.pin === selectedTeacherPin)) {
+              selectedTeacherPin = list[0]?.pin || null;
+            }
             renderTeachersSwitcher(loadedTeachers);
             const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
             renderTeacherCard(active, data);
-            loadMonthlyAttendanceRecords(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
+            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+            loadMonthlyAttendanceRecords(dayVal, data, active);
           });
-        } else loadMonthlyAttendanceRecords(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
+        } else {
+          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
+          loadMonthlyAttendanceRecords(dayVal, data, active);
+        }
 
-        const fullName = data.fullName || data.firstName || "", lastName = data.lastName || "", dob = data.dob || "";
-        setDobDmyFromIso("gear", dob); setDobDmyFromIso("signup", dob);
+        const fullName = data.fullName || data.firstName || "";
+        const lastName = data.lastName || "";
+        const dob = data.dob || "";
+        setDobDmyFromIso("gear", dob);
+        setDobDmyFromIso("signup", dob);
         populateAuthorizedPersons("gear", Array.isArray(data.authorizedPersons) ? data.authorizedPersons : []);
         populateGearSignatures(Array.isArray(data.guardianSignatures) ? data.guardianSignatures : []);
         currentStudentPhotoDataUrl = data.studentPhoto || "";
-        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
+        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
+        setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
 
         if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
         if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pinsList[0] || data.teacherPin || "";
         populateExtraPins("gear-extra-pins-list", pinsList);
         const existingSeq = data.studentNumber ? String(data.studentNumber) : (data.studentNumberFormatted || "");
-        if (el("gear-student-num")) { el("gear-student-num").value = existingSeq; if (!existingSeq && data.schoolNum) previewSchoolStudentNumber("parent-school-num", "gear-student-num"); }
+        if (el("gear-student-num")) {
+          el("gear-student-num").value = existingSeq;
+          if (!existingSeq && data.schoolNum) previewSchoolStudentNumber("parent-school-num", "gear-student-num");
+        }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
         if (el("gear-last-name")) el("gear-last-name").value = lastName;
@@ -1984,56 +2380,96 @@
 
       async function commitPendingDraftIfVerified(user) {
         if (!user || !user.emailVerified || !db) return false;
-        const draft = loadPendingDraft(user.uid); if (!draft) return false;
+        const draft = loadPendingDraft(user.uid);
+        if (!draft) return false;
         await user.getIdToken(true);
-        const nowIso = new Date().toISOString(), schoolNum = toPositiveInt(draft.schoolNum);
-        const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length ? draft.teacherPins.map(toPositiveInt).filter(Boolean) : [toPositiveInt(draft.teacherPin), toPositiveInt(draft.teacherPin2)].filter(Boolean);
+        const nowIso = new Date().toISOString();
+        const schoolNum = toPositiveInt(draft.schoolNum);
+        const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
+          ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
+          : [toPositiveInt(draft.teacherPin), toPositiveInt(draft.teacherPin2)].filter(Boolean);
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
         let studentSeq = 1;
-        if (schoolNum) { try { studentSeq = (await allocateStudentNumber(schoolNum)).seq; } catch (_) {} }
+        if (schoolNum) {
+          try { studentSeq = (await allocateStudentNumber(schoolNum)).seq; } catch (_) {}
+        }
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
-          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin: teacherPins[0] || null, teacherPin2: teacherPins[1] || null, teacherPins,
+          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin, teacherPin2, teacherPins,
           classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
-          rosterCyclesCount: 3, activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso, counterRunning: true, welcomeShown: false,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(), updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          rosterCyclesCount: 3,
+          activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
+          counterRunning: true,
+          welcomeShown: false,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-        clearPendingDraft(); return true;
+        clearPendingDraft();
+        return true;
       }
 
       function subscribeStudentProfile(uid) {
         if (!db || !uid) return;
         if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
-        unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot((snap) => {
-          const raw = snap.exists ? (snap.data() || {}) : {};
-          if (raw.uid && raw.uid !== uid) { auth?.signOut(); return; }
-          currentProfile = raw; renderSessionState();
-        }, () => renderSessionState());
+        unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
+          (snap) => {
+            const raw = snap.exists ? (snap.data() || {}) : {};
+            if (raw.uid && raw.uid !== uid) {
+              auth?.signOut();
+              return;
+            }
+            currentProfile = raw;
+            renderSessionState();
+          },
+          () => { renderSessionState(); }
+        );
       }
 
       async function checkVerificationAndEnter(user, manual = false) {
         if (!user || !auth) return false;
         await user.reload(); currentUser = auth.currentUser;
-        if (!currentUser || !currentUser.emailVerified) { if (manual) setMsg("لم يتم تفعيل البريد الإلكتروني بعد.", true); return false; }
+        if (!currentUser || !currentUser.emailVerified) {
+          if (manual) setMsg("لم يتم تفعيل البريد الإلكتروني بعد.", true);
+          return false;
+        }
         stopVerifyPolling(); await currentUser.getIdToken(true);
         try { await commitPendingDraftIfVerified(currentUser); } catch (err) { if (manual) setMsg(mapAuthErrorMessage(err, false), true); }
         subscribeStudentProfile(currentUser.uid); setMsg(""); renderSessionState(); return true;
       }
 
-      function startVerifyPolling() { stopVerifyPolling(); verifyPollTimer = setInterval(async () => { if (!currentUser || currentUser.emailVerified) { stopVerifyPolling(); return; } try { await checkVerificationAndEnter(currentUser, false); } catch (_) {} }, 5000); }
+      function startVerifyPolling() {
+        stopVerifyPolling();
+        verifyPollTimer = setInterval(async () => {
+          if (!currentUser || currentUser.emailVerified) { stopVerifyPolling(); return; }
+          try { await checkVerificationAndEnter(currentUser, false); } catch (_) {}
+        }, 5000);
+      }
 
       function renderSessionState() {
         if (!currentUser) {
           stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
-          setLedState("unverified"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
+          setLedState("unverified");
+          el("auth-gate-screen").classList.remove("hidden-view");
+          el("app-main-screen").classList.add("hidden-view");
+          el("gate-verify-box").classList.add("hidden-view");
           mountAuthFormsInGate(); return;
         }
         const profile = currentProfile || {};
         if (isAccountSuspendedDoc(profile)) { showAnnualSuspensionScreen(profile); return; }
         applyCardDataToUI(profile);
         if (!currentUser.emailVerified) {
-          setLedState("pending"); el("auth-gate-brand")?.classList.remove("hidden-view"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view");
-          authFormsWrapper.classList.add("hidden-view"); el("gate-verify-box").classList.remove("hidden-view"); startVerifyPolling(); return;
+          setLedState("pending");
+          el("auth-gate-brand")?.classList.remove("hidden-view");
+          el("auth-gate-screen").classList.remove("hidden-view");
+          el("app-main-screen").classList.add("hidden-view");
+          authFormsWrapper.classList.add("hidden-view");
+          el("gate-verify-box").classList.remove("hidden-view");
+          startVerifyPolling(); return;
         }
-        stopVerifyPolling(); setLedState("verified"); el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
+        stopVerifyPolling(); setLedState("verified");
+        el("gate-verify-box").classList.add("hidden-view");
+        el("auth-gate-screen").classList.add("hidden-view");
+        el("app-main-screen").classList.remove("hidden-view");
         showWelcomeOnceIfFirstTime(currentUser.uid, profile);
       }
 
@@ -2046,7 +2482,10 @@
           if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
           currentUser = user || null;
           if (!currentUser) { renderSessionState(); return; }
-          if (currentUser.emailVerified) { await currentUser.getIdToken(true).catch(() => {}); if (loadPendingDraft(currentUser.uid)) await commitPendingDraftIfVerified(currentUser).catch(() => {}); }
+          if (currentUser.emailVerified) {
+            await currentUser.getIdToken(true).catch(() => {});
+            if (loadPendingDraft(currentUser.uid)) await commitPendingDraftIfVerified(currentUser).catch(() => {});
+          }
           renderSessionState();
           if (currentUser.emailVerified) subscribeStudentProfile(currentUser.uid);
         });
@@ -2067,9 +2506,8 @@
 
       el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
         closeRelationPicker();
-        confirmSaveModal?.classList.remove("open");
-        ["gear-unlock-password", "confirm-save-password-input", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
-        modal.classList.remove("open"); setMsg(""); setConfirmSaveMsg("");
+        ["gear-unlock-password", "gear-email-confirm-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
+        modal.classList.remove("open"); setMsg("");
       });
 
       el("gear-unlock-btn")?.addEventListener("click", async () => {
@@ -2078,7 +2516,8 @@
         const btn = el("gear-unlock-btn"); btn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
-          gearUnlockedForSession = true; renderCounterInSettings(currentProfile || {});
+          gearUnlockedForSession = true;
+          renderCounterInSettings(currentProfile || {});
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
@@ -2087,7 +2526,8 @@
       });
 
       el("parent-login-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault(); if (!auth || isAuthBusy) return;
+        e.preventDefault();
+        if (!auth || isAuthBusy) return;
         const email = el("parent-login-email").value.trim(), pass = el("parent-login-password").value;
         isAuthBusy = true; setMsg("جاري تسجيل الدخول...", false);
         try { await auth.signInWithEmailAndPassword(email, pass); modal.classList.remove("open"); setMsg(""); }
@@ -2096,19 +2536,23 @@
       });
 
       el("parent-signup-form")?.addEventListener("submit", async (e) => {
-        e.preventDefault(); if (!auth || !db || isAuthBusy) return;
+        e.preventDefault();
+        if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = toPositiveInt(el("parent-signup-school").value);
         const teacherPins = collectPinsFromForm("parent-signup-pin", "signup-extra-pins-list");
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
         const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
-        if (!schoolNum || !teacherPins[0]) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
+        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
+
         isAuthBusy = true; el("parent-signup-submit").disabled = true; setMsg("جاري إنشاء الحساب...", false);
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const fullName = el("signup-first-name").value.trim();
           savePendingDraft(cred.user.uid, {
-            uid: cred.user.uid, schoolNum, teacherPin: teacherPins[0], teacherPin2: teacherPins[1] || null, teacherPins, classNum: el("signup-class-num").value,
+            uid: cred.user.uid, schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("signup-class-num").value,
             email: cred.user.email || email, guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
             gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
@@ -2117,7 +2561,8 @@
             bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
             diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
             psychNotes: el("signup-psych-notes").value.trim(), sensoryAbilities: el("signup-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("signup"), guardianSignatures: collectSignatures("signup", sigPads.signup1, sigPads.signup2),
+            authorizedPersons: collectAuthorizedPersons("signup"),
+            guardianSignatures: collectSignatures("signup", sigPads.signup1, sigPads.signup2),
             phoneOwner: el("signup-phone-owner").value, phone: el("signup-phone-input").value.trim(),
             whatsappOwner: el("signup-whatsapp-owner").value, whatsapp: el("signup-whatsapp-input").value.trim(),
             emailOwner: el("signup-email-owner").value, homeMaps: (el("signup-home-maps")?.value || "").trim(),
@@ -2130,75 +2575,71 @@
         finally { isAuthBusy = false; el("parent-signup-submit").disabled = false; }
       });
 
-      function validateSettingsBeforePasswordPrompt() {
+      el("parent-save-cloud-btn")?.addEventListener("click", async () => {
+        if (!currentUser || !db) return;
         dobSyncHandlers.gear?.(true);
         const schoolNum = toPositiveInt(el("parent-school-num").value);
         const teacherPins = collectPinsFromForm("parent-teacher-pin", "gear-extra-pins-list");
-        if (!schoolNum || !teacherPins[0]) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return false; }
-        const newPass = el("gear-new-password")?.value || "", newPassConfirm = el("gear-new-password-confirm")?.value || "";
-        if (newPass || newPassConfirm) {
-          if (newPass.length < 6) { setMsg("كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.", true); return false; }
-          if (newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return false; }
-        }
-        setMsg("");
-        return true;
-      }
+        const teacherPin = teacherPins[0] || null;
+        const teacherPin2 = teacherPins[1] || null;
+        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
 
-      el("parent-save-cloud-btn")?.addEventListener("click", () => {
-        if (!currentUser || !db) return;
-        if (!validateSettingsBeforePasswordPrompt()) return;
-        if (el("confirm-save-password-input")) el("confirm-save-password-input").value = "";
-        setConfirmSaveMsg("");
-        confirmSaveModal?.classList.add("open");
-        setTimeout(() => el("confirm-save-password-input")?.focus(), 40);
-      });
-
-      el("cancel-save-password-btn")?.addEventListener("click", () => {
-        if (el("confirm-save-password-input")) el("confirm-save-password-input").value = "";
-        setConfirmSaveMsg("");
-        confirmSaveModal?.classList.remove("open");
-      });
-
-      el("confirm-save-password-btn")?.addEventListener("click", async () => {
-        if (!currentUser || !db) return;
-        const confirmPass = el("confirm-save-password-input")?.value || "";
-        if (!confirmPass) { setConfirmSaveMsg("يرجى إدخال كلمة السر لتأكيد حفظ الإعدادات.", true); return; }
-        if (!validateSettingsBeforePasswordPrompt()) { confirmSaveModal?.classList.remove("open"); return; }
-
-        const schoolNum = toPositiveInt(el("parent-school-num").value);
-        const teacherPins = collectPinsFromForm("parent-teacher-pin", "gear-extra-pins-list");
         const newEmail = (el("gear-account-email")?.value || "").trim();
+        const emailConfirmPass = el("gear-email-confirm-password")?.value || "";
         const emailChanged = Boolean(newEmail && currentUser.email && newEmail.toLowerCase() !== currentUser.email.toLowerCase());
-        const newPass = el("gear-new-password")?.value || "";
 
-        const confirmBtn = el("confirm-save-password-btn"), saveBtn = el("parent-save-cloud-btn");
-        confirmBtn.disabled = true; if (saveBtn) saveBtn.disabled = true;
+        const newPass = el("gear-new-password")?.value || "";
+        const newPassConfirm = el("gear-new-password-confirm")?.value || "";
+        if (newPass || newPassConfirm) {
+          if (newPass.length < 6) { setMsg("كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.", true); return; }
+          if (newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return; }
+        }
+        if (emailChanged && !emailConfirmPass) {
+          setMsg("يرجى إدخال كلمة السر لتأكيد تغيير البريد الإلكتروني.", true);
+          return;
+        }
+
+        const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
-          await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, confirmPass));
-          if (emailChanged) await currentUser.updateEmail(newEmail);
+          if (emailChanged) {
+            await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, emailConfirmPass));
+            await currentUser.updateEmail(newEmail);
+            if (el("gear-email-confirm-password")) el("gear-email-confirm-password").value = "";
+          }
           if (newPass) {
             await currentUser.updatePassword(newPass);
             if (el("gear-new-password")) el("gear-new-password").value = "";
             if (el("gear-new-password-confirm")) el("gear-new-password-confirm").value = "";
           }
+
           await currentUser.getIdToken(true);
-          const prev = currentProfile || {}, prevSchool = toPositiveInt(prev.schoolNum);
+          const prev = currentProfile || {};
+          const prevSchool = toPositiveInt(prev.schoolNum);
           let studentSeq = toPositiveInt(prev.studentNumber ?? prev.studentNumberFormatted);
-          if (!studentSeq || (prevSchool && prevSchool !== schoolNum)) studentSeq = (await allocateStudentNumber(schoolNum)).seq;
-          const fullName = el("gear-first-name").value.trim(), finalEmail = currentUser.email || newEmail || prev.email || "";
+          if (!studentSeq || (prevSchool && prevSchool !== schoolNum)) {
+            studentSeq = (await allocateStudentNumber(schoolNum)).seq;
+          }
+          const fullName = el("gear-first-name").value.trim();
+          const finalEmail = currentUser.email || newEmail || prev.email || "";
           const profileUpdate = {
-            uid: currentUser.uid, email: finalEmail, schoolNum, teacherPin: teacherPins[0], teacherPin2: teacherPins[1] || null, teacherPins,
-            classNum: el("gear-class-num").value, studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
-            studentPhoto: currentStudentPhotoDataUrl, guardianEmail: (el("gear-email-input")?.value || finalEmail).trim(),
-            fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(), gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
+            uid: currentUser.uid, email: finalEmail,
+            schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("gear-class-num").value,
+            studentNumber: studentSeq, studentNumberFormatted: String(studentSeq),
+            studentPhoto: currentStudentPhotoDataUrl,
+            guardianEmail: (el("gear-email-input")?.value || finalEmail).trim(),
+            fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
+            gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
             fatherJob: el("gear-father-job").value.trim(), motherJob: el("gear-mother-job").value.trim(),
-            bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT, diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
+            bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
+            diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
             psychNotes: el("gear-psych-notes").value.trim(), sensoryAbilities: el("gear-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("gear"), guardianSignatures: collectSignatures("gear", sigPads.gear1, sigPads.gear2),
+            authorizedPersons: collectAuthorizedPersons("gear"),
+            guardianSignatures: collectSignatures("gear", sigPads.gear1, sigPads.gear2),
             phoneOwner: el("gear-phone-owner").value, phone: el("gear-phone-input").value.trim(),
             whatsappOwner: el("gear-whatsapp-owner").value, whatsapp: el("gear-whatsapp-input").value.trim(),
-            emailOwner: el("gear-email-owner").value, homeMaps: (el("gear-home-maps")?.value || "").trim(), manualAddress: (el("gear-manual-address")?.value || "").trim(),
+            emailOwner: el("gear-email-owner").value, homeMaps: (el("gear-home-maps")?.value || "").trim(),
+            manualAddress: (el("gear-manual-address")?.value || "").trim(),
             extraContacts: collectExtraContacts(["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"]),
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           };
@@ -2206,22 +2647,24 @@
           currentProfile = { ...prev, ...profileUpdate };
           lastTeacherCacheKey = "";
           applyCardDataToUI(currentProfile);
-          if (el("confirm-save-password-input")) el("confirm-save-password-input").value = "";
-          setConfirmSaveMsg("");
-          confirmSaveModal?.classList.remove("open");
           setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
-        } catch (err) { setConfirmSaveMsg(mapAuthErrorMessage(err, false), true); }
-        finally { confirmBtn.disabled = false; if (saveBtn) saveBtn.disabled = false; }
+        } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        finally { btn.disabled = false; }
       });
 
-      el("parent-logout-btn")?.addEventListener("click", async () => { if (!auth) return; stopVerifyPolling(); gearUnlockedForSession = false; await auth.signOut(); modal.classList.remove("open"); });
+      el("parent-logout-btn")?.addEventListener("click", async () => {
+        if (!auth) return;
+        stopVerifyPolling(); gearUnlockedForSession = false;
+        await auth.signOut(); modal.classList.remove("open");
+      });
       el("gate-check-now-btn")?.addEventListener("click", () => currentUser && checkVerificationAndEnter(currentUser, true));
       el("gate-resend-btn")?.addEventListener("click", () => currentUser && currentUser.sendEmailVerification().then(() => setMsg("تمت إعادة إرسال الرابط.")).catch(() => setMsg("تعذر إرسال الرابط.", true)));
       el("gate-signout-btn")?.addEventListener("click", () => auth && auth.signOut());
       el("send-reset-btn")?.addEventListener("click", async () => {
         const email = el("parent-login-email")?.value.trim();
         if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
-        try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور."); } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
+        try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور."); }
+        catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
       });
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
         const pass = el("delete-account-password")?.value || "";
