@@ -383,10 +383,16 @@
     }
     .auth-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
     .auth-modal-title { margin: 0; font-size: 17px; font-weight: 800; color: var(--navy); flex: 1; }
+    .auth-modal-actions { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .auth-close-btn {
       border: 1px solid var(--border); background: #f4f7fa; color: var(--navy);
       border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
     }
+    .auth-preview-btn {
+      border: 1px solid #5eead4; background: #e6f4f1; color: #0f766e;
+      border-radius: 8px; padding: 6px 11px; font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .auth-preview-btn.active { background: var(--teal); color: #ffffff; border-color: var(--teal); }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
     .tab-btn { padding: 10px 8px; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--navy); font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
     .tab-btn.active { background: var(--navy); color: #ffffff; }
@@ -407,6 +413,24 @@
     .auth-delete-btn { width: 100%; padding: 11px; border: 1px solid #991b1b; border-radius: 10px; background: #dc2626; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .auth-logout-btn { margin-top: 10px; width: 100%; padding: 11px; border: none; border-radius: 10px; background: #475569; color: #ffffff; font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
     .auth-submit-btn:disabled, .auth-delete-btn:disabled, .auth-logout-btn:disabled, .auth-close-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .preview-hero {
+      display: flex; align-items: center; gap: 12px; padding: 12px;
+      border-radius: var(--radius-md); background: #f4f8fc; border: 1px solid #cbd8e6; margin-bottom: 10px;
+    }
+    .preview-avatar {
+      width: 66px; height: 66px; border-radius: 14px; border: 1px solid var(--border);
+      background: #ffffff; overflow: hidden; display: flex; align-items: center; justify-content: center;
+      font-size: 11.5px; font-weight: 800; color: var(--muted); flex-shrink: 0;
+    }
+    .preview-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .preview-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; font-size: 12px; }
+    .preview-kv-box { background: #ffffff; border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; }
+    .preview-kv-label { font-size: 10.5px; font-weight: 700; color: var(--muted); display: block; }
+    .preview-kv-val { font-size: 12.5px; font-weight: 800; color: var(--navy); word-break: break-word; }
+    .preview-sig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+    .preview-sig-box { background: #ffffff; border: 1px solid var(--border); border-radius: 9px; padding: 8px; text-align: center; }
+    .preview-sig-box img { max-width: 100%; max-height: 92px; object-fit: contain; display: block; margin: 4px auto 0; }
 
     .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
@@ -463,7 +487,7 @@
     .maps-guide-hint { font-size: 10px; font-weight: 700; color: #475569; line-height: 1.45; margin-top: 2px; }
 
     @media (max-width: 600px) {
-      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid { grid-template-columns: 1fr !important; }
+      .identity-grid-2, .profile-grid, .profile-grid-2, .four-contacts-grid, .settings-row-inline, .auth-persons-form-grid, .preview-kv-grid { grid-template-columns: 1fr !important; }
       .teacher-contacts-grid { grid-template-columns: repeat(3, 1fr) !important; }
       .blood-compact { width: 100% !important; max-width: 110px; }
       .dob-dmy-wrap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -613,7 +637,10 @@
     <div class="auth-modal-card">
       <div class="auth-modal-head">
         <h2 id="parent-auth-modal-title" class="auth-modal-title">الإعدادات</h2>
-        <button id="close-parent-auth-modal-btn" class="auth-close-btn" type="button">خروج</button>
+        <div class="auth-modal-actions">
+          <button id="gear-preview-account-btn" class="auth-preview-btn hidden-view" type="button">معاينة الحساب</button>
+          <button id="close-parent-auth-modal-btn" class="auth-close-btn" type="button">خروج</button>
+        </div>
       </div>
 
       <div id="parent-session-box" class="hidden-view">
@@ -627,6 +654,66 @@
             </div>
           </div>
           <button id="gear-unlock-btn" type="button" class="auth-submit-btn">فتح الإعدادات</button>
+        </div>
+
+        <div id="account-preview-panel" class="hidden-view">
+          <div class="preview-hero">
+            <div id="preview-student-photo" class="preview-avatar">صورة</div>
+            <div style="min-width:0; flex:1;">
+              <div id="preview-student-name" style="font-size:15px; font-weight:800; color:var(--navy);">—</div>
+              <div id="preview-student-meta" style="font-size:12px; font-weight:700; color:#0f766e; margin-top:2px;">—</div>
+              <div id="preview-student-age" style="font-size:11.5px; font-weight:700; color:var(--muted); margin-top:2px;">—</div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">بيانات التمدرس والهوية</div>
+            <div class="preview-kv-grid">
+              <div class="preview-kv-box"><span class="preview-kv-label">المدرسة</span><span id="preview-school-name" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">المستوى والقسم</span><span id="preview-class-section" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">مكان الولادة</span><span id="preview-birth-place" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">البريد الإلكتروني</span><span id="preview-email" class="preview-kv-val">—</span></div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">الوالدان</div>
+            <div class="preview-kv-grid">
+              <div class="preview-kv-box"><span class="preview-kv-label">الأب</span><span id="preview-father" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">الأم</span><span id="preview-mother" class="preview-kv-val">—</span></div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group medical">
+            <div class="settings-repo-head">البيانات الطبية والنفسية والحسية</div>
+            <div class="preview-kv-grid">
+              <div class="preview-kv-box"><span class="preview-kv-label">فصيلة الدم</span><span id="preview-blood" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">الحساسية</span><span id="preview-allergy" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">الأمراض</span><span id="preview-diseases" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">ملاحظات نفسية / حسية</span><span id="preview-notes" class="preview-kv-val">—</span></div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group authorized">
+            <div class="settings-repo-head">الأشخاص المخولون</div>
+            <div id="preview-authorized-list" class="preview-kv-grid">—</div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">التواصل والعنوان</div>
+            <div class="preview-kv-grid">
+              <div class="preview-kv-box"><span class="preview-kv-label">الهاتف</span><span id="preview-phone" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box"><span class="preview-kv-label">واتساب</span><span id="preview-whatsapp" class="preview-kv-val">—</span></div>
+              <div class="preview-kv-box" style="grid-column:1 / -1;"><span class="preview-kv-label">العنوان</span><span id="preview-address" class="preview-kv-val">—</span></div>
+            </div>
+          </div>
+
+          <div class="settings-repo-group">
+            <div class="settings-repo-head">إمضاء ولي الأمر</div>
+            <div id="preview-signatures-list" class="preview-sig-grid">—</div>
+          </div>
+
+          <button id="preview-back-to-settings-btn" type="button" class="auth-submit-btn">العودة إلى الإعدادات</button>
         </div>
 
         <div id="parent-gear-settings-panel" class="hidden-view">
@@ -1581,16 +1668,112 @@
 
       const modal = el("parent-auth-modal");
       const settingsPanel = el("parent-gear-settings-panel");
+      const previewPanel = el("account-preview-panel");
+      const previewBtn = el("gear-preview-account-btn");
       const unlockBox = el("gear-unlock-box");
       const modalDefaultParent = authFormsWrapper ? authFormsWrapper.parentElement : null;
 
       let gearUnlockedForSession = false;
+      let previewModeActive = false;
       let currentStudentPhotoDataUrl = "";
       let globalCounterConfig = { currentCounterDzd: 0, globalSuspended: false };
       let currentUser = null, currentProfile = null;
       let unsubscribeProfile = null, unsubscribeCounterConfig = null;
       let verifyPollTimer = null, authResolvedOnce = false, isAuthBusy = false;
       let pendingDraftMemory = null, welcomeShownThisSession = false, lastTeacherCacheKey = "";
+
+      function syncModalModeViews() {
+        const isLoggedIn = Boolean(currentUser);
+        el("parent-session-box")?.classList.toggle("hidden-view", !isLoggedIn);
+        authFormsWrapper?.classList.toggle("hidden-view", isLoggedIn);
+        const canPreview = isLoggedIn && gearUnlockedForSession;
+        previewBtn?.classList.toggle("hidden-view", !canPreview);
+        previewBtn?.classList.toggle("active", previewModeActive);
+
+        if (!isLoggedIn) {
+          previewModeActive = false;
+          previewPanel?.classList.add("hidden-view");
+          settingsPanel?.classList.add("hidden-view");
+          unlockBox?.classList.add("hidden-view");
+          if (el("parent-auth-modal-title")) el("parent-auth-modal-title").textContent = "الإعدادات";
+          return;
+        }
+
+        if (!gearUnlockedForSession) {
+          previewModeActive = false;
+          unlockBox?.classList.remove("hidden-view");
+          settingsPanel?.classList.add("hidden-view");
+          previewPanel?.classList.add("hidden-view");
+          if (el("parent-auth-modal-title")) el("parent-auth-modal-title").textContent = "الإعدادات";
+          return;
+        }
+
+        unlockBox?.classList.add("hidden-view");
+        settingsPanel?.classList.toggle("hidden-view", previewModeActive);
+        previewPanel?.classList.toggle("hidden-view", !previewModeActive);
+        if (el("parent-auth-modal-title")) {
+          el("parent-auth-modal-title").textContent = previewModeActive ? "معاينة الحساب" : "الإعدادات";
+        }
+      }
+
+      function renderAccountPreview() {
+        const prev = currentProfile || {};
+        const firstName = (el("gear-first-name")?.value || prev.firstName || prev.fullName || "").trim();
+        const lastName = (el("gear-last-name")?.value || prev.lastName || "").trim();
+        const fullDisplay = [firstName, lastName].filter(Boolean).join(" ").trim() || "—";
+        const genderLabel = (el("gear-gender")?.value || prev.gender) === "female" ? "تلميذة" : "تلميذ";
+        const dob = el("gear-dob")?.value || prev.dob || "";
+        const sections = collectSections("gear-class-section", "gear-class-sections-extra").all;
+        const level = el("gear-class-num")?.value || prev.classNum || "—";
+        const schoolName = (el("gear-school-name-view")?.value || prev.schoolName || "").trim();
+        const schoolNum = (el("parent-school-num")?.value || prev.schoolNum || "").trim();
+        const photo = currentStudentPhotoDataUrl || prev.studentPhoto || "";
+
+        if (el("preview-student-photo")) {
+          el("preview-student-photo").innerHTML = photo ? `<img src="${escapeHtml(photo)}" alt="صورة التلميذ" />` : "صورة";
+        }
+        if (el("preview-student-name")) el("preview-student-name").textContent = fullDisplay;
+        if (el("preview-student-meta")) el("preview-student-meta").textContent = `${genderLabel} • ${level}${sections.length ? " (" + sections.join("، ") + ")" : ""}`;
+        if (el("preview-student-age")) el("preview-student-age").textContent = dob ? `تاريخ الميلاد: ${dob} — العمر: ${calculateAgeText(dob)}` : "تاريخ الميلاد: —";
+
+        if (el("preview-school-name")) el("preview-school-name").textContent = schoolName || (schoolNum ? `مدرسة رقم ${schoolNum}` : "—");
+        if (el("preview-class-section")) el("preview-class-section").textContent = `${level}${sections.length ? " / " + sections.join("، ") : ""}`;
+        if (el("preview-birth-place")) el("preview-birth-place").textContent = (el("gear-birth-place")?.value || prev.birthPlace || "").trim() || "—";
+        if (el("preview-email")) el("preview-email").textContent = (el("gear-account-email")?.value || currentUser?.email || prev.email || "").trim() || "—";
+
+        const fatherName = (el("gear-father-name")?.value || prev.fatherName || "").trim();
+        const fatherJob = (el("gear-father-job")?.value || prev.fatherJob || "").trim();
+        const motherName = [el("gear-mother-first")?.value || prev.motherFirstName || "", el("gear-mother-last")?.value || prev.motherLastName || ""].join(" ").trim();
+        const motherJob = (el("gear-mother-job")?.value || prev.motherJob || "").trim();
+        if (el("preview-father")) el("preview-father").textContent = [fatherName, fatherJob].filter(Boolean).join(" — ") || "—";
+        if (el("preview-mother")) el("preview-mother").textContent = [motherName, motherJob].filter(Boolean).join(" — ") || "—";
+
+        if (el("preview-blood")) el("preview-blood").textContent = el("gear-blood-type")?.value || prev.bloodType || "—";
+        if (el("preview-allergy")) el("preview-allergy").textContent = (el("gear-allergy")?.value || prev.allergy || DEFAULT_MEDICAL_TEXT).trim();
+        if (el("preview-diseases")) el("preview-diseases").textContent = (el("gear-diseases")?.value || prev.diseases || DEFAULT_MEDICAL_TEXT).trim();
+        const notes = [(el("gear-psych-notes")?.value || prev.psychNotes || "").trim(), (el("gear-sensory-abilities")?.value || prev.sensoryAbilities || "").trim()].filter(Boolean).join(" | ");
+        if (el("preview-notes")) el("preview-notes").textContent = notes || "—";
+
+        const authPersons = collectAuthorizedPersons("gear");
+        if (el("preview-authorized-list")) {
+          el("preview-authorized-list").innerHTML = authPersons.length
+            ? authPersons.map((p, idx) => `<div class="preview-kv-box"><span class="preview-kv-label">مخول ${idx + 1} (${escapeHtml(p.relation || "—")})</span><span class="preview-kv-val">${escapeHtml(p.fullName || "—")}${p.nationalIdLast4 ? " • " + escapeHtml(p.nationalIdLast4) : ""}${p.phone ? " • " + escapeHtml(p.phone) : ""}</span></div>`).join("")
+            : '<div class="preview-kv-box" style="grid-column:1 / -1;"><span class="preview-kv-val">—</span></div>';
+        }
+
+        if (el("preview-phone")) el("preview-phone").textContent = (el("gear-phone-input")?.value || prev.phone || "").trim() || "—";
+        if (el("preview-whatsapp")) el("preview-whatsapp").textContent = (el("gear-whatsapp-input")?.value || prev.whatsapp || "").trim() || "—";
+        const addr = [(el("gear-manual-address")?.value || prev.manualAddress || "").trim(), (el("gear-home-maps")?.value || prev.homeMaps || "").trim()].filter(Boolean).join(" — ");
+        if (el("preview-address")) el("preview-address").textContent = addr || "—";
+
+        const sigs = collectSignatures("gear", sigPads.gear1, sigPads.gear2);
+        const sigSource = sigs.length ? sigs : (Array.isArray(prev.guardianSignatures) ? prev.guardianSignatures : []);
+        if (el("preview-signatures-list")) {
+          el("preview-signatures-list").innerHTML = sigSource.length
+            ? sigSource.map((s) => `<div class="preview-sig-box"><span class="preview-kv-label">${s.owner === "mother" ? "الأم" : "الأب"}</span><img src="${escapeHtml(s.image)}" alt="إمضاء ولي الأمر" /></div>`).join("")
+            : '<div class="preview-sig-box"><span class="preview-kv-val">لا يوجد إمضاء مسجل</span></div>';
+        }
+      }
 
       function normalizeCounterConfig(data = {}) {
         const rawCounter = data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd;
@@ -2267,10 +2450,10 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherId = null;
+          stopVerifyPolling(); gearUnlockedForSession = false; previewModeActive = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherId = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
-          mountAuthFormsInGate(); return;
+          mountAuthFormsInGate(); syncModalModeViews(); return;
         }
         const profile = currentProfile || {};
         if (isAccountSuspendedDoc(profile)) { showAnnualSuspensionScreen(profile); return; }
@@ -2307,18 +2490,37 @@
 
       el("top-gear-settings-btn")?.addEventListener("click", () => {
         restoreAuthFormsToModal();
-        el("parent-session-box").classList.toggle("hidden-view", !currentUser);
-        authFormsWrapper.classList.toggle("hidden-view", Boolean(currentUser));
-        if (currentUser) {
-          unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
-          settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
-          if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
+        previewModeActive = false;
+        syncModalModeViews();
+        if (currentUser && gearUnlockedForSession) {
+          autoGrowTextareas();
+          setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
         }
         setMsg(""); modal.classList.add("open");
       });
 
+      previewBtn?.addEventListener("click", () => {
+        if (!currentUser || !gearUnlockedForSession) return;
+        previewModeActive = !previewModeActive;
+        if (previewModeActive) renderAccountPreview();
+        syncModalModeViews();
+        if (!previewModeActive) {
+          autoGrowTextareas();
+          setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
+        }
+      });
+
+      el("preview-back-to-settings-btn")?.addEventListener("click", () => {
+        previewModeActive = false;
+        syncModalModeViews();
+        autoGrowTextareas();
+        setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
+      });
+
       el("close-parent-auth-modal-btn")?.addEventListener("click", () => {
         closeRelationPicker();
+        previewModeActive = false;
+        syncModalModeViews();
         ["gear-unlock-password", "delete-account-password", "parent-login-password", "gear-new-password", "gear-new-password-confirm"].forEach((id) => { if (el(id)) el(id).value = ""; });
         modal.classList.remove("open"); setMsg("");
       });
@@ -2333,7 +2535,8 @@
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           gearUnlockedForSession = true;
-          unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
+          previewModeActive = false;
+          syncModalModeViews();
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
@@ -2462,7 +2665,7 @@
 
       el("parent-logout-btn")?.addEventListener("click", async () => {
         if (!auth) return;
-        stopVerifyPolling(); gearUnlockedForSession = false;
+        stopVerifyPolling(); gearUnlockedForSession = false; previewModeActive = false;
         await auth.signOut(); modal.classList.remove("open");
       });
       el("gate-check-now-btn")?.addEventListener("click", () => currentUser && checkVerificationAndEnter(currentUser, true));
@@ -2485,7 +2688,7 @@
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
-          clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
+          clearPendingDraft(); gearUnlockedForSession = false; previewModeActive = false; currentUser = null; currentProfile = null;
           modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { delBtn.disabled = false; }
