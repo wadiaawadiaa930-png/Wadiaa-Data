@@ -261,6 +261,37 @@
 
     .remove-slot-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
 
+    .section-field-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 0 0 4px 0; margin-inline-start: var(--label-lead);
+    }
+    .section-field-head label { margin: 0 !important; }
+    .section-row-inline {
+      display: flex; align-items: center; gap: 6px; width: 100%;
+    }
+    .section-row-inline input {
+      flex: 1 1 auto; min-width: 0;
+    }
+    .section-plus-btn {
+      flex-shrink: 0; width: var(--field-h); height: var(--field-h);
+      border-radius: var(--radius-sm); border: 1px solid #5eead4;
+      background: #f0fdf9; color: #0f766e;
+      font-family: inherit; font-size: 20px; font-weight: 800; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .section-plus-btn:hover { background: #ccfbf1; border-color: var(--teal); }
+    .section-extras-list {
+      display: flex; flex-direction: column; gap: 6px; margin-top: 6px;
+    }
+    .section-extra-row {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-extra-row input {
+      flex: 1 1 auto; min-width: 0; height: 36px !important;
+      padding: 6px 10px !important; font-size: 12px !important;
+    }
+
     .dob-dmy-wrap {
       display: grid; grid-template-columns: 1fr 1fr 1.35fr auto; gap: 6px; align-items: center; direction: ltr;
     }
@@ -649,8 +680,15 @@
               </select>
             </div>
             <div class="auth-field" style="margin-bottom:0;">
-              <label for="gear-class-section">القسم</label>
-              <input id="gear-class-section" type="text" placeholder="" />
+              <div class="section-field-head">
+                <label for="gear-class-section">القسم</label>
+                <span class="field-note-inline">يمكن إضافة أقسام أخرى</span>
+              </div>
+              <div class="section-row-inline">
+                <input id="gear-class-section" type="text" placeholder="مثال: 1 أو أ" />
+                <button type="button" class="section-plus-btn" data-add-section="gear-class-sections-extra" title="إضافة قسم آخر" aria-label="إضافة قسم آخر">+</button>
+              </div>
+              <div id="gear-class-sections-extra" class="section-extras-list"></div>
             </div>
           </div>
 
@@ -928,8 +966,15 @@
               </select>
             </div>
             <div class="auth-field" style="margin-bottom:0;">
-              <label for="signup-class-section">القسم</label>
-              <input id="signup-class-section" type="text" placeholder="" />
+              <div class="section-field-head">
+                <label for="signup-class-section">القسم</label>
+                <span class="field-note-inline">يمكن إضافة أقسام أخرى</span>
+              </div>
+              <div class="section-row-inline">
+                <input id="signup-class-section" type="text" placeholder="مثال: 1 أو أ" />
+                <button type="button" class="section-plus-btn" data-add-section="signup-class-sections-extra" title="إضافة قسم آخر" aria-label="إضافة قسم آخر">+</button>
+              </div>
+              <div id="signup-class-sections-extra" class="section-extras-list"></div>
             </div>
           </div>
 
@@ -1194,6 +1239,63 @@
         "زوجة الخال", "زوجة العم", "ابن العم", "ابن الخال",
         "قريب عائلة", "مرافق معتمد"
       ];
+
+      function createExtraSectionRow(value = "") {
+        const row = document.createElement("div");
+        row.className = "section-extra-row";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = value;
+        inp.placeholder = "قسم إضافي (مثال: ب أو 2)";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "remove-slot-btn";
+        delBtn.textContent = "×";
+        delBtn.title = "حذف القسم";
+        delBtn.addEventListener("click", () => row.remove());
+        row.append(inp, delBtn);
+        return row;
+      }
+
+      function collectSections(primaryInputId, extrasContainerId) {
+        const primary = (el(primaryInputId)?.value || "").trim();
+        const extras = [];
+        el(extrasContainerId)?.querySelectorAll(".section-extra-row input").forEach((inp) => {
+          const val = (inp.value || "").trim();
+          if (val) extras.push(val);
+        });
+        const merged = [];
+        [primary, ...extras].forEach((val) => {
+          if (val && !merged.includes(val)) merged.push(val);
+        });
+        return {
+          primary: merged[0] || primary || "",
+          all: merged
+        };
+      }
+
+      function populateSections(primaryInputId, extrasContainerId, primaryValue = "", listValues = []) {
+        const extrasWrap = el(extrasContainerId);
+        if (extrasWrap) extrasWrap.innerHTML = "";
+        const normalized = [];
+        const rawList = Array.isArray(listValues) ? listValues : [];
+        if (primaryValue) normalized.push(String(primaryValue).trim());
+        rawList.forEach((v) => {
+          const clean = String(v || "").trim();
+          if (clean && !normalized.includes(clean)) normalized.push(clean);
+        });
+        if (el(primaryInputId)) el(primaryInputId).value = normalized[0] || "";
+        normalized.slice(1).forEach((val) => extrasWrap?.appendChild(createExtraSectionRow(val)));
+      }
+
+      document.querySelectorAll("[data-add-section]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.addSection;
+          const row = createExtraSectionRow("");
+          el(targetId)?.appendChild(row);
+          row.querySelector("input")?.focus();
+        });
+      });
 
       function toPositiveInt(val) {
         const digits = String(val ?? "").replace(/\D/g, "");
@@ -2252,7 +2354,7 @@
           el("gear-student-num").value = seqVal ? String(seqVal) : "";
         }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
-        if (el("gear-class-section")) el("gear-class-section").value = data.classSection || data.section || "";
+        populateSections("gear-class-section", "gear-class-sections-extra", data.classSection || data.section || "", data.classSections || []);
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
         if (el("gear-last-name")) el("gear-last-name").value = lastName;
         if (el("gear-gender")) el("gear-gender").value = data.gender === "female" ? "female" : "male";
@@ -2297,6 +2399,7 @@
             studentFormatted = alloc.formatted;
           } catch (_) {}
         }
+        const sectionsList = Array.isArray(draft.classSections) ? draft.classSections : (draft.classSection ? [draft.classSection] : []);
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
           ...draft,
           uid: user.uid,
@@ -2304,7 +2407,8 @@
           schoolNum,
           schoolName,
           classNum: draft.classNum || STUDY_LEVELS[0],
-          classSection: String(draft.classSection || "").trim(),
+          classSection: String(draft.classSection || sectionsList[0] || "").trim(),
+          classSections: sectionsList,
           studentNumber: studentSeq,
           studentNumberFormatted: studentFormatted,
           lastCounterDzd: staticCounter,
@@ -2453,12 +2557,14 @@
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const fullName = el("signup-first-name").value.trim();
           const schoolName = await fetchSchoolNameByNum(schoolNum);
+          const signupSections = collectSections("signup-class-section", "signup-class-sections-extra");
           savePendingDraft(cred.user.uid, {
             uid: cred.user.uid,
             schoolNum,
             schoolName,
             classNum: el("signup-class-num").value,
-            classSection: (el("signup-class-section")?.value || "").trim(),
+            classSection: signupSections.primary,
+            classSections: signupSections.all,
             email: cred.user.email || email,
             guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
@@ -2529,13 +2635,15 @@
           if (el("gear-school-name-view")) el("gear-school-name-view").value = schoolName || "غير محدد";
 
           const fullName = el("gear-first-name").value.trim();
+          const gearSections = collectSections("gear-class-section", "gear-class-sections-extra");
           const profileUpdate = {
             uid: currentUser.uid,
             email: nextEmail || currentUser.email || prev.email || "",
             schoolNum,
             schoolName,
             classNum: el("gear-class-num").value,
-            classSection: (el("gear-class-section")?.value || "").trim(),
+            classSection: gearSections.primary,
+            classSections: gearSections.all,
             studentNumber: studentSeq,
             studentNumberFormatted: studentFormatted,
             studentPhoto: currentStudentPhotoDataUrl,
