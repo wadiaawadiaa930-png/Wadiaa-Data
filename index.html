@@ -469,6 +469,18 @@
       cursor: default !important;
       user-select: none;
     }
+    /* إزالة أي خطوط أو شرطات داخلية زائدة في الحساسية والأمراض أثناء المعاينة */
+    .preview-readonly #ro-allergy,
+    .preview-readonly #ro-diseases {
+      resize: none !important;
+      overflow: hidden !important;
+      height: var(--field-h) !important;
+      min-height: var(--field-h) !important;
+      line-height: 22px !important;
+      white-space: nowrap !important;
+      text-overflow: ellipsis !important;
+      background-image: none !important;
+    }
     .preview-readonly .section-plus-btn,
     .preview-readonly .relation-picker-btn,
     .preview-readonly .remove-slot-btn {
@@ -1431,6 +1443,12 @@
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) ? clean : "";
       }
 
+      function cleanPreviewMedicalText(val) {
+        const txt = String(val || "").replace(/[\r\n]+/g, " ").trim();
+        if (!txt || /^[-–—]+$/.test(txt)) return "";
+        return txt;
+      }
+
       function ensureCreatorOwnership(profile = {}, user = null) {
         if (!user || !user.uid) return false;
         const creatorUid = String(profile.creatorUid || profile.uid || "").trim();
@@ -1998,10 +2016,10 @@
         if (el("ro-mother-job")) el("ro-mother-job").value = (el("gear-mother-job")?.value || prev.motherJob || "").trim() || "—";
 
         if (el("ro-blood-type")) el("ro-blood-type").value = (el("gear-blood-type")?.value || prev.bloodType || "").trim() || "—";
-        if (el("ro-allergy")) el("ro-allergy").value = (el("gear-allergy")?.value || prev.allergy || DEFAULT_MEDICAL_TEXT).trim();
-        if (el("ro-diseases")) el("ro-diseases").value = (el("gear-diseases")?.value || prev.diseases || DEFAULT_MEDICAL_TEXT).trim();
-        if (el("ro-psych-notes")) el("ro-psych-notes").value = (el("gear-psych-notes")?.value || prev.psychNotes || "").trim() || "—";
-        if (el("ro-sensory")) el("ro-sensory").value = (el("gear-sensory-abilities")?.value || prev.sensoryAbilities || "").trim() || "—";
+        if (el("ro-allergy")) el("ro-allergy").value = cleanPreviewMedicalText(el("gear-allergy")?.value || prev.allergy || DEFAULT_MEDICAL_TEXT);
+        if (el("ro-diseases")) el("ro-diseases").value = cleanPreviewMedicalText(el("gear-diseases")?.value || prev.diseases || DEFAULT_MEDICAL_TEXT);
+        if (el("ro-psych-notes")) el("ro-psych-notes").value = cleanPreviewMedicalText(el("gear-psych-notes")?.value || prev.psychNotes || "");
+        if (el("ro-sensory")) el("ro-sensory").value = cleanPreviewMedicalText(el("gear-sensory-abilities")?.value || prev.sensoryAbilities || "");
 
         const authPersons = collectAuthorizedPersons("gear");
         const items = [0, 1].map((idx) => authPersons[idx] || null);
@@ -2391,7 +2409,7 @@
         if (hiddenEl) hiddenEl.value = isoDate || "";
         const match = String(isoDate || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (match) { if (yearEl) yearEl.value = match[1]; if (monthEl) monthEl.value = match[2]; if (dayEl) dayEl.value = match[3]; }
-        else { if (yearEl) yearEl.value = ""; if (monthEl) monthEl.value = ""; if (dayEl) dayEl.value = ""; }
+        else { if (yearEl) yearEl.value = ""; if (monthEl) yearEl.value = ""; if (dayEl) dayEl.value = ""; }
       }
       bindDobDmyGroup("gear");
       bindDobDmyGroup("signup");
