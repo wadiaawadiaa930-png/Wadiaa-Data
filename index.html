@@ -457,6 +457,33 @@
     .signature-card img { width: 100%; max-height: 98px; object-fit: contain; cursor: pointer; }
     .signature-card-caption { font-size: 11.5px; font-weight: 800; color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
 
+    /* تجميد خانات المعاينة مع إبقاء الروابط والأيقونات مفعّلة */
+    .preview-readonly input,
+    .preview-readonly textarea,
+    .preview-readonly select,
+    .preview-readonly .dob-dmy-input,
+    .preview-readonly .dob-box {
+      pointer-events: none;
+      background: #f1f5f9 !important;
+      color: #334155 !important;
+      cursor: default !important;
+      user-select: none;
+    }
+    .preview-readonly .section-plus-btn,
+    .preview-readonly .relation-picker-btn,
+    .preview-readonly .remove-slot-btn {
+      pointer-events: none;
+      opacity: 0.45;
+      cursor: default !important;
+    }
+    .preview-readonly a,
+    .preview-readonly .social-icon-btn:not(.disabled),
+    .preview-readonly .signature-card img,
+    .preview-readonly #preview-back-to-settings-btn {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
     .profile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; min-width: 0; align-items: end; }
     .profile-grid > div, .profile-grid > input, .profile-grid-2 > div, .profile-grid-2 > input { min-width: 0; width: 100%; }
@@ -683,7 +710,7 @@
         </div>
 
         <!-- واجهة معاينة الحساب المأخوذة مباشرة من تطبيق إدارة المدرسة -->
-        <div id="account-preview-panel" class="hidden-view">
+        <div id="account-preview-panel" class="preview-readonly hidden-view">
           <div id="ro-role-header" class="student-card-role-header">بطاقة تلميذ</div>
 
           <div class="identity-photo-row">
@@ -694,16 +721,16 @@
             <section class="ro-identity-strip">
               <span class="card-section-title">هوية التلميذ</span>
               <div class="identity-grid-2">
-                <div class="identity-field"><label>الاسم</label><input id="ro-first-name" type="text" readonly tabindex="-1" /></div>
-                <div class="identity-field"><label>اللقب</label><input id="ro-last-name" type="text" readonly tabindex="-1" /></div>
+                <div class="identity-field"><label>الاسم</label><input id="ro-first-name" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
+                <div class="identity-field"><label>اللقب</label><input id="ro-last-name" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
                 <div class="identity-field">
                   <span class="dob-outside-label">تاريخ الميلاد</span>
                   <div class="dob-box">
-                    <input id="ro-birth-date" type="text" dir="ltr" readonly tabindex="-1" />
+                    <input id="ro-birth-date" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" />
                     <span id="ro-age-pill" class="age-pill">—</span>
                   </div>
                 </div>
-                <div class="identity-field"><label>مكان الولادة</label><input id="ro-birth-place" type="text" readonly tabindex="-1" /></div>
+                <div class="identity-field"><label>مكان الولادة</label><input id="ro-birth-place" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
               </div>
             </section>
           </div>
@@ -713,13 +740,13 @@
           <section class="parents-strip">
             <span class="card-section-title">بيانات الوالدين</span>
             <div class="parents-grid-3">
-              <div class="parent-field"><label>اسم الأب</label><input id="ro-father-name" type="text" readonly tabindex="-1" /></div>
-              <div class="parent-field"><label>اسم الأم</label><input id="ro-mother-first" type="text" readonly tabindex="-1" /></div>
-              <div class="parent-field"><label>لقب الأم</label><input id="ro-mother-last" type="text" readonly tabindex="-1" /></div>
+              <div class="parent-field"><label>اسم الأب</label><input id="ro-father-name" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
+              <div class="parent-field"><label>اسم الأم</label><input id="ro-mother-first" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
+              <div class="parent-field"><label>لقب الأم</label><input id="ro-mother-last" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
             </div>
             <div class="parents-grid-2">
-              <div class="parent-field"><label>وظيفة الأب</label><input id="ro-father-job" type="text" readonly tabindex="-1" /></div>
-              <div class="parent-field"><label>وظيفة الأم</label><input id="ro-mother-job" type="text" readonly tabindex="-1" /></div>
+              <div class="parent-field"><label>وظيفة الأب</label><input id="ro-father-job" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
+              <div class="parent-field"><label>وظيفة الأم</label><input id="ro-mother-job" type="text" readonly tabindex="-1" aria-readonly="true" /></div>
             </div>
           </section>
 
@@ -728,13 +755,13 @@
           <section class="medical-strip">
             <span class="card-section-title">البيانات الطبية والنفسية والحسية</span>
             <div class="medical-grid-top">
-              <div class="med-field"><label>فصيلة الدم</label><input id="ro-blood-type" class="blood-compact" type="text" dir="ltr" readonly tabindex="-1" /></div>
-              <div class="med-field"><label>الحساسية</label><textarea id="ro-allergy" rows="1" readonly tabindex="-1"></textarea></div>
-              <div class="med-field"><label>الأمراض</label><textarea id="ro-diseases" rows="1" readonly tabindex="-1"></textarea></div>
+              <div class="med-field"><label>فصيلة الدم</label><input id="ro-blood-type" class="blood-compact" type="text" dir="ltr" readonly tabindex="-1" aria-readonly="true" /></div>
+              <div class="med-field"><label>الحساسية</label><textarea id="ro-allergy" rows="1" readonly tabindex="-1" aria-readonly="true"></textarea></div>
+              <div class="med-field"><label>الأمراض</label><textarea id="ro-diseases" rows="1" readonly tabindex="-1" aria-readonly="true"></textarea></div>
             </div>
             <div class="medical-grid-bottom">
-              <div class="med-field"><label>الملاحظات النفسية</label><textarea id="ro-psych-notes" rows="1" readonly tabindex="-1"></textarea></div>
-              <div class="med-field"><label>القدرات الحسية</label><textarea id="ro-sensory" rows="1" readonly tabindex="-1"></textarea></div>
+              <div class="med-field"><label>الملاحظات النفسية</label><textarea id="ro-psych-notes" rows="1" readonly tabindex="-1" aria-readonly="true"></textarea></div>
+              <div class="med-field"><label>القدرات الحسية</label><textarea id="ro-sensory" rows="1" readonly tabindex="-1" aria-readonly="true"></textarea></div>
             </div>
           </section>
 
@@ -1399,6 +1426,11 @@
         return String(v || "").replace(/[^0-9]/g, "");
       }
 
+      function sanitizeSafeEmail(val) {
+        const clean = normalizeEmail(val);
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) ? clean : "";
+      }
+
       function ensureCreatorOwnership(profile = {}, user = null) {
         if (!user || !user.uid) return false;
         const creatorUid = String(profile.creatorUid || profile.uid || "").trim();
@@ -1511,16 +1543,12 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
-      function buildParentMessageObject(profile = {}, teacher = {}) {
-        const firstName = String(profile.firstName || profile.fullName || "").trim();
-        const lastName = String(profile.lastName || "").trim();
-        const sender = "ولي الأمر";
-        const subject = `${sender} — ${firstName} ${lastName}`.trim();
-        const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
-        const cleanMail = String(teacher.email || "").trim();
+      function buildParentMessageObject(teacher = {}) {
+        const cleanWa = cleanDigits(teacher.whatsapp || teacher.phone || "");
+        const cleanMail = sanitizeSafeEmail(teacher.email || "");
         return {
-          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
-          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
+          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}` : "",
+          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}` : ""
         };
       }
 
@@ -1589,17 +1617,17 @@
             selectedTeacherId = btn.dataset.selectTeacher;
             renderTeachersSwitcher(loadedTeachers);
             const activeTeacher = loadedTeachers.find((x) => x.id === selectedTeacherId) || loadedTeachers[0];
-            renderTeacherCard(activeTeacher, currentProfile || {});
+            renderTeacherCard(activeTeacher);
             loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), currentProfile || {});
           });
         });
       }
 
-      function renderTeacherCard(teacher, profile = {}) {
+      function renderTeacherCard(teacher) {
         const safeTeacher = teacher || { found: false };
         if (el("teacher-first-name-view")) el("teacher-first-name-view").value = safeTeacher.firstName || "—";
         if (el("teacher-last-name-view")) el("teacher-last-name-view").value = safeTeacher.lastName || "—";
-        const msgObj = buildParentMessageObject(profile, safeTeacher);
+        const msgObj = buildParentMessageObject(safeTeacher);
         const cleanPhone = String(safeTeacher.phone || "").replace(/[^+\d]/g, "");
         setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
         setContactLink("teacher-wa-link", msgObj.whatsappUrl, Boolean(msgObj.whatsappUrl));
@@ -1755,7 +1783,7 @@
         }
         const s = String(val || "").trim();
         if (!s) return "";
-        if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s) || /^https?:\/\//i.test(s) || s.startsWith("blob:")) return s;
+        if (/^data:image\/(?:png|jpeg|jpg|webp);base64,/i.test(s) || /^https?:\/\//i.test(s) || s.startsWith("blob:")) return s;
         const compact = s.replace(/\s+/g, "");
         return /^[A-Za-z0-9+/=]{20,}$/.test(compact) ? `data:image/png;base64,${compact}` : "";
       }
@@ -1821,10 +1849,10 @@
         el("ro-photo-placeholder")?.classList.remove("hidden-view");
       });
 
-      function createContactTileHtml({ type, label, value, owner, href, isDisabled = false }) {
+      function createContactTileHtml({ type, label, owner, href, isDisabled = false }) {
         const isMother = String(owner || "father").toLowerCase() === "mother";
         const ownerText = owner === "home" ? "المنزل" : (isMother ? "أم" : "أب");
-        const targetAttr = (type === "whatsapp" || type === "maps") ? `target="_blank" rel="noopener noreferrer"` : "";
+        const targetAttr = (type === "whatsapp" || type === "maps") ? `target="_blank" rel="noopener noreferrer"` : `rel="nofollow"`;
         return `
           <a class="social-icon-btn ${isDisabled ? "disabled" : ""}"
              href="${isDisabled ? "#" : escapeHtml(href)}" ${targetAttr}>
@@ -1835,46 +1863,99 @@
         `;
       }
 
-      function renderStudentContactTiles(student, schoolName = "") {
+      function renderStudentContactTiles(student) {
         const grid = el("ro-social-grid");
         if (!grid) return;
-        const prefix = `إدارة المدرسة: ${String(schoolName || "").trim() || "—"}`;
-        const isFemale = student.gender === "female";
-        const roleLabel = isFemale ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
-        const fullName = [student.firstName, student.lastName].filter(Boolean).join(" ").trim() || "—";
-        const waMsg = encodeURIComponent(`${prefix}\n${roleLabel}: ${fullName}\n \n  `);
-        const mailSubject = encodeURIComponent(`المدرسة: ${String(schoolName || "").trim() || "—"}`);
-        const mailBody = encodeURIComponent(`${roleLabel}: ${fullName}\n \n  `);
         const mapsUrl = buildMapsUrl(student.homeMaps, student.manualAddress);
         const extraContacts = Array.isArray(student.extraContacts) ? student.extraContacts : [];
-
         const tiles = [];
+
+        const phoneClean = String(student.phone || "").replace(/[^+\d]/g, "");
         tiles.push(createContactTileHtml({
-          type: "phone", label: "Téléphone", value: student.phone, owner: student.phoneOwner,
-          href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "", isDisabled: !student.phone
+          type: "phone", label: "Téléphone", owner: student.phoneOwner,
+          href: phoneClean ? `tel:${phoneClean}` : "", isDisabled: !phoneClean
         }));
         extraContacts.filter((c) => c.type === "phone").forEach((c) => {
-          tiles.push(createContactTileHtml({ type: "phone", label: "Téléphone", value: c.value, owner: c.owner, href: `tel:${String(c.value).replace(/[^+\d]/g, "")}` }));
+          const extraPhone = String(c.value || "").replace(/[^+\d]/g, "");
+          tiles.push(createContactTileHtml({
+            type: "phone", label: "Téléphone", owner: c.owner,
+            href: extraPhone ? `tel:${extraPhone}` : "", isDisabled: !extraPhone
+          }));
         });
 
+        const waClean = cleanDigits(student.whatsapp);
         tiles.push(createContactTileHtml({
-          type: "whatsapp", label: "WhatsApp", value: student.whatsapp, owner: student.whatsappOwner,
-          href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${waMsg}` : "", isDisabled: !student.whatsapp
+          type: "whatsapp", label: "WhatsApp", owner: student.whatsappOwner,
+          href: waClean ? `https://wa.me/${waClean}` : "", isDisabled: !waClean
         }));
         extraContacts.filter((c) => c.type === "whatsapp").forEach((c) => {
-          tiles.push(createContactTileHtml({ type: "whatsapp", label: "WhatsApp", value: c.value, owner: c.owner, href: `https://wa.me/${cleanDigits(c.value)}?text=${waMsg}` }));
+          const extraWa = cleanDigits(c.value);
+          tiles.push(createContactTileHtml({
+            type: "whatsapp", label: "WhatsApp", owner: c.owner,
+            href: extraWa ? `https://wa.me/${extraWa}` : "", isDisabled: !extraWa
+          }));
         });
 
+        const mailClean = sanitizeSafeEmail(student.email);
         tiles.push(createContactTileHtml({
-          type: "email", label: "Gmail", value: student.email, owner: student.emailOwner,
-          href: student.email ? `mailto:${student.email}?subject=${mailSubject}&body=${mailBody}` : "", isDisabled: !student.email
+          type: "email", label: "Gmail", owner: student.emailOwner,
+          href: mailClean ? `mailto:${encodeURIComponent(mailClean)}` : "", isDisabled: !mailClean
         }));
         extraContacts.filter((c) => c.type === "email").forEach((c) => {
-          tiles.push(createContactTileHtml({ type: "email", label: "Gmail", value: c.value, owner: c.owner, href: `mailto:${c.value}?subject=${mailSubject}&body=${mailBody}` }));
+          const extraMail = sanitizeSafeEmail(c.value);
+          tiles.push(createContactTileHtml({
+            type: "email", label: "Gmail", owner: c.owner,
+            href: extraMail ? `mailto:${encodeURIComponent(extraMail)}` : "", isDisabled: !extraMail
+          }));
         });
 
-        tiles.push(createContactTileHtml({ type: "maps", label: "Google Maps", value: mapsUrl, owner: "home", href: mapsUrl, isDisabled: !mapsUrl }));
+        tiles.push(createContactTileHtml({ type: "maps", label: "Google Maps", owner: "home", href: mapsUrl, isDisabled: !mapsUrl }));
         grid.innerHTML = tiles.join("");
+      }
+
+      function freezeAccountPreview(container) {
+        if (!container) return;
+        container.classList.add("preview-readonly");
+        container.querySelectorAll("input, textarea, select").forEach((node) => {
+          if (node.tagName === "SELECT") {
+            node.setAttribute("disabled", "disabled");
+          } else {
+            node.setAttribute("readonly", "readonly");
+            node.setAttribute("tabindex", "-1");
+          }
+          node.setAttribute("aria-readonly", "true");
+        });
+        container.querySelectorAll(".section-plus-btn, .relation-picker-btn, .remove-slot-btn").forEach((btn) => {
+          btn.setAttribute("disabled", "disabled");
+          btn.setAttribute("tabindex", "-1");
+        });
+      }
+
+      function clearPreviewMessages(container = previewPanel) {
+        if (!container) return;
+        container.querySelectorAll('a[href^="mailto:" i]').forEach((link) => {
+          const rawHref = link.getAttribute("href") || "";
+          const emailOnly = rawHref.split("?")[0];
+          link.setAttribute("href", emailOnly);
+        });
+        container.querySelectorAll('a[href*="wa.me" i], a[href*="whatsapp.com/send" i], a[href^="whatsapp://send" i]').forEach((link) => {
+          const rawHref = link.getAttribute("href") || "";
+          try {
+            const url = new URL(rawHref);
+            url.searchParams.delete("text");
+            link.setAttribute("href", url.toString());
+          } catch {
+            const cleaned = rawHref
+              .replace(/([?&])text=[^&]*(&?)/gi, (_, p1, p2) => (p2 ? p1 : ""))
+              .replace(/[?&]$/, "");
+            link.setAttribute("href", cleaned);
+          }
+        });
+        container.querySelectorAll("a, button").forEach((node) => {
+          ["data-message", "data-text", "data-body", "data-subject"].forEach((attr) => {
+            if (node.hasAttribute(attr)) node.setAttribute(attr, "");
+          });
+        });
       }
 
       async function renderAccountPreview() {
@@ -1895,8 +1976,9 @@
 
         const photoEl = el("ro-photo"), placeholderEl = el("ro-photo-placeholder");
         if (photoEl && placeholderEl) {
-          if (photo) {
-            photoEl.src = photo; photoEl.alt = `صورة ${fullName}`;
+          const safePhoto = normalizeSignatureSrc(photo);
+          if (safePhoto) {
+            photoEl.src = safePhoto; photoEl.alt = `صورة ${fullName}`;
             photoEl.classList.remove("hidden-view"); placeholderEl.classList.add("hidden-view");
           } else {
             photoEl.removeAttribute("src"); photoEl.classList.add("hidden-view"); placeholderEl.classList.remove("hidden-view");
@@ -1928,13 +2010,13 @@
             if (!p || (!p.fullName && !p.nationalIdLast4)) {
               return `<div class="auth-person-tile disabled"><span class="auth-person-rel">مخول ${idx + 1}</span><span class="auth-person-name">—</span><span class="auth-person-nid">ID: ----</span></div>`;
             }
-            const href = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "#";
-            return `<a class="${p.phone ? "auth-person-tile" : "auth-person-tile disabled"}" href="${escapeHtml(href)}"><span class="auth-person-rel">${escapeHtml(p.relation || `مخول ${idx + 1}`)}</span><span class="auth-person-name">${escapeHtml(p.fullName || "—")}</span><span class="auth-person-nid">ID: ${escapeHtml(p.nationalIdLast4 || "----")}</span></a>`;
+            const cleanTel = String(p.phone || "").replace(/[^+\d]/g, "");
+            const href = cleanTel ? `tel:${cleanTel}` : "#";
+            return `<a class="${cleanTel ? "auth-person-tile" : "auth-person-tile disabled"}" href="${escapeHtml(href)}"><span class="auth-person-rel">${escapeHtml(p.relation || `مخول ${idx + 1}`)}</span><span class="auth-person-name">${escapeHtml(p.fullName || "—")}</span><span class="auth-person-nid">ID: ${escapeHtml(p.nationalIdLast4 || "----")}</span></a>`;
           }).join("");
         }
 
         const studentContact = {
-          firstName, lastName, gender,
           phone: (el("gear-phone-input")?.value || prev.phone || "").trim(),
           phoneOwner: el("gear-phone-owner")?.value || prev.phoneOwner || "father",
           whatsapp: (el("gear-whatsapp-input")?.value || prev.whatsapp || "").trim(),
@@ -1945,8 +2027,7 @@
           manualAddress: (el("gear-manual-address")?.value || prev.manualAddress || "").trim(),
           extraContacts: collectExtraContacts(["gear-phone-extras", "gear-whatsapp-extras", "gear-email-extras"])
         };
-        const schoolName = (el("gear-school-name-view")?.value || prev.schoolName || "").trim();
-        renderStudentContactTiles(studentContact, schoolName);
+        renderStudentContactTiles(studentContact);
         if (el("ro-address")) el("ro-address").textContent = studentContact.manualAddress ? `عنوان المنزل: ${studentContact.manualAddress}` : "";
 
         const gearSigs = collectSignatures("gear", sigPads.gear1, sigPads.gear2);
@@ -1962,6 +2043,8 @@
           } catch (_) {}
         }
         renderSignaturesIntoGrid(extractSignaturesForPreview(mergedSource, parentDoc));
+        freezeAccountPreview(previewPanel);
+        clearPreviewMessages(previewPanel);
       }
 
       function syncModalModeViews() {
@@ -1993,6 +2076,10 @@
         unlockBox?.classList.add("hidden-view");
         settingsPanel?.classList.toggle("hidden-view", previewModeActive);
         previewPanel?.classList.toggle("hidden-view", !previewModeActive);
+        if (previewModeActive) {
+          freezeAccountPreview(previewPanel);
+          clearPreviewMessages(previewPanel);
+        }
         if (el("parent-auth-modal-title")) {
           el("parent-auth-modal-title").textContent = previewModeActive ? "معاينة الحساب" : "الإعدادات";
         }
@@ -2198,7 +2285,7 @@
             pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState();
           },
           setFromDataUrl(dataUrl) {
-            const clean = String(dataUrl || "").trim();
+            const clean = normalizeSignatureSrc(dataUrl);
             if (!clean) { this.clear(); return; }
             resizeCanvas(false); pushUndoSnapshot(); pendingImageUrl = clean; hasInk = true; drawImageUrlOnCanvas(clean); syncGuideState();
           },
@@ -2425,7 +2512,10 @@
         throw new Error("PHOTO_TOO_LARGE");
       }
       function setPhotoPreview(previewId, dataUrl) {
-        const box = el(previewId); if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
+        const box = el(previewId);
+        if (!box) return;
+        const safe = normalizeSignatureSrc(dataUrl);
+        box.innerHTML = safe ? `<img src="${escapeHtml(safe)}" alt="صورة التلميذ" />` : "صورة";
       }
       function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
         const inp = el(fileInputId), clr = el(clearBtnId);
@@ -2547,7 +2637,7 @@
             if (!list.some((t) => t.id === selectedTeacherId)) selectedTeacherId = list[0]?.id || null;
             renderTeachersSwitcher(loadedTeachers);
             const active = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
-            renderTeacherCard(active, data);
+            renderTeacherCard(active);
             loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
           });
         } else {
@@ -2846,7 +2936,7 @@
             el("gear-new-password").value = ""; el("gear-new-password-confirm").value = "";
           }
 
-          const effectiveAuthEmail = emailPendingVerification ? normalizeEmail(currentUser.email) : (nextEmail || normalizeEmail(currentUser.email || prev.email || ""));
+          const currentAuthEmail = normalizeEmail(currentUser.email || prev.email || "");
           const schoolName = await fetchSchoolNameByNum(schoolNum);
           if (el("gear-school-name-view")) el("gear-school-name-view").value = schoolName || "غير محدد";
 
@@ -2855,12 +2945,13 @@
           const profileUpdate = {
             uid: currentUser.uid,
             creatorUid: prev.creatorUid || currentUser.uid,
-            email: effectiveAuthEmail,
-            creatorEmail: effectiveAuthEmail,
+            email: currentAuthEmail,
+            creatorEmail: currentAuthEmail,
+            pendingEmail: emailPendingVerification ? nextEmail : "",
             schoolNum, schoolName, classNum: el("gear-class-num").value,
             classSection: gearSections.primary, classSections: gearSections.all,
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: normalizeEmail(el("gear-email-input")?.value || "") || effectiveAuthEmail,
+            guardianEmail: sanitizeSafeEmail(el("gear-email-input")?.value || "") || currentAuthEmail,
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
             gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
@@ -2880,7 +2971,7 @@
           currentProfile = { ...prev, ...profileUpdate };
           lastTeacherCacheKey = "";
           applyCardDataToUI(currentProfile);
-          const msg = emailPendingVerification ? "تم إرسال رابط تأكيد البريد الجديد وتحديث السجل." : SAVE_SUCCESS_MESSAGE;
+          const msg = emailPendingVerification ? "تم إرسال رابط تأكيد البريد الجديد؛ سيصبح معتمداً بعد التفعيل." : SAVE_SUCCESS_MESSAGE;
           setMsg(msg, false); showToast(msg);
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { btn.disabled = false; }
@@ -2909,8 +3000,9 @@
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
-          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
+          await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
+          await db.collection("parent_of_student").doc(currentUser.uid).delete().catch(() => {});
           clearPendingDraft(); gearUnlockedForSession = false; previewModeActive = false; currentUser = null; currentProfile = null;
           modal.classList.remove("open"); renderSessionState(); showToast("تم حذف بياناتك بنجاح");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
