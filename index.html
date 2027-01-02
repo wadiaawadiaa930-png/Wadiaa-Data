@@ -1240,6 +1240,46 @@
         "قريب عائلة", "مرافق معتمد"
       ];
 
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function normalizeSectionValue(val) {
+        return String(val ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function extractSectionsSet(docData = {}) {
+        const set = new Set();
+        const addVal = (v) => {
+          const norm = normalizeSectionValue(v);
+          if (norm) set.add(norm);
+        };
+        addVal(docData.classSection);
+        addVal(docData.section);
+        if (Array.isArray(docData.classSections)) {
+          docData.classSections.forEach(addVal);
+        }
+        if (Array.isArray(docData.sections)) {
+          docData.sections.forEach(addVal);
+        }
+        return set;
+      }
+
+      function sectionsMatch(studentData = {}, teacherData = {}) {
+        const studentSections = extractSectionsSet(studentData);
+        const teacherSections = extractSectionsSet(teacherData);
+        if (studentSections.size === 0 || teacherSections.size === 0) return false;
+        for (const s of studentSections) {
+          if (teacherSections.has(s)) return true;
+        }
+        return false;
+      }
+
       function createExtraSectionRow(value = "") {
         const row = document.createElement("div");
         row.className = "section-extra-row";
@@ -1313,30 +1353,6 @@
         return Number.isFinite(num) && num >= 0 ? Math.round(num) : fallback;
       }
 
-      function formatSchoolStudentNumber(_schoolNum, seq) {
-        const sSeq = Math.max(1, toNonNegativeInt(seq, 1));
-        return String(sSeq);
-      }
-
-      function parseSchoolStudentNumber(val) {
-        const seq = toPositiveInt(val);
-        return { schoolNum: null, seq };
-      }
-
-      function normalizeStudentNumberOnly(val) {
-        const parsed = parseSchoolStudentNumber(val);
-        return parsed.seq ? String(parsed.seq) : "";
-      }
-
-      function slugPart(val = "", fallback = "student") {
-        const cleaned = String(val ?? "").trim().replace(/[^\p{L}\p{N}_-]+/gu, "_").replace(/^_+|_+$/g, "");
-        return cleaned || fallback;
-      }
-
-      function buildSchoolRosterDocId(schoolNum) {
-        return `school_${slugPart(schoolNum, "school")}`;
-      }
-
       function getTodayIsoDate() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1390,17 +1406,21 @@
           phone,
           whatsapp,
           email,
+          classSection: d.classSection || d.section || "",
+          classSections: Array.isArray(d.classSections) ? d.classSections : (Array.isArray(d.sections) ? d.sections : []),
           found: Boolean(firstName || lastName || email || phone)
         };
       }
 
       async function fetchTeachersListFromDb(docData = {}) {
         const schoolNum = toPositiveInt(docData.schoolNum);
-        if (!db || !schoolNum) return [];
+        const studentSections = extractSectionsSet(docData);
+        if (!db || !schoolNum || studentSections.size === 0) return [];
+
         const col = db.collection(TEACHERS_COLLECTION);
         const snaps = await Promise.all([
-          col.where("schoolNum", "==", schoolNum).limit(10).get().catch(() => null),
-          col.where("schoolNum", "==", String(schoolNum)).limit(10).get().catch(() => null)
+          col.where("schoolNum", "==", schoolNum).get().catch(() => null),
+          col.where("schoolNum", "==", String(schoolNum)).get().catch(() => null)
         ]);
         const list = [];
         const seen = new Set();
@@ -1409,7 +1429,9 @@
           snap.docs.forEach((d) => {
             if (seen.has(d.id)) return;
             seen.add(d.id);
-            const parsed = parseTeacherDoc(d.data() || {});
+            const raw = d.data() || {};
+            if (!sectionsMatch(docData, raw)) return;
+            const parsed = parseTeacherDoc(raw);
             if (parsed.found) list.push({ id: d.id, ...parsed });
           });
         });
@@ -1436,8 +1458,8 @@
           const isActive = key === selectedTeacherId;
           const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
           return `
-            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-teacher="${key}">
-              <span class="teacher-selector-name">${displayName}</span>
+            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-teacher="${escapeHtml(key)}">
+              <span class="teacher-selector-name">${escapeHtml(displayName)}</span>
             </button>
           `;
         }).join("");
@@ -1505,11 +1527,6 @@
             const name = await fetchSchoolNameByNum(sNum);
             if (seq !== schoolLookupSeq) return;
             nameEl.value = name || "غير محدد";
-            const list = await fetchTeachersListFromDb({ schoolNum: sNum });
-            loadedTeachers = list;
-            selectedTeacherId = list[0]?.id || null;
-            renderTeachersSwitcher(loadedTeachers);
-            renderTeacherCard(list[0] || { found: false }, currentProfile || {});
           }, 260);
         };
         schoolEl.addEventListener("input", handler);
@@ -1532,10 +1549,10 @@
         const rawStatus = String(rec?.status || rec?.state || "").trim();
         const hasAnyScan = Boolean(times.inAm || times.outAm || times.inPm || times.outPm);
         if (!rec && !hasAnyScan) return '<span class="status-pill empty">لا يوجد سجل</span>';
-        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${rawStatus || "غائب"}</span>`;
-        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${rawStatus || "متأخر"}</span>`;
-        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${rawStatus || "حاضر"}</span>`;
-        return `<span class="status-pill empty">${rawStatus || "لا يوجد سجل"}</span>`;
+        if (/غائب|غياب|absent/i.test(rawStatus)) return `<span class="status-pill absent">${escapeHtml(rawStatus || "غائب")}</span>`;
+        if (/متأخر|late/i.test(rawStatus)) return `<span class="status-pill late">${escapeHtml(rawStatus || "متأخر")}</span>`;
+        if (/حاضر|present/i.test(rawStatus) || hasAnyScan) return `<span class="status-pill present">${escapeHtml(rawStatus || "حاضر")}</span>`;
+        return `<span class="status-pill empty">${escapeHtml(rawStatus || "لا يوجد سجل")}</span>`;
       }
 
       async function loadDailyAttendanceRecord(isoDate, profile = {}, activeTeacher = null) {
@@ -1564,22 +1581,18 @@
         }
 
         const schoolNum = toPositiveInt(profile.schoolNum);
-        const studentNum = normalizeStudentNumberOnly(profile.studentNumber ?? profile.studentNumberFormatted);
         if (db && schoolNum && currentUser?.uid) {
           try {
             const logSnap = await db
               .collection(ATTENDANCE_LOGS_COLLECTION)
               .where("schoolNum", "==", schoolNum)
               .where("dayKey", "==", safeDate)
+              .where("studentUid", "==", currentUser.uid)
               .get();
             if (logSnap && !logSnap.empty) {
               const mergedFromLogs = {};
               logSnap.docs.forEach((d) => {
                 const row = d.data() || {};
-                const sameUid = row.studentUid && row.studentUid === currentUser.uid;
-                const rowNum = normalizeStudentNumberOnly(row.studentNum);
-                const sameNum = studentNum && rowNum && rowNum === studentNum;
-                if (!sameUid && !sameNum) return;
                 const tStr = String(row.timeStr || row.timestamp || "").trim();
                 if (row.stageKey === "entry_morning" || row.morningEntryTime) mergedFromLogs.morningIn = row.morningEntryTime || tStr || mergedFromLogs.morningIn;
                 if (row.stageKey === "exit_morning"  || row.morningExitTime)  mergedFromLogs.morningOut = row.morningExitTime || tStr || mergedFromLogs.morningOut;
@@ -1608,11 +1621,11 @@
 
         tbody.innerHTML = `
           <tr>
-            <td>${safeDate}</td>
-            <td>${inAm || "—"}</td>
-            <td>${outAm || "—"}</td>
-            <td>${inPm || "—"}</td>
-            <td>${outPm || "—"}</td>
+            <td>${escapeHtml(safeDate)}</td>
+            <td>${escapeHtml(inAm || "—")}</td>
+            <td>${escapeHtml(outAm || "—")}</td>
+            <td>${escapeHtml(inPm || "—")}</td>
+            <td>${escapeHtml(outPm || "—")}</td>
             <td>${buildStatusPill(rec, { inAm, outAm, inPm, outPm })}</td>
           </tr>
         `;
@@ -2231,78 +2244,12 @@
         document.querySelectorAll(".auto-grow-textarea").forEach((ta) => { ta.style.height = "auto"; ta.style.height = Math.max(40, ta.scrollHeight) + "px"; });
       }
 
-      async function allocateStudentNumber(schoolNum) {
-        if (!db || !schoolNum) return { seq: 1, formatted: "1" };
-        const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(schoolNum));
-        return db.runTransaction(async (tx) => {
-          const snap = await tx.get(rosterRef);
-          const data = snap.exists ? snap.data() : {};
-          const recycled = Array.isArray(data.recycledNumbers)
-            ? [...new Set(data.recycledNumbers.map(toPositiveInt).filter(Boolean))].sort((a, b) => a - b)
-            : [];
-          const lastNumber = toNonNegativeInt(data.lastNumber, 0);
-          let assignedSeq;
-          if (recycled.length > 0) {
-            assignedSeq = recycled.shift();
-          } else {
-            assignedSeq = lastNumber + 1;
-          }
-          tx.set(rosterRef, {
-            schoolNum,
-            lastNumber: Math.max(lastNumber, assignedSeq),
-            recycledNumbers: recycled,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-          return { seq: assignedSeq, formatted: formatSchoolStudentNumber(schoolNum, assignedSeq) };
-        });
-      }
-
-      async function releaseStudentNumber(schoolNum, studentNumber) {
-        const sNum = toPositiveInt(schoolNum);
-        const seq = toPositiveInt(studentNumber);
-        if (!db || !sNum || !seq) return;
-        const rosterRef = db.collection("rosters").doc(buildSchoolRosterDocId(sNum));
-        await db.runTransaction(async (tx) => {
-          const snap = await tx.get(rosterRef);
-          if (!snap.exists) return;
-          const data = snap.data() || {};
-          const lastNumber = toNonNegativeInt(data.lastNumber, 0);
-          const recycled = Array.isArray(data.recycledNumbers)
-            ? [...new Set(data.recycledNumbers.map(toPositiveInt).filter(Boolean))]
-            : [];
-          if (seq === lastNumber) {
-            let nextLast = Math.max(0, lastNumber - 1);
-            const recycledSet = new Set(recycled);
-            while (nextLast > 0 && recycledSet.has(nextLast)) {
-              recycledSet.delete(nextLast);
-              nextLast -= 1;
-            }
-            tx.set(rosterRef, {
-              schoolNum: sNum,
-              lastNumber: nextLast,
-              recycledNumbers: [...recycledSet].sort((a, b) => a - b),
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-            return;
-          }
-          if (seq < lastNumber && !recycled.includes(seq)) {
-            recycled.push(seq);
-            recycled.sort((a, b) => a - b);
-            tx.set(rosterRef, {
-              schoolNum: sNum,
-              lastNumber,
-              recycledNumbers: recycled,
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-          }
-        }).catch(() => {});
-      }
-
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
 
-        const teacherKey = `${data.schoolNum || ""}|${data.firstName || ""}|${data.lastName || ""}`;
+        const sectionsKey = [...extractSectionsSet(data)].sort().join(",");
+        const teacherKey = `${data.schoolNum || ""}|${sectionsKey}|${data.firstName || ""}|${data.lastName || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
           fetchTeachersListFromDb(data).then((list) => {
@@ -2383,15 +2330,6 @@
         const staticCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
         const schoolNum = toPositiveInt(draft.schoolNum);
         const schoolName = schoolNum ? (draft.schoolName || await fetchSchoolNameByNum(schoolNum)) : "";
-        let studentSeq = 1;
-        let studentFormatted = "1";
-        if (schoolNum) {
-          try {
-            const alloc = await allocateStudentNumber(schoolNum);
-            studentSeq = alloc.seq;
-            studentFormatted = alloc.formatted;
-          } catch (_) {}
-        }
         const sectionsList = Array.isArray(draft.classSections) ? draft.classSections : (draft.classSection ? [draft.classSection] : []);
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
           ...draft,
@@ -2402,8 +2340,6 @@
           classNum: draft.classNum || STUDY_LEVELS[0],
           classSection: String(draft.classSection || sectionsList[0] || "").trim(),
           classSections: sectionsList,
-          studentNumber: studentSeq,
-          studentNumberFormatted: studentFormatted,
           lastCounterDzd: staticCounter,
           dueAmountDzd: staticCounter,
           amountDzd: staticCounter,
@@ -2608,22 +2544,6 @@
           }
 
           const prev = currentProfile || {};
-          const prevSchoolNum = toPositiveInt(prev.schoolNum);
-          const prevSeq = toPositiveInt(prev.studentNumber) || parseSchoolStudentNumber(prev.studentNumberFormatted).seq;
-          let studentSeq = prevSeq;
-          let studentFormatted = formatSchoolStudentNumber(schoolNum, studentSeq || 1);
-          if (!studentSeq) {
-            const alloc = await allocateStudentNumber(schoolNum);
-            studentSeq = alloc.seq;
-            studentFormatted = alloc.formatted;
-          } else if (prevSchoolNum && prevSchoolNum !== schoolNum) {
-            await releaseStudentNumber(prevSchoolNum, prevSeq);
-            const alloc = await allocateStudentNumber(schoolNum);
-            studentSeq = alloc.seq;
-            studentFormatted = alloc.formatted;
-          } else {
-            studentFormatted = formatSchoolStudentNumber(schoolNum, studentSeq);
-          }
           const schoolName = await fetchSchoolNameByNum(schoolNum);
           if (el("gear-school-name-view")) el("gear-school-name-view").value = schoolName || "غير محدد";
 
@@ -2637,8 +2557,6 @@
             classNum: el("gear-class-num").value,
             classSection: gearSections.primary,
             classSections: gearSections.all,
-            studentNumber: studentSeq,
-            studentNumberFormatted: studentFormatted,
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || nextEmail || currentUser.email || "").trim(),
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
@@ -2686,9 +2604,6 @@
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
-          const prevSchoolNum = currentProfile?.schoolNum;
-          const prevSeq = currentProfile?.studentNumber ?? currentProfile?.studentNumberFormatted;
-          await releaseStudentNumber(prevSchoolNum, prevSeq);
           await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).delete().catch(() => {});
           await currentUser.delete();
           clearPendingDraft(); gearUnlockedForSession = false; currentUser = null; currentProfile = null;
