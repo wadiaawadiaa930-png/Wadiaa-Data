@@ -538,7 +538,7 @@
             <button id="top-gear-settings-btn" class="gear-btn" type="button" title="الإعدادات" aria-label="الإعدادات">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -667,9 +667,9 @@
               <label for="gear-school-name-view">اسم المدرسة</label>
               <input id="gear-school-name-view" type="text" readonly tabindex="-1" placeholder="يظهر تلقائياً عند إدخال رقم المدرسة" />
             </div>
-            <div class="profile-grid">
-              <div><label for="parent-school-num">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
-              <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" placeholder="تلقائي: 1" /></div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="parent-school-num">رقم المدرسة</label>
+              <input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" />
             </div>
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="gear-class-num">المستوى الدراسي</label>
@@ -926,7 +926,7 @@
               <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل بيانات الحساب والبريد الإلكتروني وكلمة المرور.</li>
-                <li>أدخل رقم المدرسة ليظهر اسم المدرسة ورقم التلميذ تلقائياً، ثم اختر المستوى الدراسي والقسم.</li>
+                <li>أدخل رقم المدرسة ليظهر اسم المدرسة تلقائياً، ثم اختر المستوى الدراسي والقسم.</li>
                 <li>أدخل معلومات التلميذ والوالدين وإمضاء ولي الأمر بالرسم المباشر.</li>
                 <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
@@ -953,9 +953,9 @@
               <label for="signup-school-name-view">اسم المدرسة</label>
               <input id="signup-school-name-view" type="text" readonly tabindex="-1" placeholder="يظهر تلقائياً عند إدخال رقم المدرسة" />
             </div>
-            <div class="profile-grid">
-              <div><label for="parent-signup-school">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
-              <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1" readonly /></div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="parent-signup-school">رقم المدرسة</label>
+              <input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required />
             </div>
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="signup-class-num">المستوى الدراسي</label>
@@ -1488,7 +1488,7 @@
         return "";
       }
 
-      function bindLiveSchoolLookup(schoolInputId, nameInputId, studentNumInputId) {
+      function bindLiveSchoolLookup(schoolInputId, nameInputId) {
         const schoolEl = el(schoolInputId);
         const nameEl = el(nameInputId);
         if (!schoolEl || !nameEl) return;
@@ -1498,9 +1498,6 @@
           const sNum = toPositiveInt(schoolEl.value);
           if (!sNum) {
             nameEl.value = "";
-            if (studentNumInputId && el(studentNumInputId) && !currentUser) {
-              el(studentNumInputId).value = "";
-            }
             return;
           }
           const seq = ++schoolLookupSeq;
@@ -1519,8 +1516,8 @@
         schoolEl.addEventListener("change", handler);
       }
 
-      bindLiveSchoolLookup("parent-signup-school", "signup-school-name-view", "parent-signup-student");
-      bindLiveSchoolLookup("parent-school-num", "gear-school-name-view", null);
+      bindLiveSchoolLookup("parent-signup-school", "signup-school-name-view");
+      bindLiveSchoolLookup("parent-school-num", "gear-school-name-view");
 
       function pickSlotTime(rec, keys = []) {
         if (!rec || typeof rec !== "object") return "";
@@ -2348,10 +2345,6 @@
           } else {
             el("gear-school-name-view").value = "";
           }
-        }
-        if (el("gear-student-num")) {
-          const seqVal = toPositiveInt(data.studentNumber) || parseSchoolStudentNumber(data.studentNumberFormatted).seq;
-          el("gear-student-num").value = seqVal ? String(seqVal) : "";
         }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         populateSections("gear-class-section", "gear-class-sections-extra", data.classSection || data.section || "", data.classSections || []);
