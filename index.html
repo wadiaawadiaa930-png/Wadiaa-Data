@@ -259,16 +259,7 @@
     .status-pill.late { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .status-pill.empty { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
 
-    .pins-dynamic-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-    .pin-dynamic-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: center; }
-    .pin-first-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: end; }
-    .add-pin-plus-btn {
-      height: var(--field-h); padding: 0 12px; border-radius: var(--radius-sm);
-      border: 1px solid #0f766e; background: #f0fdf9; color: #0f766e;
-      font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .add-pin-plus-btn:hover { background: #ccfbf1; }
+    .remove-slot-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
 
     .dob-dmy-wrap {
       display: grid; grid-template-columns: 1fr 1fr 1.35fr auto; gap: 6px; align-items: center; direction: ltr;
@@ -314,7 +305,7 @@
       font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
       background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;
     }
-    .signature-status-pill.signed { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .signature-status-pill.signed { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .signature-pad-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .signature-owner-select {
       padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border);
@@ -408,7 +399,7 @@
       width: 100%; min-width: 0; padding: 8.5px 10px; border-radius: 9px; border: 1px solid #cbd8e6; background: #ffffff; color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
     }
     .settings-repo-group input, .settings-repo-group select { height: var(--field-h); }
-    .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; }
+    .settings-repo-group input[readonly] { background: #f1f5f9; color: #334155; font-weight: 800; }
     .settings-repo-group.medical { background: #fff8f8; border-color: #fecaca; }
     .settings-repo-group.medical .settings-repo-head { color: var(--danger); border-bottom-color: #fca5a5; }
     .settings-repo-group.authorized { background: #f3faf8; border-color: #99f6e4; }
@@ -434,32 +425,12 @@
     .extra-slot-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; }
     .extra-slot-icon svg { width: 16px; height: 16px; }
     .extra-slot-row input { width: 100%; min-width: 0; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 11.5px; font-weight: 700; height: 34px !important; }
-    .remove-slot-btn { border: 1px solid #fca5a5; background: #fef2f2; color: #dc2626; border-radius: 7px; width: 26px; height: 28px; font-size: 13px; font-weight: 800; cursor: pointer; line-height: 1; }
     .contact-slot-card input { width: 100%; min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border); background: #f8fbfe; font-family: inherit; font-size: 12px; font-weight: 700; }
     .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; height: var(--field-h); padding: 7px 6px !important; text-align: center; }
     .auto-grow-textarea { resize: none; overflow-y: hidden; min-height: var(--field-h); line-height: 1.45; }
     .owner-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
     .owner-tag.father { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
 
-    .sub-counter-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: var(--radius-sm);
-      background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46;
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-    .sub-counter-bar.paused {
-      background: #fef2f2; border-color: #fca5a5; color: #991b1b;
-    }
-    .sub-counter-label { font-size: 12.5px; font-weight: 800; }
-    .sub-counter-amount {
-      font-size: 13.5px; font-weight: 800; font-family: system-ui, sans-serif;
-      padding: 3px 10px; border-radius: 999px; background: #ffffff;
-      border: 1px solid currentColor; white-space: nowrap;
-    }
-    .sub-counter-status-msg {
-      font-size: 11px; font-weight: 800; margin-top: 8px; padding: 6px 10px;
-      border-radius: 8px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;
-    }
     .field-note-inline { font-size: 10.5px; font-weight: 700; color: #475569; }
     .small-example-textarea { font-size: 10.8px !important; line-height: 1.45 !important; }
     .maps-guide-hint { font-size: 10px; font-weight: 700; color: #475569; line-height: 1.45; margin-top: 2px; }
@@ -636,15 +607,6 @@
 
         <div id="parent-gear-settings-panel" class="hidden-view">
           <div class="settings-repo-group">
-            <div class="settings-repo-head">العداد الاشتراك السنوي</div>
-            <div id="gear-sub-counter-bar" class="sub-counter-bar">
-              <span class="sub-counter-label">العداد الاشتراك السنوي</span>
-              <span id="gear-sub-counter-amount" class="sub-counter-amount">0 دج</span>
-            </div>
-            <div id="gear-sub-counter-msg" class="sub-counter-status-msg hidden-view">هذا العداد متوقف في العطلة</div>
-          </div>
-
-          <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات الحساب</div>
             <div class="auth-field" style="margin-bottom:8px;">
               <label for="gear-account-email">البريد الإلكتروني الحالي <span class="field-note-inline">(يمكنك تغييره بدون تغيير كلمة السر)</span></label>
@@ -670,27 +632,25 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">الربط والحساب</div>
+            <div class="auth-field">
+              <label for="gear-school-name-view">اسم المدرسة</label>
+              <input id="gear-school-name-view" type="text" readonly tabindex="-1" placeholder="يظهر تلقائياً عند إدخال رقم المدرسة" />
+            </div>
             <div class="profile-grid">
               <div><label for="parent-school-num">رقم المدرسة</label><input id="parent-school-num" type="number" min="1" step="1" inputmode="numeric" dir="ltr" /></div>
-              <div>
-                <label for="parent-teacher-pin">PIN المعلم الأول (إجباري)</label>
-                <div class="pin-first-row">
-                  <input id="parent-teacher-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" />
-                  <button type="button" class="add-pin-plus-btn" data-add-pin-container="gear-extra-pins-list" title="إضافة رقم PIN لمعلم آخر">+</button>
-                </div>
-              </div>
-            </div>
-            <div id="gear-extra-pins-list" class="pins-dynamic-list"></div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div><label for="gear-student-num">رقم التلميذ</label><input id="gear-student-num" type="text" dir="ltr" readonly tabindex="-1" placeholder="تلقائي: 1" /></div>
-              <div>
-                <label for="gear-class-num">المستوى الدراسي</label>
-                <select id="gear-class-num">
-                  <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
-                  <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
-                  <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
-                </select>
-              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="gear-class-num">المستوى الدراسي</label>
+              <select id="gear-class-num">
+                <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
+                <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
+                <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
+              </select>
+            </div>
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="gear-class-section">القسم</label>
+              <input id="gear-class-section" type="text" placeholder="" />
             </div>
           </div>
 
@@ -928,7 +888,7 @@
               <span class="signup-help-title">طريقة التسجيل</span>
               <ol class="signup-help-steps">
                 <li>أدخل بيانات الحساب والبريد الإلكتروني وكلمة المرور.</li>
-                <li>أدخل رقم المدرسة وPIN المعلم الأول (ويمكنك إضافة أرقام PIN أخرى بزر +).</li>
+                <li>أدخل رقم المدرسة ليظهر اسم المدرسة ورقم التلميذ تلقائياً، ثم اختر المستوى الدراسي والقسم.</li>
                 <li>أدخل معلومات التلميذ والوالدين وإمضاء ولي الأمر بالرسم المباشر.</li>
                 <li>فعّل حسابك من رسالة البريد الإلكتروني.</li>
               </ol>
@@ -951,27 +911,25 @@
 
           <div class="settings-repo-group">
             <div class="settings-repo-head">بيانات التمدرس</div>
+            <div class="auth-field">
+              <label for="signup-school-name-view">اسم المدرسة</label>
+              <input id="signup-school-name-view" type="text" readonly tabindex="-1" placeholder="يظهر تلقائياً عند إدخال رقم المدرسة" />
+            </div>
             <div class="profile-grid">
               <div><label for="parent-signup-school">رقم المدرسة</label><input id="parent-signup-school" type="number" min="1" step="1" inputmode="numeric" dir="ltr" required /></div>
-              <div>
-                <label for="parent-signup-pin">PIN المعلم الأول (إجباري)</label>
-                <div class="pin-first-row">
-                  <input id="parent-signup-pin" type="number" min="1" step="1" inputmode="numeric" placeholder="1" dir="ltr" required />
-                  <button type="button" class="add-pin-plus-btn" data-add-pin-container="signup-extra-pins-list" title="إضافة رقم PIN لمعلم آخر">+</button>
-                </div>
-              </div>
-            </div>
-            <div id="signup-extra-pins-list" class="pins-dynamic-list"></div>
-            <div class="profile-grid-2" style="margin-top:8px; margin-bottom:0;">
               <div><label for="parent-signup-student">رقم التلميذ</label><input id="parent-signup-student" type="text" dir="ltr" placeholder="تلقائي: 1" readonly /></div>
-              <div>
-                <label for="signup-class-num">المستوى الدراسي</label>
-                <select id="signup-class-num">
-                  <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
-                  <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
-                  <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
-                </select>
-              </div>
+            </div>
+            <div class="auth-field" style="margin-bottom:8px;">
+              <label for="signup-class-num">المستوى الدراسي</label>
+              <select id="signup-class-num">
+                <option value="تحضيري">تحضيري</option><option value="السنة الأولى">السنة الأولى</option>
+                <option value="السنة الثانية">السنة الثانية</option><option value="السنة الثالثة">السنة الثالثة</option>
+                <option value="السنة الرابعة">السنة الرابعة</option><option value="السنة الخامسة">السنة الخامسة</option>
+              </select>
+            </div>
+            <div class="auth-field" style="margin-bottom:0;">
+              <label for="signup-class-section">القسم</label>
+              <input id="signup-class-section" type="text" placeholder="" />
             </div>
           </div>
 
@@ -1180,6 +1138,7 @@
       const authFormsWrapper = el("parent-auth-forms-wrapper");
 
       const STUDENTS_COLLECTION = "students";
+      const SCHOOLS_COLLECTION = "schools";
       const TEACHERS_COLLECTION = "school_teachers";
       const ATTENDANCE_LOGS_COLLECTION = "attendance_logs";
       const COUNTER_CONFIG_COLLECTION = "app_config";
@@ -1226,10 +1185,8 @@
 
       const DEFAULT_MEDICAL_TEXT = "لا شيء، الحمد لله";
       const SUSPENSION_REASON = "هذا الحساب مقفل بسبب اشتراك سنوي، يرجى التوجه للإدارة ودفع المبلغ المطلوب.";
-      const COUNTER_PAUSED_MESSAGE = "هذا العداد متوقف في العطلة";
       const SAVE_SUCCESS_MESSAGE = "تم حفظ التعديلات";
       const MAX_PHOTO_DATA_URL_CHARS = 750000;
-      const DAILY_RATE_DZD = 5;
       const STUDY_LEVELS = ["تحضيري", "السنة الأولى", "السنة الثانية", "السنة الثالثة", "السنة الرابعة", "السنة الخامسة"];
       const RELATION_OPTIONS = [
         "الجد", "الجدة", "الخال", "الخالة", "العم", "العمة",
@@ -1283,67 +1240,6 @@
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
       }
 
-      function collectPinsFromForm(firstPinInputId, extraListId) {
-        const pins = [];
-        const first = toPositiveInt(el(firstPinInputId)?.value);
-        if (first) pins.push(first);
-        el(extraListId)?.querySelectorAll("input[data-extra-pin]").forEach((inp) => {
-          const p = toPositiveInt(inp.value);
-          if (p && !pins.includes(p)) pins.push(p);
-        });
-        return pins;
-      }
-
-      function addExtraPinRow(containerId, value = "", indexLabel = null) {
-        const container = el(containerId);
-        if (!container) return;
-        const count = container.querySelectorAll(".pin-dynamic-row").length + 2;
-        const row = document.createElement("div");
-        row.className = "pin-dynamic-row";
-
-        const inp = document.createElement("input");
-        inp.type = "number";
-        inp.min = "1";
-        inp.step = "1";
-        inp.inputMode = "numeric";
-        inp.dir = "ltr";
-        inp.dataset.extraPin = "1";
-        inp.placeholder = `PIN المعلم ${indexLabel || count}`;
-        if (value) inp.value = String(value);
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "remove-slot-btn";
-        delBtn.textContent = "×";
-        delBtn.addEventListener("click", () => {
-          row.remove();
-          triggerPinsLookupFromContainer(containerId);
-        });
-
-        row.append(inp, delBtn);
-        container.appendChild(row);
-        return inp;
-      }
-
-      function populateExtraPins(containerId, pinsList = []) {
-        const container = el(containerId);
-        if (!container) return;
-        container.innerHTML = "";
-        (pinsList || []).slice(1).forEach((pin, idx) => {
-          const p = toPositiveInt(pin);
-          if (p) addExtraPinRow(containerId, p, idx + 2);
-        });
-      }
-
-      document.querySelectorAll("[data-add-pin-container]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const containerId = btn.dataset.addPinContainer;
-          const inp = addExtraPinRow(containerId);
-          inp?.focus();
-          triggerPinsLookupFromContainer(containerId);
-        });
-      });
-
       function buildParentMessageObject(profile = {}, teacher = {}) {
         const firstName = String(profile.firstName || profile.fullName || "").trim();
         const lastName = String(profile.lastName || "").trim();
@@ -1370,7 +1266,7 @@
         };
       }
 
-      function parseTeacherDoc(d = {}, pinFallback = null) {
+      function parseTeacherDoc(d = {}) {
         const fName = String(d.firstName || d.nameAr || "").trim();
         const lName = String(d.lastName || d.familyName || d.surname || "").trim();
         const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
@@ -1386,9 +1282,7 @@
         const phone = String(d.phone || d.tel || d.teacherPhone || d.mobile || "").trim();
         const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
         const email = String(d.email || d.teacherEmail || d.mail || "").trim();
-        const pin = toPositiveInt(d.pin || d.PIN || d.teacherPin || pinFallback);
         return {
-          pin,
           firstName,
           lastName,
           phone,
@@ -1398,58 +1292,30 @@
         };
       }
 
-      async function fetchSingleTeacherByPin(schoolNum, pin) {
-        const fallback = { pin, firstName: "", lastName: "", phone: "", whatsapp: "", email: "", found: false };
-        if (!db || !schoolNum || !pin) return fallback;
-
-        const col = db.collection(TEACHERS_COLLECTION);
-        const docSnaps = await Promise.all([
-          col.doc(`${schoolNum}__${pin}`).get().catch(() => null),
-          col.doc(`${schoolNum}_${pin}`).get().catch(() => null),
-          col.doc(String(pin)).get().catch(() => null)
-        ]);
-        for (const snap of docSnaps) {
-          if (snap && snap.exists) {
-            const parsed = parseTeacherDoc(snap.data() || {}, pin);
-            if (parsed.found) return parsed;
-          }
-        }
-
-        const schoolValues = [schoolNum, String(schoolNum)];
-        const fields = ["pin", "PIN", "teacherPin", "code"];
-        const queryPromises = [];
-        for (const sVal of schoolValues) {
-          for (const field of fields) {
-            for (const pVal of [pin, String(pin)]) {
-              queryPromises.push(
-                col.where("schoolNum", "==", sVal).where(field, "==", pVal).limit(1).get().catch(() => null)
-              );
-            }
-          }
-        }
-        const querySnaps = await Promise.all(queryPromises);
-        for (const snap of querySnaps) {
-          if (snap && snap.docs && snap.docs.length) {
-            const parsed = parseTeacherDoc(snap.docs[0].data() || {}, pin);
-            if (parsed.found) return parsed;
-          }
-        }
-        return fallback;
-      }
-
       async function fetchTeachersListFromDb(docData = {}) {
         const schoolNum = toPositiveInt(docData.schoolNum);
-        const rawPins = Array.isArray(docData.teacherPins) && docData.teacherPins.length
-          ? docData.teacherPins
-          : [docData.teacherPin, docData.teacherPin2];
-        const pins = [...new Set(rawPins.map(toPositiveInt).filter((v) => v !== null))];
-        if (!schoolNum || !pins.length) return [];
-        const list = await Promise.all(pins.map((pin) => fetchSingleTeacherByPin(schoolNum, pin)));
+        if (!db || !schoolNum) return [];
+        const col = db.collection(TEACHERS_COLLECTION);
+        const snaps = await Promise.all([
+          col.where("schoolNum", "==", schoolNum).limit(10).get().catch(() => null),
+          col.where("schoolNum", "==", String(schoolNum)).limit(10).get().catch(() => null)
+        ]);
+        const list = [];
+        const seen = new Set();
+        snaps.forEach((snap) => {
+          if (!snap || !snap.docs) return;
+          snap.docs.forEach((d) => {
+            if (seen.has(d.id)) return;
+            seen.add(d.id);
+            const parsed = parseTeacherDoc(d.data() || {});
+            if (parsed.found) list.push({ id: d.id, ...parsed });
+          });
+        });
         return list;
       }
 
       let loadedTeachers = [];
-      let selectedTeacherPin = null;
+      let selectedTeacherId = null;
 
       function renderTeachersSwitcher(teachers = []) {
         const strip = el("teachers-switcher-strip");
@@ -1463,21 +1329,22 @@
         }
 
         strip.classList.remove("hidden-view");
-        grid.innerHTML = teachers.map((t) => {
-          const isActive = t.pin === selectedTeacherPin;
+        grid.innerHTML = teachers.map((t, idx) => {
+          const key = t.id || String(idx);
+          const isActive = key === selectedTeacherId;
           const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
           return `
-            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-pin="${t.pin}">
+            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-teacher="${key}">
               <span class="teacher-selector-name">${displayName}</span>
             </button>
           `;
         }).join("");
 
-        grid.querySelectorAll("[data-select-pin]").forEach((btn) => {
+        grid.querySelectorAll("[data-select-teacher]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            selectedTeacherPin = Number(btn.dataset.selectPin);
+            selectedTeacherId = btn.dataset.selectTeacher;
             renderTeachersSwitcher(loadedTeachers);
-            const activeTeacher = loadedTeachers.find((x) => x.pin === selectedTeacherPin) || loadedTeachers[0];
+            const activeTeacher = loadedTeachers.find((x) => x.id === selectedTeacherId) || loadedTeachers[0];
             renderTeacherCard(activeTeacher, currentProfile || {});
             const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
             loadDailyAttendanceRecord(dayVal, currentProfile || {}, activeTeacher);
@@ -1498,55 +1365,60 @@
         setContactLink("teacher-mail-link", msgObj.mailtoUrl, Boolean(msgObj.mailtoUrl));
       }
 
-      function triggerPinsLookupFromContainer(containerId) {
-        if (containerId === "signup-extra-pins-list") {
-          bindLiveTeacherLookupTrigger("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
-        } else {
-          bindLiveTeacherLookupTrigger("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
-        }
-      }
+      const schoolNameCache = new Map();
+      let schoolLookupSeq = 0;
 
-      let liveLookupTimer = null;
-      let liveLookupSeq = 0;
-      function bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId) {
-        clearTimeout(liveLookupTimer);
-        const schoolNum = toPositiveInt(el(schoolInputId)?.value);
-        const pins = collectPinsFromForm(pinInputId, extraListId);
-        if (!schoolNum || !pins.length) {
-          loadedTeachers = [];
-          selectedTeacherPin = null;
-          renderTeachersSwitcher([]);
-          renderTeacherCard({ found: false }, currentProfile || {});
-          return;
-        }
-        const seq = ++liveLookupSeq;
-        liveLookupTimer = setTimeout(async () => {
-          const list = await fetchTeachersListFromDb({ schoolNum, teacherPins: pins });
-          if (seq !== liveLookupSeq) return;
-          loadedTeachers = list;
-          if (!list.some((t) => t.pin === selectedTeacherPin)) {
-            selectedTeacherPin = list[0]?.pin || null;
+      async function fetchSchoolNameByNum(schoolNum) {
+        const sNum = toPositiveInt(schoolNum);
+        if (!db || !sNum) return "";
+        const key = String(sNum);
+        if (schoolNameCache.has(key)) return schoolNameCache.get(key);
+        try {
+          const snap = await db.collection(SCHOOLS_COLLECTION).doc(key).get();
+          if (snap && snap.exists) {
+            const d = snap.data() || {};
+            if (d.isDeleted === true) return "";
+            const name = String(d.schoolName || d.name || d.title || "").trim();
+            schoolNameCache.set(key, name);
+            return name;
           }
-          renderTeachersSwitcher(loadedTeachers);
-          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0];
-          renderTeacherCard(active, currentProfile || {});
-        }, 300);
+        } catch (_) {}
+        return "";
       }
 
-      function bindLiveTeacherLookup(schoolInputId, pinInputId, extraListId) {
+      function bindLiveSchoolLookup(schoolInputId, nameInputId, studentNumInputId) {
         const schoolEl = el(schoolInputId);
-        const pinEl = el(pinInputId);
-        if (!schoolEl || !pinEl) return;
-        const handler = () => bindLiveTeacherLookupTrigger(schoolInputId, pinInputId, extraListId);
+        const nameEl = el(nameInputId);
+        if (!schoolEl || !nameEl) return;
+        let timer = null;
+        const handler = () => {
+          clearTimeout(timer);
+          const sNum = toPositiveInt(schoolEl.value);
+          if (!sNum) {
+            nameEl.value = "";
+            if (studentNumInputId && el(studentNumInputId) && !currentUser) {
+              el(studentNumInputId).value = "";
+            }
+            return;
+          }
+          const seq = ++schoolLookupSeq;
+          timer = setTimeout(async () => {
+            const name = await fetchSchoolNameByNum(sNum);
+            if (seq !== schoolLookupSeq) return;
+            nameEl.value = name || "غير محدد";
+            const list = await fetchTeachersListFromDb({ schoolNum: sNum });
+            loadedTeachers = list;
+            selectedTeacherId = list[0]?.id || null;
+            renderTeachersSwitcher(loadedTeachers);
+            renderTeacherCard(list[0] || { found: false }, currentProfile || {});
+          }, 260);
+        };
         schoolEl.addEventListener("input", handler);
         schoolEl.addEventListener("change", handler);
-        pinEl.addEventListener("input", handler);
-        pinEl.addEventListener("change", handler);
-        el(extraListId)?.addEventListener("input", handler);
       }
 
-      bindLiveTeacherLookup("parent-signup-school", "parent-signup-pin", "signup-extra-pins-list");
-      bindLiveTeacherLookup("parent-school-num", "parent-teacher-pin", "gear-extra-pins-list");
+      bindLiveSchoolLookup("parent-signup-school", "signup-school-name-view", "parent-signup-student");
+      bindLiveSchoolLookup("parent-school-num", "gear-school-name-view", null);
 
       function pickSlotTime(rec, keys = []) {
         if (!rec || typeof rec !== "object") return "";
@@ -1651,7 +1523,7 @@
       if (dayPicker) {
         dayPicker.value = getTodayIsoDate();
         dayPicker.addEventListener("change", () => {
-          const activeTeacher = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          const activeTeacher = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
           loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
         });
       }
@@ -1663,14 +1535,10 @@
 
       let gearUnlockedForSession = false;
       let currentStudentPhotoDataUrl = "";
-      let currentDailyRate = DAILY_RATE_DZD;
       let currentDueAmountDzd = 0;
       let globalCounterConfig = {
-        dailyRate: DAILY_RATE_DZD,
         currentCounterDzd: 0,
-        counterRunning: true,
-        globalSuspended: false,
-        version: 0
+        globalSuspended: false
       };
       let currentUser = null;
       let currentProfile = null;
@@ -1682,21 +1550,12 @@
       let pendingDraftMemory = null;
       let welcomeShownThisSession = false;
       let lastTeacherCacheKey = "";
-      let lastSuspendedState = null;
 
       function normalizeCounterConfig(data = {}) {
-        const dailyRate = Math.max(1, toNonNegativeInt(data.dailyRate ?? data.rateDzd ?? data.daily_rate, DAILY_RATE_DZD));
         const rawCounter = data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd;
         const currentCounterDzd = toNonNegativeInt(rawCounter, 0);
-        const counterRunning = data.counterRunning !== false && data.counterPausedHoliday !== true;
         const globalSuspended = Boolean(data.globalSuspended === true || data.allAccountsSuspended === true || data.accountStatus === "suspended");
-        return {
-          dailyRate,
-          currentCounterDzd,
-          counterRunning,
-          globalSuspended,
-          version: toNonNegativeInt(data.version, 0)
-        };
+        return { currentCounterDzd, globalSuspended };
       }
 
       async function fetchGlobalCounterConfig() {
@@ -1705,7 +1564,6 @@
           const snap = await db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).get();
           if (snap.exists) {
             globalCounterConfig = normalizeCounterConfig(snap.data() || {});
-            currentDailyRate = globalCounterConfig.dailyRate;
           }
         } catch (_) {}
         return globalCounterConfig;
@@ -1721,11 +1579,7 @@
           (snap) => {
             if (!snap.exists) return;
             globalCounterConfig = normalizeCounterConfig(snap.data() || {});
-            currentDailyRate = globalCounterConfig.dailyRate;
-            if (currentUser) {
-              renderSessionState();
-              if (currentProfile) syncSubscriptionCounterUI(currentProfile);
-            }
+            if (currentUser) renderSessionState();
           },
           () => {}
         );
@@ -2119,97 +1973,26 @@
           (d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true))
         );
       }
-      function isCounterPausedDoc(d) {
-        return Boolean(
-          globalCounterConfig.counterRunning === false ||
-          (d && (d.counterPausedHoliday === true || d.counterRunning === false))
-        );
-      }
-      function getBaseCounterValue(docData = {}) {
-        const raw = docData.lastCounterDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd ?? docData.dueAmountDzd ?? docData.amountDzd;
+      function getStaticCounterValue(docData = {}) {
+        const raw = docData.frozenCounterDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd;
         if (raw !== undefined && raw !== null && raw !== "") {
           const num = Number(raw);
           if (Number.isFinite(num) && num >= 0) return Math.round(num);
         }
         return toNonNegativeInt(globalCounterConfig.currentCounterDzd, 0);
       }
-      function computeDisplayedCounterAmount(docData = {}) {
-        const base = getBaseCounterValue(docData);
-        if (isAccountSuspendedDoc(docData)) {
-          const frozenRaw = docData.frozenCounterDzd;
-          if (frozenRaw !== undefined && frozenRaw !== null && frozenRaw !== "") {
-            const frozen = Number(frozenRaw);
-            if (Number.isFinite(frozen) && frozen >= 0) return Math.round(frozen);
-          }
-          return base;
-        }
-        if (isCounterPausedDoc(docData)) return base;
-        const rate = Number(docData.dailyRate ?? globalCounterConfig.dailyRate ?? currentDailyRate) || DAILY_RATE_DZD;
-        const startRaw = docData.counterSegmentStart || docData.renewalDate || docData.activationDate;
-        const startMs = startRaw ? Date.parse(startRaw) : NaN;
-        if (!Number.isFinite(startMs)) return base;
-        const elapsedDays = Math.max(0, Math.floor((Date.now() - startMs) / 86400000));
-        return Math.max(base, base + elapsedDays * rate);
-      }
-
-      function syncSubscriptionCounterUI(docData = {}) {
-        const amount = computeDisplayedCounterAmount(docData);
-        currentDueAmountDzd = amount;
-        const paused = isCounterPausedDoc(docData);
-        const suspended = isAccountSuspendedDoc(docData);
-
-        if (el("gear-sub-counter-amount")) el("gear-sub-counter-amount").textContent = formatDzdAmount(amount);
-        el("gear-sub-counter-bar")?.classList.toggle("paused", paused || suspended);
-        el("gear-sub-counter-msg")?.classList.toggle("hidden-view", !paused);
-        if (el("gear-sub-counter-msg")) el("gear-sub-counter-msg").textContent = COUNTER_PAUSED_MESSAGE;
-      }
 
       function showAnnualSuspensionScreen(docData = {}) {
         stopVerifyPolling();
         setLedState("unverified");
-        const due = computeDisplayedCounterAmount(docData) || currentDueAmountDzd;
+        const due = getStaticCounterValue(docData);
+        currentDueAmountDzd = due;
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
         if (el("suspension-banner-amount")) el("suspension-banner-amount").textContent = formatDzdAmount(due);
         if (el("suspension-title")) el("suspension-title").textContent = SUSPENSION_REASON;
         el("public-suspension-box")?.classList.remove("hidden-view");
-
-        if (db && currentUser?.uid && (docData.frozenCounterDzd === undefined || Number(docData.frozenCounterDzd) !== due)) {
-          db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).set({
-            frozenCounterDzd: due,
-            lastCounterDzd: due,
-            dueAmountDzd: due,
-            amountDzd: due
-          }, { merge: true }).catch(() => {});
-        }
-      }
-
-      async function handleAccountReactivationIfNeeded(uid, profile = {}) {
-        if (!db || !uid) return;
-        const suspended = isAccountSuspendedDoc(profile);
-        if (lastSuspendedState === true && !suspended) {
-          const cfg = await fetchGlobalCounterConfig();
-          const nowIso = new Date().toISOString();
-          const resetCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
-          const rate = Math.max(1, Number(cfg.dailyRate ?? DAILY_RATE_DZD) || DAILY_RATE_DZD);
-          await db.collection(STUDENTS_COLLECTION).doc(uid).set({
-            counterSegmentStart: nowIso,
-            renewalDate: nowIso,
-            dailyRate: rate,
-            segmentDailyRate: rate,
-            carryoverBalanceDzd: resetCounter,
-            lastCounterDzd: resetCounter,
-            accumulatedDzd: resetCounter,
-            amountDzd: resetCounter,
-            dueAmountDzd: resetCounter,
-            frozenCounterDzd: null,
-            counterRunning: cfg.counterRunning !== false,
-            counterPausedHoliday: cfg.counterRunning === false,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true }).catch(() => {});
-        }
-        lastSuspendedState = suspended;
       }
 
       function renderImgSafe(file, maxSize, quality, resolve, reject) {
@@ -2419,27 +2202,23 @@
       function applyCardDataToUI(data = {}) {
         el("public-suspension-box")?.classList.add("hidden-view");
         el("card-content-wrap")?.classList.remove("hidden-view");
-        syncSubscriptionCounterUI(data);
 
-        const pinsList = Array.isArray(data.teacherPins) && data.teacherPins.length
-          ? data.teacherPins
-          : [data.teacherPin, data.teacherPin2].filter(Boolean);
-        const teacherKey = `${data.schoolNum || ""}|${pinsList.join(",")}|${data.firstName || ""}|${data.lastName || ""}`;
+        const teacherKey = `${data.schoolNum || ""}|${data.firstName || ""}|${data.lastName || ""}`;
         if (teacherKey !== lastTeacherCacheKey) {
           lastTeacherCacheKey = teacherKey;
           fetchTeachersListFromDb(data).then((list) => {
             loadedTeachers = list;
-            if (!list.some((t) => t.pin === selectedTeacherPin)) {
-              selectedTeacherPin = list[0]?.pin || null;
+            if (!list.some((t) => t.id === selectedTeacherId)) {
+              selectedTeacherId = list[0]?.id || null;
             }
             renderTeachersSwitcher(loadedTeachers);
-            const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+            const active = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
             renderTeacherCard(active, data);
             const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
             loadDailyAttendanceRecord(dayVal, data, active);
           });
         } else {
-          const active = loadedTeachers.find((t) => t.pin === selectedTeacherPin) || loadedTeachers[0] || null;
+          const active = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
           const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
           loadDailyAttendanceRecord(dayVal, data, active);
         }
@@ -2457,13 +2236,23 @@
 
         if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
-        if (el("parent-teacher-pin")) el("parent-teacher-pin").value = pinsList[0] || data.teacherPin || "";
-        populateExtraPins("gear-extra-pins-list", pinsList);
+        if (el("gear-school-name-view")) {
+          if (data.schoolName) {
+            el("gear-school-name-view").value = data.schoolName;
+          } else if (data.schoolNum) {
+            fetchSchoolNameByNum(data.schoolNum).then((name) => {
+              if (el("gear-school-name-view")) el("gear-school-name-view").value = name || "غير محدد";
+            });
+          } else {
+            el("gear-school-name-view").value = "";
+          }
+        }
         if (el("gear-student-num")) {
           const seqVal = toPositiveInt(data.studentNumber) || parseSchoolStudentNumber(data.studentNumberFormatted).seq;
           el("gear-student-num").value = seqVal ? String(seqVal) : "";
         }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
+        if (el("gear-class-section")) el("gear-class-section").value = data.classSection || data.section || "";
         if (el("gear-first-name")) el("gear-first-name").value = fullName;
         if (el("gear-last-name")) el("gear-last-name").value = lastName;
         if (el("gear-gender")) el("gear-gender").value = data.gender === "female" ? "female" : "male";
@@ -2496,16 +2285,9 @@
         if (!draft) return false;
         await user.getIdToken(true);
         const cfg = await fetchGlobalCounterConfig();
-        const nowIso = new Date().toISOString();
-        const startRate = Math.max(1, Number(cfg.dailyRate) || DAILY_RATE_DZD);
-        const startCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
-        const counterRunning = cfg.counterRunning !== false;
+        const staticCounter = toNonNegativeInt(cfg.currentCounterDzd, 0);
         const schoolNum = toPositiveInt(draft.schoolNum);
-        const teacherPins = Array.isArray(draft.teacherPins) && draft.teacherPins.length
-          ? draft.teacherPins.map(toPositiveInt).filter(Boolean)
-          : [toPositiveInt(draft.teacherPin), toPositiveInt(draft.teacherPin2)].filter(Boolean);
-        const teacherPin = teacherPins[0] || null;
-        const teacherPin2 = teacherPins[1] || null;
+        const schoolName = schoolNum ? (draft.schoolName || await fetchSchoolNameByNum(schoolNum)) : "";
         let studentSeq = 1;
         let studentFormatted = "1";
         if (schoolNum) {
@@ -2516,19 +2298,18 @@
           } catch (_) {}
         }
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
-          ...draft, uid: user.uid, email: user.email || draft.email || "", schoolNum, teacherPin, teacherPin2, teacherPins,
-          classNum: draft.classNum || STUDY_LEVELS[0], studentNumber: studentSeq, studentNumberFormatted: studentFormatted,
-          rosterCyclesCount: 3,
-          activationDate: nowIso, renewalDate: nowIso, counterSegmentStart: nowIso,
-          dailyRate: startRate, segmentDailyRate: startRate,
-          carryoverBalanceDzd: startCounter,
-          counterRunning,
-          counterPausedHoliday: !counterRunning,
-          accumulatedDzd: startCounter,
-          amountDzd: startCounter,
-          lastCounterDzd: startCounter,
-          dueAmountDzd: startCounter,
-          frozenCounterDzd: null,
+          ...draft,
+          uid: user.uid,
+          email: user.email || draft.email || "",
+          schoolNum,
+          schoolName,
+          classNum: draft.classNum || STUDY_LEVELS[0],
+          classSection: String(draft.classSection || "").trim(),
+          studentNumber: studentSeq,
+          studentNumberFormatted: studentFormatted,
+          lastCounterDzd: staticCounter,
+          dueAmountDzd: staticCounter,
+          amountDzd: staticCounter,
           welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2541,9 +2322,8 @@
         if (!db || !uid) return;
         if (typeof unsubscribeProfile === "function") { unsubscribeProfile(); unsubscribeProfile = null; }
         unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
-          async (snap) => {
+          (snap) => {
             currentProfile = snap.exists ? snap.data() : {};
-            await handleAccountReactivationIfNeeded(uid, currentProfile);
             renderSessionState();
           },
           () => { renderSessionState(); }
@@ -2572,7 +2352,7 @@
 
       function renderSessionState() {
         if (!currentUser) {
-          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastSuspendedState = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherPin = null;
+          stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherId = null;
           setLedState("unverified");
           el("auth-gate-screen").classList.remove("hidden-view");
           el("app-main-screen").classList.add("hidden-view");
@@ -2624,7 +2404,6 @@
         if (currentUser) {
           unlockBox.classList.toggle("hidden-view", gearUnlockedForSession);
           settingsPanel.classList.toggle("hidden-view", !gearUnlockedForSession);
-          syncSubscriptionCounterUI(currentProfile || {});
           if (gearUnlockedForSession) { autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40); }
         }
         setMsg(""); modal.classList.add("open");
@@ -2644,7 +2423,6 @@
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
           gearUnlockedForSession = true;
           unlockBox.classList.add("hidden-view"); settingsPanel.classList.remove("hidden-view");
-          syncSubscriptionCounterUI(currentProfile || {});
           autoGrowTextareas(); setTimeout(() => { sigPads.gear1?.resize(true); sigPads.gear2?.resize(true); }, 40);
           el("gear-unlock-password").value = ""; setMsg("تم فتح الإعدادات.");
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
@@ -2666,20 +2444,23 @@
         if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = toPositiveInt(el("parent-signup-school").value);
-        const teacherPins = collectPinsFromForm("parent-signup-pin", "signup-extra-pins-list");
-        const teacherPin = teacherPins[0] || null;
-        const teacherPin2 = teacherPins[1] || null;
         const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
-        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
+        if (!schoolNum) { setMsg("يرجى إدخال رقم المدرسة كرقم صحيح.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
 
         isAuthBusy = true; el("parent-signup-submit").disabled = true; setMsg("جاري إنشاء الحساب...", false);
         try {
           const cred = await auth.createUserWithEmailAndPassword(email, pass);
           const fullName = el("signup-first-name").value.trim();
+          const schoolName = await fetchSchoolNameByNum(schoolNum);
           savePendingDraft(cred.user.uid, {
-            uid: cred.user.uid, schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("signup-class-num").value,
-            email: cred.user.email || email, guardianEmail: el("signup-email-input").value.trim() || email,
+            uid: cred.user.uid,
+            schoolNum,
+            schoolName,
+            classNum: el("signup-class-num").value,
+            classSection: (el("signup-class-section")?.value || "").trim(),
+            email: cred.user.email || email,
+            guardianEmail: el("signup-email-input").value.trim() || email,
             studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
             gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
             fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
@@ -2705,10 +2486,7 @@
         if (!currentUser || !db) return;
         dobSyncHandlers.gear?.(true);
         const schoolNum = toPositiveInt(el("parent-school-num").value);
-        const teacherPins = collectPinsFromForm("parent-teacher-pin", "gear-extra-pins-list");
-        const teacherPin = teacherPins[0] || null;
-        const teacherPin2 = teacherPins[1] || null;
-        if (!schoolNum || !teacherPin) { setMsg("يرجى إدخال رقم المدرسة وPIN المعلم الأول كأرقام صحيحة.", true); return; }
+        if (!schoolNum) { setMsg("يرجى إدخال رقم المدرسة كرقم صحيح.", true); return; }
 
         const nextEmail = (el("gear-account-email")?.value || "").trim();
         const newPass = el("gear-new-password")?.value || "";
@@ -2747,11 +2525,19 @@
           } else {
             studentFormatted = formatSchoolStudentNumber(schoolNum, studentSeq);
           }
+          const schoolName = await fetchSchoolNameByNum(schoolNum);
+          if (el("gear-school-name-view")) el("gear-school-name-view").value = schoolName || "غير محدد";
+
           const fullName = el("gear-first-name").value.trim();
           const profileUpdate = {
-            uid: currentUser.uid, email: nextEmail || currentUser.email || prev.email || "",
-            schoolNum, teacherPin, teacherPin2, teacherPins, classNum: el("gear-class-num").value,
-            studentNumber: studentSeq, studentNumberFormatted: studentFormatted,
+            uid: currentUser.uid,
+            email: nextEmail || currentUser.email || prev.email || "",
+            schoolNum,
+            schoolName,
+            classNum: el("gear-class-num").value,
+            classSection: (el("gear-class-section")?.value || "").trim(),
+            studentNumber: studentSeq,
+            studentNumberFormatted: studentFormatted,
             studentPhoto: currentStudentPhotoDataUrl,
             guardianEmail: (el("gear-email-input")?.value || nextEmail || currentUser.email || "").trim(),
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
