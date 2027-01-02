@@ -218,13 +218,9 @@
     .social-icon-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
 
     .report-header-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
       margin-bottom: 10px; padding: 8px 10px; border-radius: var(--radius-sm);
       background: #ffffff; border: 1px solid var(--border);
-    }
-    .report-student-chip {
-      font-size: 13px; font-weight: 800; color: var(--navy);
-      display: inline-flex; align-items: center; gap: 6px;
     }
     .report-controls-wrap {
       display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap;
@@ -583,9 +579,6 @@
         <section class="attendance-strip">
           <span id="monthly-report-title" class="card-section-title">تقرير الحضور والغياب اليومي</span>
           <div class="report-header-bar">
-            <div class="report-student-chip">
-              <span id="report-student-fullname">—</span>
-            </div>
             <div class="report-controls-wrap">
               <label for="attendance-day-picker" style="font-size:12px; font-weight:800; color:var(--navy);">التاريخ:</label>
               <input id="attendance-day-picker" class="report-day-input" type="date" dir="ltr" />
@@ -1249,6 +1242,20 @@
           .replace(/'/g, "&#39;");
       }
 
+      function normalizeEmail(val) {
+        return String(val ?? "").trim().toLowerCase();
+      }
+
+      function ensureCreatorOwnership(profile = {}, user = null) {
+        if (!user || !user.uid) return false;
+        const creatorUid = String(profile.creatorUid || profile.uid || "").trim();
+        if (creatorUid && creatorUid !== user.uid) return false;
+        const creatorEmail = normalizeEmail(profile.creatorEmail || profile.email || "");
+        const sessionEmail = normalizeEmail(user.email || "");
+        if (creatorEmail && sessionEmail && creatorEmail !== sessionEmail) return false;
+        return true;
+      }
+
       function normalizeSectionValue(val) {
         return String(val ?? "").trim().replace(/\s+/g, " ").toLowerCase();
       }
@@ -1261,12 +1268,8 @@
         };
         addVal(docData.classSection);
         addVal(docData.section);
-        if (Array.isArray(docData.classSections)) {
-          docData.classSections.forEach(addVal);
-        }
-        if (Array.isArray(docData.sections)) {
-          docData.sections.forEach(addVal);
-        }
+        if (Array.isArray(docData.classSections)) docData.classSections.forEach(addVal);
+        if (Array.isArray(docData.sections)) docData.sections.forEach(addVal);
         return set;
       }
 
@@ -1308,10 +1311,7 @@
         [primary, ...extras].forEach((val) => {
           if (val && !merged.includes(val)) merged.push(val);
         });
-        return {
-          primary: merged[0] || primary || "",
-          all: merged
-        };
+        return { primary: merged[0] || primary || "", all: merged };
       }
 
       function populateSections(primaryInputId, extrasContainerId, primaryValue = "", listValues = []) {
@@ -1362,25 +1362,12 @@
         const firstName = String(profile.firstName || profile.fullName || "").trim();
         const lastName = String(profile.lastName || "").trim();
         const sender = "ولي الأمر";
-
         const subject = `${sender} — ${firstName} ${lastName}`.trim();
-        const body = "";
-        const messageText = body ? `${subject}\n${body}` : subject;
-
         const cleanWa = String(teacher.whatsapp || teacher.phone || "").replace(/\D/g, "");
         const cleanMail = String(teacher.email || "").trim();
-
         return {
-          sender,
-          firstName,
-          lastName,
-          subject,
-          body,
-          messageText,
-          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(messageText)}` : "",
-          mailtoUrl: cleanMail
-            ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ""}`
-            : ""
+          whatsappUrl: cleanWa ? `https://wa.me/${cleanWa}?text=${encodeURIComponent(subject)}` : "",
+          mailtoUrl: cleanMail ? `mailto:${encodeURIComponent(cleanMail)}?subject=${encodeURIComponent(subject)}` : ""
         };
       }
 
@@ -1388,8 +1375,7 @@
         const fName = String(d.firstName || d.nameAr || "").trim();
         const lName = String(d.lastName || d.familyName || d.surname || "").trim();
         const full = String(d.fullName || d.teacherName || d.name || d.displayName || "").trim();
-        let firstName = fName;
-        let lastName = lName;
+        let firstName = fName, lastName = lName;
         if (!firstName && !lastName && full) {
           const parts = full.split(/\s+/);
           firstName = parts[0] || "";
@@ -1401,11 +1387,7 @@
         const whatsapp = String(d.whatsapp || d.wa || d.teacherWhatsapp || phone || "").trim();
         const email = String(d.email || d.teacherEmail || d.mail || "").trim();
         return {
-          firstName,
-          lastName,
-          phone,
-          whatsapp,
-          email,
+          firstName, lastName, phone, whatsapp, email,
           classSection: d.classSection || d.section || "",
           classSections: Array.isArray(d.classSections) ? d.classSections : (Array.isArray(d.sections) ? d.sections : []),
           found: Boolean(firstName || lastName || email || phone)
@@ -1416,14 +1398,12 @@
         const schoolNum = toPositiveInt(docData.schoolNum);
         const studentSections = extractSectionsSet(docData);
         if (!db || !schoolNum || studentSections.size === 0) return [];
-
         const col = db.collection(TEACHERS_COLLECTION);
         const snaps = await Promise.all([
           col.where("schoolNum", "==", schoolNum).get().catch(() => null),
           col.where("schoolNum", "==", String(schoolNum)).get().catch(() => null)
         ]);
-        const list = [];
-        const seen = new Set();
+        const list = [], seen = new Set();
         snaps.forEach((snap) => {
           if (!snap || !snap.docs) return;
           snap.docs.forEach((d) => {
@@ -1438,40 +1418,26 @@
         return list;
       }
 
-      let loadedTeachers = [];
-      let selectedTeacherId = null;
+      let loadedTeachers = [], selectedTeacherId = null;
 
       function renderTeachersSwitcher(teachers = []) {
-        const strip = el("teachers-switcher-strip");
-        const grid = el("teachers-cards-grid");
+        const strip = el("teachers-switcher-strip"), grid = el("teachers-cards-grid");
         if (!strip || !grid) return;
-
-        if (teachers.length <= 1) {
-          strip.classList.add("hidden-view");
-          grid.innerHTML = "";
-          return;
-        }
-
+        if (teachers.length <= 1) { strip.classList.add("hidden-view"); grid.innerHTML = ""; return; }
         strip.classList.remove("hidden-view");
         grid.innerHTML = teachers.map((t, idx) => {
           const key = t.id || String(idx);
           const isActive = key === selectedTeacherId;
           const displayName = [t.firstName, t.lastName].filter(Boolean).join(" ").trim() || "معلم";
-          return `
-            <button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-teacher="${escapeHtml(key)}">
-              <span class="teacher-selector-name">${escapeHtml(displayName)}</span>
-            </button>
-          `;
+          return `<button type="button" class="teacher-selector-card ${isActive ? "active" : ""}" data-select-teacher="${escapeHtml(key)}"><span class="teacher-selector-name">${escapeHtml(displayName)}</span></button>`;
         }).join("");
-
         grid.querySelectorAll("[data-select-teacher]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedTeacherId = btn.dataset.selectTeacher;
             renderTeachersSwitcher(loadedTeachers);
             const activeTeacher = loadedTeachers.find((x) => x.id === selectedTeacherId) || loadedTeachers[0];
             renderTeacherCard(activeTeacher, currentProfile || {});
-            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadDailyAttendanceRecord(dayVal, currentProfile || {}, activeTeacher);
+            loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), currentProfile || {});
           });
         });
       }
@@ -1480,10 +1446,8 @@
         const safeTeacher = teacher || { found: false };
         if (el("teacher-first-name-view")) el("teacher-first-name-view").value = safeTeacher.firstName || "—";
         if (el("teacher-last-name-view")) el("teacher-last-name-view").value = safeTeacher.lastName || "—";
-
         const msgObj = buildParentMessageObject(profile, safeTeacher);
         const cleanPhone = String(safeTeacher.phone || "").replace(/[^+\d]/g, "");
-
         setContactLink("teacher-phone-link", cleanPhone ? `tel:${cleanPhone}` : "", Boolean(cleanPhone));
         setContactLink("teacher-wa-link", msgObj.whatsappUrl, Boolean(msgObj.whatsappUrl));
         setContactLink("teacher-mail-link", msgObj.mailtoUrl, Boolean(msgObj.mailtoUrl));
@@ -1511,17 +1475,13 @@
       }
 
       function bindLiveSchoolLookup(schoolInputId, nameInputId) {
-        const schoolEl = el(schoolInputId);
-        const nameEl = el(nameInputId);
+        const schoolEl = el(schoolInputId), nameEl = el(nameInputId);
         if (!schoolEl || !nameEl) return;
         let timer = null;
         const handler = () => {
           clearTimeout(timer);
           const sNum = toPositiveInt(schoolEl.value);
-          if (!sNum) {
-            nameEl.value = "";
-            return;
-          }
+          if (!sNum) { nameEl.value = ""; return; }
           const seq = ++schoolLookupSeq;
           timer = setTimeout(async () => {
             const name = await fetchSchoolNameByNum(sNum);
@@ -1555,27 +1515,15 @@
         return `<span class="status-pill empty">${escapeHtml(rawStatus || "لا يوجد سجل")}</span>`;
       }
 
-      async function loadDailyAttendanceRecord(isoDate, profile = {}, activeTeacher = null) {
+      async function loadDailyAttendanceRecord(isoDate, profile = {}) {
         const safeDate = /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? isoDate : getTodayIsoDate();
-        const fullName = [profile.firstName || profile.fullName || "", profile.lastName || ""].filter(Boolean).join(" ").trim() || "—";
-        if (el("report-student-fullname")) el("report-student-fullname").textContent = fullName;
-
         let rec = null;
-        if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[safeDate]) {
-          rec = { ...(profile.attendance[safeDate] || {}) };
-        }
-        if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[safeDate]) {
-          rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
-        }
+        if (profile.attendance && typeof profile.attendance === "object" && profile.attendance[safeDate]) rec = { ...(profile.attendance[safeDate] || {}) };
+        if (profile.dailyReports && typeof profile.dailyReports === "object" && profile.dailyReports[safeDate]) rec = { ...(rec || {}), ...(profile.dailyReports[safeDate] || {}) };
 
         if (db && currentUser?.uid) {
           try {
-            const snap = await db
-              .collection(STUDENTS_COLLECTION)
-              .doc(currentUser.uid)
-              .collection("attendance")
-              .doc(safeDate)
-              .get();
+            const snap = await db.collection(STUDENTS_COLLECTION).doc(currentUser.uid).collection("attendance").doc(safeDate).get();
             if (snap.exists) rec = { ...(rec || {}), ...(snap.data() || {}) };
           } catch (_) {}
         }
@@ -1583,37 +1531,29 @@
         const schoolNum = toPositiveInt(profile.schoolNum);
         if (db && schoolNum && currentUser?.uid) {
           try {
-            const logSnap = await db
-              .collection(ATTENDANCE_LOGS_COLLECTION)
+            const logSnap = await db.collection(ATTENDANCE_LOGS_COLLECTION)
               .where("schoolNum", "==", schoolNum)
               .where("dayKey", "==", safeDate)
               .where("studentUid", "==", currentUser.uid)
               .get();
             if (logSnap && !logSnap.empty) {
-              const mergedFromLogs = {};
+              const merged = {};
               logSnap.docs.forEach((d) => {
                 const row = d.data() || {};
                 const tStr = String(row.timeStr || row.timestamp || "").trim();
-                if (row.stageKey === "entry_morning" || row.morningEntryTime) mergedFromLogs.morningIn = row.morningEntryTime || tStr || mergedFromLogs.morningIn;
-                if (row.stageKey === "exit_morning"  || row.morningExitTime)  mergedFromLogs.morningOut = row.morningExitTime || tStr || mergedFromLogs.morningOut;
-                if (row.stageKey === "entry_evening" || row.eveningEntryTime) mergedFromLogs.eveningIn = row.eveningEntryTime || tStr || mergedFromLogs.eveningIn;
-                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  mergedFromLogs.eveningOut = row.eveningExitTime || tStr || mergedFromLogs.eveningOut;
-                if (row.status) mergedFromLogs.status = row.status;
+                if (row.stageKey === "entry_morning" || row.morningEntryTime) merged.morningIn = row.morningEntryTime || tStr || merged.morningIn;
+                if (row.stageKey === "exit_morning"  || row.morningExitTime)  merged.morningOut = row.morningExitTime || tStr || merged.morningOut;
+                if (row.stageKey === "entry_evening" || row.eveningEntryTime) merged.eveningIn = row.eveningEntryTime || tStr || merged.eveningIn;
+                if (row.stageKey === "exit_evening"  || row.eveningExitTime)  merged.eveningOut = row.eveningExitTime || tStr || merged.eveningOut;
+                if (row.status) merged.status = row.status;
               });
-              if (Object.keys(mergedFromLogs).length) {
-                rec = { ...mergedFromLogs, ...(rec || {}) };
-                if (mergedFromLogs.morningIn && !rec.morningIn) rec.morningIn = mergedFromLogs.morningIn;
-                if (mergedFromLogs.morningOut && !rec.morningOut) rec.morningOut = mergedFromLogs.morningOut;
-                if (mergedFromLogs.eveningIn && !rec.eveningIn) rec.eveningIn = mergedFromLogs.eveningIn;
-                if (mergedFromLogs.eveningOut && !rec.eveningOut) rec.eveningOut = mergedFromLogs.eveningOut;
-              }
+              if (Object.keys(merged).length) rec = { ...merged, ...(rec || {}) };
             }
           } catch (_) {}
         }
 
         const tbody = el("monthly-report-tbody");
         if (!tbody) return;
-
         const inAm = pickSlotTime(rec, ["morningIn", "morningEntryTime", "inMorning", "checkInMorning", "amIn"]);
         const outAm = pickSlotTime(rec, ["morningOut", "morningExitTime", "outMorning", "checkOutMorning", "amOut"]);
         const inPm = pickSlotTime(rec, ["eveningIn", "eveningEntryTime", "inEvening", "afternoonIn", "pmIn"]);
@@ -1635,8 +1575,7 @@
       if (dayPicker) {
         dayPicker.value = getTodayIsoDate();
         dayPicker.addEventListener("change", () => {
-          const activeTeacher = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
-          loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {}, activeTeacher);
+          loadDailyAttendanceRecord(dayPicker.value || getTodayIsoDate(), currentProfile || {});
         });
       }
 
@@ -1647,46 +1586,32 @@
 
       let gearUnlockedForSession = false;
       let currentStudentPhotoDataUrl = "";
-      let currentDueAmountDzd = 0;
-      let globalCounterConfig = {
-        currentCounterDzd: 0,
-        globalSuspended: false
-      };
-      let currentUser = null;
-      let currentProfile = null;
-      let unsubscribeProfile = null;
-      let unsubscribeCounterConfig = null;
-      let verifyPollTimer = null;
-      let authResolvedOnce = false;
-      let isAuthBusy = false;
-      let pendingDraftMemory = null;
-      let welcomeShownThisSession = false;
-      let lastTeacherCacheKey = "";
+      let globalCounterConfig = { currentCounterDzd: 0, globalSuspended: false };
+      let currentUser = null, currentProfile = null;
+      let unsubscribeProfile = null, unsubscribeCounterConfig = null;
+      let verifyPollTimer = null, authResolvedOnce = false, isAuthBusy = false;
+      let pendingDraftMemory = null, welcomeShownThisSession = false, lastTeacherCacheKey = "";
 
       function normalizeCounterConfig(data = {}) {
         const rawCounter = data.currentCounterDzd ?? data.counterValueDzd ?? data.counterDzd ?? data.baseCounterDzd ?? data.lastCounterDzd;
-        const currentCounterDzd = toNonNegativeInt(rawCounter, 0);
-        const globalSuspended = Boolean(data.globalSuspended === true || data.allAccountsSuspended === true || data.accountStatus === "suspended");
-        return { currentCounterDzd, globalSuspended };
+        return {
+          currentCounterDzd: toNonNegativeInt(rawCounter, 0),
+          globalSuspended: Boolean(data.globalSuspended === true || data.allAccountsSuspended === true || data.accountStatus === "suspended")
+        };
       }
 
       async function fetchGlobalCounterConfig() {
         if (!db) return globalCounterConfig;
         try {
           const snap = await db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).get();
-          if (snap.exists) {
-            globalCounterConfig = normalizeCounterConfig(snap.data() || {});
-          }
+          if (snap.exists) globalCounterConfig = normalizeCounterConfig(snap.data() || {});
         } catch (_) {}
         return globalCounterConfig;
       }
 
       function subscribeGlobalCounterConfig() {
         if (!db) return;
-        if (typeof unsubscribeCounterConfig === "function") {
-          unsubscribeCounterConfig();
-          unsubscribeCounterConfig = null;
-        }
+        if (typeof unsubscribeCounterConfig === "function") unsubscribeCounterConfig();
         unsubscribeCounterConfig = db.collection(COUNTER_CONFIG_COLLECTION).doc(COUNTER_CONFIG_DOC).onSnapshot(
           (snap) => {
             if (!snap.exists) return;
@@ -1704,9 +1629,7 @@
       function loadPendingDraft(uid) {
         if (pendingDraftMemory && pendingDraftMemory.uid === uid) return pendingDraftMemory.data;
         try {
-          const raw = sessionStorage.getItem(PENDING_DRAFT_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
+          const parsed = JSON.parse(sessionStorage.getItem(PENDING_DRAFT_KEY) || "null");
           if (parsed && parsed.uid === uid) return parsed.data || null;
         } catch (_) {}
         return null;
@@ -1761,9 +1684,7 @@
 
       const activeSignaturePads = [];
       function createSignaturePad(canvasId, guideId, statusId) {
-        const canvas = el(canvasId);
-        const guideEl = guideId ? el(guideId) : null;
-        const statusEl = statusId ? el(statusId) : null;
+        const canvas = el(canvasId), guideEl = guideId ? el(guideId) : null, statusEl = statusId ? el(statusId) : null;
         if (!canvas) return null;
         const ctx = canvas.getContext("2d");
         let isDrawing = false, hasInk = false, points = [], undoStack = [], pendingImageUrl = "", activePointerId = null;
@@ -1771,10 +1692,7 @@
         function syncGuideState() {
           const signed = Boolean(hasInk || pendingImageUrl);
           if (guideEl) guideEl.classList.toggle("signed", signed);
-          if (statusEl) {
-            statusEl.textContent = signed ? "تم الإمضاء" : "فارغ";
-            statusEl.classList.toggle("signed", signed);
-          }
+          if (statusEl) { statusEl.textContent = signed ? "تم الإمضاء" : "فارغ"; statusEl.classList.toggle("signed", signed); }
         }
         function getLogicalSize() {
           const rect = canvas.getBoundingClientRect();
@@ -1785,11 +1703,9 @@
           img.onload = () => {
             const { width: w, height: h } = getLogicalSize();
             const dprNow = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0);
-            ctx.clearRect(0, 0, w, h);
+            ctx.setTransform(dprNow, 0, 0, dprNow, 0, 0); ctx.clearRect(0, 0, w, h);
             const ratio = Math.min(w / (img.width || 1), h / (img.height || 1));
-            const dw = (img.width || 1) * ratio;
-            const dh = (img.height || 1) * ratio;
+            const dw = (img.width || 1) * ratio, dh = (img.height || 1) * ratio;
             ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
             hasInk = true; syncGuideState();
           };
@@ -1804,10 +1720,8 @@
             snapshot.width = canvas.width; snapshot.height = canvas.height;
             snapshot.getContext("2d").drawImage(canvas, 0, 0);
           }
-          canvas.width = Math.round(width * dpr);
-          canvas.height = Math.round(height * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
+          canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#08223b";
           if (pendingImageUrl) drawImageUrlOnCanvas(pendingImageUrl);
           else if (snapshot && snapshot.width > 0 && snapshot.height > 0) ctx.drawImage(snapshot, 0, 0, width, height);
         }
@@ -1815,31 +1729,26 @@
           const snap = document.createElement("canvas");
           snap.width = canvas.width; snap.height = canvas.height;
           snap.getContext("2d").drawImage(canvas, 0, 0);
-          undoStack.push(snap);
-          if (undoStack.length > 20) undoStack.shift();
+          undoStack.push(snap); if (undoStack.length > 20) undoStack.shift();
         }
         function getPoint(e) {
           const rect = canvas.getBoundingClientRect();
           return { x: e.clientX - rect.left, y: e.clientY - rect.top, t: performance.now(), pressure: typeof e.pressure === "number" && e.pressure > 0 ? e.pressure : 0.55 };
         }
         function drawSmoothCurve() {
-          const len = points.length;
-          if (!len) return;
+          const len = points.length; if (!len) return;
           ctx.fillStyle = "#08223b"; ctx.strokeStyle = "#08223b"; ctx.lineCap = "round"; ctx.lineJoin = "round";
           if (len === 1) { ctx.beginPath(); ctx.arc(points[0].x, points[0].y, 1.35, 0, Math.PI * 2); ctx.fill(); return; }
           if (len === 2) {
-            const p0 = points[0], p1 = points[1];
+            const [p0, p1] = points;
             const velocity = Math.hypot(p1.x - p0.x, p1.y - p0.y) / Math.max(1, p1.t - p0.t);
             ctx.lineWidth = Math.max(1.5, Math.min(3.1, 2.7 - velocity * 0.45 + p1.pressure * 0.35));
             ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke(); return;
           }
-          const p0 = points[len - 3], p1 = points[len - 2], p2 = points[len - 1];
+          const [p0, p1, p2] = [points[len - 3], points[len - 2], points[len - 1]];
           const velocity = Math.hypot(p2.x - p1.x, p2.y - p1.y) / Math.max(1, p2.t - p1.t);
           ctx.lineWidth = Math.max(1.4, Math.min(3.0, 2.65 - velocity * 0.5 + p2.pressure * 0.35));
-          ctx.beginPath();
-          ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2);
-          ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo((p0.x + p1.x) / 2, (p0.y + p1.y) / 2); ctx.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2); ctx.stroke();
         }
         function endStroke(e) {
           if (!isDrawing) return;
@@ -1848,7 +1757,6 @@
           if (activePointerId !== null) { try { canvas.releasePointerCapture(activePointerId); } catch {} activePointerId = null; }
           syncGuideState();
         }
-
         canvas.addEventListener("pointerdown", (e) => {
           if (e.pointerType === "mouse" && e.buttons !== 1) return;
           e.preventDefault(); resizeCanvas(true); pushUndoSnapshot();
@@ -1861,8 +1769,7 @@
           e.preventDefault();
           const coalesced = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
           for (const ev of coalesced) {
-            const nextPt = getPoint(ev);
-            const prevPt = points[points.length - 1];
+            const nextPt = getPoint(ev), prevPt = points[points.length - 1];
             if (prevPt && Math.hypot(nextPt.x - prevPt.x, nextPt.y - prevPt.y) < 0.25) continue;
             points.push(nextPt); drawSmoothCurve();
           }
@@ -1874,18 +1781,14 @@
         const padApi = {
           clear() {
             isDrawing = false; activePointerId = null;
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
+            const { width, height } = getLogicalSize(), dpr = Math.min(window.devicePixelRatio || 1, 3);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
             hasInk = false; points = []; undoStack = []; pendingImageUrl = ""; syncGuideState();
           },
           undo() {
             if (!undoStack.length) { this.clear(); return; }
-            const prevSnap = undoStack.pop();
-            const { width, height } = getLogicalSize();
-            const dpr = Math.min(window.devicePixelRatio || 1, 3);
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(prevSnap, 0, 0, width, height);
+            const prevSnap = undoStack.pop(), { width, height } = getLogicalSize(), dpr = Math.min(window.devicePixelRatio || 1, 3);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, width, height); ctx.drawImage(prevSnap, 0, 0, width, height);
             pendingImageUrl = ""; hasInk = undoStack.length > 0; syncGuideState();
           },
           setFromDataUrl(dataUrl) {
@@ -1956,11 +1859,7 @@
         let digits = String(raw || "").replace(/\D/g, "").slice(0, maxLen);
         if (!digits) return "";
         let num = Number(digits);
-        if (clampOnBlur) {
-          if (num < minVal) num = minVal;
-          if (num > maxVal) num = maxVal;
-          return String(num);
-        }
+        if (clampOnBlur) { if (num < minVal) num = minVal; if (num > maxVal) num = maxVal; return String(num); }
         if (num > maxVal) digits = String(maxVal);
         return digits;
       }
@@ -2005,12 +1904,10 @@
       bindDobDmyGroup("signup");
 
       function calculateAgeText(dobStr) {
-        if (!dobStr) return "—";
-        const match = String(dobStr).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        const match = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (!match) return "—";
-        const birthYear = Number(match[1]), birthMonth = Number(match[2]), birthDay = Number(match[3]);
         const now = new Date();
-        let years = now.getFullYear() - birthYear, months = now.getMonth() - (birthMonth - 1), days = now.getDate() - birthDay;
+        let years = now.getFullYear() - Number(match[1]), months = now.getMonth() - (Number(match[2]) - 1), days = now.getDate() - Number(match[3]);
         if (days < 0) { months -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
         if (months < 0) { years -= 1; months += 12; }
         return years < 0 ? "—" : `${years} سنة، ${months} شهر، ${days} يوم`;
@@ -2031,15 +1928,13 @@
       });
 
       function setContactLink(id, href, enabled) {
-        const link = el(id);
-        if (!link) return;
+        const link = el(id); if (!link) return;
         if (enabled && href) { link.href = href; link.classList.remove("disabled"); link.removeAttribute("aria-disabled"); link.removeAttribute("tabindex"); }
         else { link.href = "#"; link.classList.add("disabled"); link.setAttribute("aria-disabled", "true"); link.setAttribute("tabindex", "-1"); }
       }
 
       function showToast(msg) {
-        const t = el("toast");
-        if (!t) return;
+        const t = el("toast"); if (!t) return;
         t.textContent = msg; t.classList.add("show");
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
@@ -2047,8 +1942,7 @@
 
       function setLedState(state) {
         ["gate-status-led", "main-status-led", "suspension-red-dot"].forEach((id) => {
-          const dot = el(id);
-          if (!dot) return;
+          const dot = el(id); if (!dot) return;
           dot.classList.remove("verified", "pending");
           if (state === "verified") dot.classList.add("verified");
           else if (state === "pending") dot.classList.add("pending");
@@ -2080,10 +1974,7 @@
         return `${(Number.isFinite(num) && num >= 0 ? Math.round(num) : 0).toLocaleString("en-US")} دج`;
       }
       function isAccountSuspendedDoc(d) {
-        return Boolean(
-          globalCounterConfig.globalSuspended ||
-          (d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true))
-        );
+        return Boolean(globalCounterConfig.globalSuspended || (d && (d.subscriptionSuspended === true || d.accountStatus === "suspended" || d.accountStatus === "suspended_annual_subscription" || d.emailActivationLocked === true)));
       }
       function getStaticCounterValue(docData = {}) {
         const raw = docData.frozenCounterDzd ?? docData.lastCounterDzd ?? docData.dueAmountDzd ?? docData.amountDzd ?? docData.carryoverBalanceDzd ?? docData.accumulatedDzd;
@@ -2095,10 +1986,8 @@
       }
 
       function showAnnualSuspensionScreen(docData = {}) {
-        stopVerifyPolling();
-        setLedState("unverified");
+        stopVerifyPolling(); setLedState("unverified");
         const due = getStaticCounterValue(docData);
-        currentDueAmountDzd = due;
         el("auth-gate-screen").classList.add("hidden-view");
         el("app-main-screen").classList.remove("hidden-view");
         el("card-content-wrap")?.classList.add("hidden-view");
@@ -2114,8 +2003,7 @@
           img.onload = () => {
             const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
             const canvas = document.createElement("canvas");
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
+            canvas.width = Math.max(1, Math.round(img.width * scale)); canvas.height = Math.max(1, Math.round(img.height * scale));
             canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
@@ -2131,8 +2019,7 @@
         throw new Error("PHOTO_TOO_LARGE");
       }
       function setPhotoPreview(previewId, dataUrl) {
-        const box = el(previewId);
-        if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
+        const box = el(previewId); if (box) box.innerHTML = dataUrl ? `<img src="${dataUrl}" alt="صورة التلميذ" />` : "صورة";
       }
       function bindPhotoUpload(fileInputId, clearBtnId, previewId) {
         const inp = el(fileInputId), clr = el(clearBtnId);
@@ -2149,8 +2036,7 @@
           currentStudentPhotoDataUrl = "";
           if (el("signup-photo-file")) el("signup-photo-file").value = "";
           if (el("gear-photo-file")) el("gear-photo-file").value = "";
-          setPhotoPreview("signup-photo-preview", "");
-          setPhotoPreview("gear-photo-preview", "");
+          setPhotoPreview("signup-photo-preview", ""); setPhotoPreview("gear-photo-preview", "");
         });
       }
       bindPhotoUpload("signup-photo-file", "signup-photo-clear-btn", "signup-photo-preview");
@@ -2161,10 +2047,8 @@
       function collectAuthorizedPersons(prefix) {
         const list = [];
         for (let i = 1; i <= 2; i += 1) {
-          const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim();
-          const fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim();
-          const nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || "");
-          const phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
+          const relation = (el(`${prefix}-auth${i}-relation`)?.value || "").trim(), fullName = (el(`${prefix}-auth${i}-name`)?.value || "").trim();
+          const nationalIdLast4 = cleanNationalId4(el(`${prefix}-auth${i}-nid`)?.value || ""), phone = (el(`${prefix}-auth${i}-phone`)?.value || "").trim();
           if (relation || fullName || nationalIdLast4 || phone) list.push({ relation, fullName, nationalIdLast4, phone });
         }
         return list.slice(0, 2);
@@ -2254,44 +2138,29 @@
           lastTeacherCacheKey = teacherKey;
           fetchTeachersListFromDb(data).then((list) => {
             loadedTeachers = list;
-            if (!list.some((t) => t.id === selectedTeacherId)) {
-              selectedTeacherId = list[0]?.id || null;
-            }
+            if (!list.some((t) => t.id === selectedTeacherId)) selectedTeacherId = list[0]?.id || null;
             renderTeachersSwitcher(loadedTeachers);
             const active = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
             renderTeacherCard(active, data);
-            const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-            loadDailyAttendanceRecord(dayVal, data, active);
+            loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
           });
         } else {
-          const active = loadedTeachers.find((t) => t.id === selectedTeacherId) || loadedTeachers[0] || null;
-          const dayVal = el("attendance-day-picker")?.value || getTodayIsoDate();
-          loadDailyAttendanceRecord(dayVal, data, active);
+          loadDailyAttendanceRecord(el("attendance-day-picker")?.value || getTodayIsoDate(), data);
         }
 
-        const fullName = data.fullName || data.firstName || "";
-        const lastName = data.lastName || "";
-        const dob = data.dob || "";
-        setDobDmyFromIso("gear", dob);
-        setDobDmyFromIso("signup", dob);
+        const fullName = data.fullName || data.firstName || "", lastName = data.lastName || "", dob = data.dob || "";
+        setDobDmyFromIso("gear", dob); setDobDmyFromIso("signup", dob);
         populateAuthorizedPersons("gear", Array.isArray(data.authorizedPersons) ? data.authorizedPersons : []);
         populateGearSignatures(Array.isArray(data.guardianSignatures) ? data.guardianSignatures : []);
         currentStudentPhotoDataUrl = data.studentPhoto || "";
-        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl);
-        setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
+        setPhotoPreview("gear-photo-preview", currentStudentPhotoDataUrl); setPhotoPreview("signup-photo-preview", currentStudentPhotoDataUrl);
 
         if (el("gear-account-email")) el("gear-account-email").value = currentUser?.email || data.email || "";
         if (el("parent-school-num")) el("parent-school-num").value = data.schoolNum || "";
         if (el("gear-school-name-view")) {
-          if (data.schoolName) {
-            el("gear-school-name-view").value = data.schoolName;
-          } else if (data.schoolNum) {
-            fetchSchoolNameByNum(data.schoolNum).then((name) => {
-              if (el("gear-school-name-view")) el("gear-school-name-view").value = name || "غير محدد";
-            });
-          } else {
-            el("gear-school-name-view").value = "";
-          }
+          if (data.schoolName) el("gear-school-name-view").value = data.schoolName;
+          else if (data.schoolNum) fetchSchoolNameByNum(data.schoolNum).then((name) => { if (el("gear-school-name-view")) el("gear-school-name-view").value = name || "غير محدد"; });
+          else el("gear-school-name-view").value = "";
         }
         if (el("gear-class-num")) el("gear-class-num").value = STUDY_LEVELS.includes(data.classNum) ? data.classNum : STUDY_LEVELS[0];
         populateSections("gear-class-section", "gear-class-sections-extra", data.classSection || data.section || "", data.classSections || []);
@@ -2331,18 +2200,18 @@
         const schoolNum = toPositiveInt(draft.schoolNum);
         const schoolName = schoolNum ? (draft.schoolName || await fetchSchoolNameByNum(schoolNum)) : "";
         const sectionsList = Array.isArray(draft.classSections) ? draft.classSections : (draft.classSection ? [draft.classSection] : []);
+        const normalizedEmail = normalizeEmail(user.email || draft.email || "");
         await db.collection(STUDENTS_COLLECTION).doc(user.uid).set({
           ...draft,
           uid: user.uid,
-          email: user.email || draft.email || "",
-          schoolNum,
-          schoolName,
+          creatorUid: user.uid,
+          email: normalizedEmail,
+          creatorEmail: normalizedEmail,
+          schoolNum, schoolName,
           classNum: draft.classNum || STUDY_LEVELS[0],
           classSection: String(draft.classSection || sectionsList[0] || "").trim(),
           classSections: sectionsList,
-          lastCounterDzd: staticCounter,
-          dueAmountDzd: staticCounter,
-          amountDzd: staticCounter,
+          lastCounterDzd: staticCounter, dueAmountDzd: staticCounter, amountDzd: staticCounter,
           welcomeShown: false,
           createdAt: firebase.firestore.FieldValue.serverTimestamp(),
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -2357,6 +2226,19 @@
         unsubscribeProfile = db.collection(STUDENTS_COLLECTION).doc(uid).onSnapshot(
           (snap) => {
             currentProfile = snap.exists ? snap.data() : {};
+            const sessionEmail = normalizeEmail(currentUser?.email || "");
+            if (snap.exists && currentUser?.emailVerified && sessionEmail && ensureCreatorOwnership(currentProfile, currentUser)) {
+              const storedEmail = normalizeEmail(currentProfile.email || "");
+              const storedCreatorEmail = normalizeEmail(currentProfile.creatorEmail || "");
+              if (storedEmail !== sessionEmail || storedCreatorEmail !== sessionEmail) {
+                db.collection(STUDENTS_COLLECTION).doc(uid).set({
+                  email: sessionEmail,
+                  creatorEmail: sessionEmail,
+                  creatorUid: currentUser.uid,
+                  updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true }).catch(() => {});
+              }
+            }
             renderSessionState();
           },
           () => { renderSessionState(); }
@@ -2387,9 +2269,7 @@
         if (!currentUser) {
           stopVerifyPolling(); gearUnlockedForSession = false; currentProfile = null; lastTeacherCacheKey = ""; loadedTeachers = []; selectedTeacherId = null;
           setLedState("unverified");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          el("gate-verify-box").classList.add("hidden-view");
+          el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view"); el("gate-verify-box").classList.add("hidden-view");
           mountAuthFormsInGate(); return;
         }
         const profile = currentProfile || {};
@@ -2397,17 +2277,12 @@
         applyCardDataToUI(profile);
         if (!currentUser.emailVerified) {
           setLedState("pending");
-          el("auth-gate-brand")?.classList.remove("hidden-view");
-          el("auth-gate-screen").classList.remove("hidden-view");
-          el("app-main-screen").classList.add("hidden-view");
-          authFormsWrapper.classList.add("hidden-view");
-          el("gate-verify-box").classList.remove("hidden-view");
+          el("auth-gate-brand")?.classList.remove("hidden-view"); el("auth-gate-screen").classList.remove("hidden-view"); el("app-main-screen").classList.add("hidden-view");
+          authFormsWrapper.classList.add("hidden-view"); el("gate-verify-box").classList.remove("hidden-view");
           startVerifyPolling(); return;
         }
         stopVerifyPolling(); setLedState("verified");
-        el("gate-verify-box").classList.add("hidden-view");
-        el("auth-gate-screen").classList.add("hidden-view");
-        el("app-main-screen").classList.remove("hidden-view");
+        el("gate-verify-box").classList.add("hidden-view"); el("auth-gate-screen").classList.add("hidden-view"); el("app-main-screen").classList.remove("hidden-view");
         showWelcomeOnceIfFirstTime(currentUser.uid, profile);
       }
 
@@ -2450,7 +2325,10 @@
 
       el("gear-unlock-btn")?.addEventListener("click", async () => {
         const pass = el("gear-unlock-password")?.value || "";
-        if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
+        if (!currentUser || !currentUser.email || !pass || !ensureCreatorOwnership(currentProfile || {}, currentUser)) {
+          setMsg("غير مصرح أو كلمة المرور خاطئة", true);
+          return;
+        }
         const btn = el("gear-unlock-btn"); btn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
@@ -2465,7 +2343,7 @@
       el("parent-login-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!auth || isAuthBusy) return;
-        const email = el("parent-login-email").value.trim(), pass = el("parent-login-password").value;
+        const email = normalizeEmail(el("parent-login-email").value), pass = el("parent-login-password").value;
         isAuthBusy = true; setMsg("جاري تسجيل الدخول...", false);
         try { await auth.signInWithEmailAndPassword(email, pass); modal.classList.remove("open"); setMsg(""); }
         catch (err) { setMsg(mapAuthErrorMessage(err, true), true); }
@@ -2477,7 +2355,7 @@
         if (!auth || !db || isAuthBusy) return;
         dobSyncHandlers.signup?.(true);
         const schoolNum = toPositiveInt(el("parent-signup-school").value);
-        const email = el("parent-signup-email").value.trim(), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
+        const email = normalizeEmail(el("parent-signup-email").value), pass = el("parent-signup-password").value, passConfirm = el("parent-signup-password-confirm").value;
         if (!schoolNum) { setMsg("يرجى إدخال رقم المدرسة كرقم صحيح.", true); return; }
         if (pass !== passConfirm) { setMsg("كلمتا المرور غير متطابقتين.", true); return; }
 
@@ -2487,15 +2365,13 @@
           const fullName = el("signup-first-name").value.trim();
           const schoolName = await fetchSchoolNameByNum(schoolNum);
           const signupSections = collectSections("signup-class-section", "signup-class-sections-extra");
+          const createdEmail = normalizeEmail(cred.user.email || email);
           savePendingDraft(cred.user.uid, {
-            uid: cred.user.uid,
-            schoolNum,
-            schoolName,
-            classNum: el("signup-class-num").value,
-            classSection: signupSections.primary,
-            classSections: signupSections.all,
-            email: cred.user.email || email,
-            guardianEmail: el("signup-email-input").value.trim() || email,
+            uid: cred.user.uid, creatorUid: cred.user.uid,
+            schoolNum, schoolName, classNum: el("signup-class-num").value,
+            classSection: signupSections.primary, classSections: signupSections.all,
+            email: createdEmail, creatorEmail: createdEmail,
+            guardianEmail: normalizeEmail(el("signup-email-input").value) || createdEmail,
             studentPhoto: currentStudentPhotoDataUrl, fullName, firstName: fullName, lastName: el("signup-last-name").value.trim(),
             gender: el("signup-gender").value, dob: el("signup-dob").value, birthPlace: el("signup-birth-place").value.trim(),
             fatherName: el("signup-father-name").value.trim(), motherFirstName: el("signup-mother-first").value.trim(), motherLastName: el("signup-mother-last").value.trim(),
@@ -2503,8 +2379,7 @@
             bloodType: el("signup-blood-type").value, allergy: el("signup-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
             diseases: el("signup-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
             psychNotes: el("signup-psych-notes").value.trim(), sensoryAbilities: el("signup-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("signup"),
-            guardianSignatures: collectSignatures("signup", sigPads.signup1, sigPads.signup2),
+            authorizedPersons: collectAuthorizedPersons("signup"), guardianSignatures: collectSignatures("signup", sigPads.signup1, sigPads.signup2),
             phoneOwner: el("signup-phone-owner").value, phone: el("signup-phone-input").value.trim(),
             whatsappOwner: el("signup-whatsapp-owner").value, whatsapp: el("signup-whatsapp-input").value.trim(),
             emailOwner: el("signup-email-owner").value, homeMaps: (el("signup-home-maps")?.value || "").trim(),
@@ -2519,31 +2394,33 @@
 
       el("parent-save-cloud-btn")?.addEventListener("click", async () => {
         if (!currentUser || !db) return;
+        const prev = currentProfile || {};
+        if (!ensureCreatorOwnership(prev, currentUser)) {
+          setMsg("غير مصرح: هذا الحساب مخصص لمنشئه فقط.", true);
+          return;
+        }
         dobSyncHandlers.gear?.(true);
         const schoolNum = toPositiveInt(el("parent-school-num").value);
         if (!schoolNum) { setMsg("يرجى إدخال رقم المدرسة كرقم صحيح.", true); return; }
 
-        const nextEmail = (el("gear-account-email")?.value || "").trim();
-        const newPass = el("gear-new-password")?.value || "";
-        const newPassConfirm = el("gear-new-password-confirm")?.value || "";
-        if (newPass && newPass !== newPassConfirm) {
-          setMsg("كلمتا السر الجديدة غير متطابقتين.", true);
-          return;
-        }
+        const nextEmail = normalizeEmail(el("gear-account-email")?.value || "");
+        const newPass = el("gear-new-password")?.value || "", newPassConfirm = el("gear-new-password-confirm")?.value || "";
+        if (newPass && newPass !== newPassConfirm) { setMsg("كلمتا السر الجديدة غير متطابقتين.", true); return; }
 
         const btn = el("parent-save-cloud-btn"); btn.disabled = true;
         try {
           await currentUser.getIdToken(true);
-          if (nextEmail && currentUser.email && nextEmail.toLowerCase() !== currentUser.email.toLowerCase()) {
+          let emailPendingVerification = false;
+          if (nextEmail && currentUser.email && nextEmail !== normalizeEmail(currentUser.email)) {
             await currentUser.verifyBeforeUpdateEmail(nextEmail);
+            emailPendingVerification = true;
           }
           if (newPass) {
             await currentUser.updatePassword(newPass);
-            el("gear-new-password").value = "";
-            el("gear-new-password-confirm").value = "";
+            el("gear-new-password").value = ""; el("gear-new-password-confirm").value = "";
           }
 
-          const prev = currentProfile || {};
+          const effectiveAuthEmail = emailPendingVerification ? normalizeEmail(currentUser.email) : (nextEmail || normalizeEmail(currentUser.email || prev.email || ""));
           const schoolName = await fetchSchoolNameByNum(schoolNum);
           if (el("gear-school-name-view")) el("gear-school-name-view").value = schoolName || "غير محدد";
 
@@ -2551,14 +2428,13 @@
           const gearSections = collectSections("gear-class-section", "gear-class-sections-extra");
           const profileUpdate = {
             uid: currentUser.uid,
-            email: nextEmail || currentUser.email || prev.email || "",
-            schoolNum,
-            schoolName,
-            classNum: el("gear-class-num").value,
-            classSection: gearSections.primary,
-            classSections: gearSections.all,
+            creatorUid: prev.creatorUid || currentUser.uid,
+            email: effectiveAuthEmail,
+            creatorEmail: effectiveAuthEmail,
+            schoolNum, schoolName, classNum: el("gear-class-num").value,
+            classSection: gearSections.primary, classSections: gearSections.all,
             studentPhoto: currentStudentPhotoDataUrl,
-            guardianEmail: (el("gear-email-input")?.value || nextEmail || currentUser.email || "").trim(),
+            guardianEmail: normalizeEmail(el("gear-email-input")?.value || "") || effectiveAuthEmail,
             fullName, firstName: fullName, lastName: el("gear-last-name").value.trim(),
             gender: el("gear-gender").value, dob: el("gear-dob").value, birthPlace: el("gear-birth-place").value.trim(),
             fatherName: el("gear-father-name").value.trim(), motherFirstName: el("gear-mother-first").value.trim(), motherLastName: el("gear-mother-last").value.trim(),
@@ -2566,8 +2442,7 @@
             bloodType: el("gear-blood-type").value, allergy: el("gear-allergy").value.trim() || DEFAULT_MEDICAL_TEXT,
             diseases: el("gear-diseases").value.trim() || DEFAULT_MEDICAL_TEXT,
             psychNotes: el("gear-psych-notes").value.trim(), sensoryAbilities: el("gear-sensory-abilities").value.trim(),
-            authorizedPersons: collectAuthorizedPersons("gear"),
-            guardianSignatures: collectSignatures("gear", sigPads.gear1, sigPads.gear2),
+            authorizedPersons: collectAuthorizedPersons("gear"), guardianSignatures: collectSignatures("gear", sigPads.gear1, sigPads.gear2),
             phoneOwner: el("gear-phone-owner").value, phone: el("gear-phone-input").value.trim(),
             whatsappOwner: el("gear-whatsapp-owner").value, whatsapp: el("gear-whatsapp-input").value.trim(),
             emailOwner: el("gear-email-owner").value, homeMaps: (el("gear-home-maps")?.value || "").trim(),
@@ -2579,7 +2454,8 @@
           currentProfile = { ...prev, ...profileUpdate };
           lastTeacherCacheKey = "";
           applyCardDataToUI(currentProfile);
-          setMsg(SAVE_SUCCESS_MESSAGE, false); showToast(SAVE_SUCCESS_MESSAGE);
+          const msg = emailPendingVerification ? "تم إرسال رابط تأكيد البريد الجديد وتحديث السجل." : SAVE_SUCCESS_MESSAGE;
+          setMsg(msg, false); showToast(msg);
         } catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
         finally { btn.disabled = false; }
       });
@@ -2593,14 +2469,17 @@
       el("gate-resend-btn")?.addEventListener("click", () => currentUser && currentUser.sendEmailVerification().then(() => setMsg("تمت إعادة إرسال الرابط.")).catch(() => setMsg("تعذر إرسال الرابط.", true)));
       el("gate-signout-btn")?.addEventListener("click", () => auth && auth.signOut());
       el("send-reset-btn")?.addEventListener("click", async () => {
-        const email = el("parent-login-email")?.value.trim();
+        const email = normalizeEmail(el("parent-login-email")?.value || "");
         if (!email) { setMsg("البريد الإلكتروني خاطئ", true); return; }
         try { await auth.sendPasswordResetEmail(email); setMsg("تم إرسال رابط استعادة كلمة المرور."); }
         catch (err) { setMsg(mapAuthErrorMessage(err, false), true); }
       });
       el("parent-delete-account-btn")?.addEventListener("click", async () => {
         const pass = el("delete-account-password")?.value || "";
-        if (!currentUser || !currentUser.email || !pass) { setMsg("كلمة المرور خاطئة", true); return; }
+        if (!currentUser || !currentUser.email || !pass || !ensureCreatorOwnership(currentProfile || {}, currentUser)) {
+          setMsg("غير مصرح أو كلمة المرور خاطئة", true);
+          return;
+        }
         const delBtn = el("parent-delete-account-btn"); delBtn.disabled = true;
         try {
           await currentUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(currentUser.email, pass));
